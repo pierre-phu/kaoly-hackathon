@@ -54,6 +54,25 @@ Lessons from the rehearsal, worth reusing:
 - **Count production build cost**, not hackathon prototype time, or payback looks too good to be true.
 - The CEO's #1 complaint (order entry) is not the #1 by € — say so, and use it as the live demo anyway.
 
+## AI building blocks (`hackkit ai ...`)
+
+Each block has a **free fallback** and an **LLM path** (Claude Haiku 5.5 by default, set in `.env`).
+Every LLM response is cached on disk (re-runs are free, the demo is deterministic) and every
+paid call is logged with its cost in `work/llm_usage.jsonl`, with a hard cap (`HACKKIT_BUDGET_USD`, default $1).
+
+| Block | Command | How | Rehearsal result |
+|---|---|---|---|
+| Email → order draft | `hackkit ai order <file.eml>` · `eval-orders` | LLM reads the email; SKU/label matching is deterministic (fuzzy + customer history); uncertain lines go to review | 96% lines exact, 100% customers, 0 silent errors (10 emails, $0.002) |
+| Ticket copilot | `hackkit ai triage "<text>"` · `eval-tickets` | TF-IDF + logistic regression first; LLM only when unsure; invoice/delivery questions answered from ERP data | Hard hand-written tickets: ML 1/5 → cascade 5/5 |
+| Ask your data | `hackkit ai ask "<question>"` | Question → DuckDB SQL (1 retry on error) → CEO-style answer + chart hint | 3/3 correct on test questions |
+| Spend | `hackkit ai usage` | Calls, tokens, $ per task | Whole step 3: < $0.01 |
+
+Where to adapt on the day: table/column names in `src/hackkit/ai/data.py`, the business glossary
+in `src/hackkit/ai/ask.py` (fill it from the CEO interview), `AUTO_ANSWER` categories in `tickets.py`.
+
+Honest caveats: the synthetic emails and tickets are more regular than real ones (the free
+fallbacks score unrealistically well on them). Expect the LLM path to matter much more on real data.
+
 ## Rehearsal company: Nordelec Distribution (fictional)
 
 B2B electrical supplies distributor, ~45 people, ~€10M/yr. See
@@ -74,6 +93,6 @@ Answer keys (email-order ground truth, understocked SKUs) are in
 
 - [x] 1. Repo, synthetic company, loader + profiler + SQL
 - [x] 2. Opportunity finder: generic `scan` + ROI framework + Nordelec sizing (≈ €430k/yr net, base)
-- [ ] 3. AI building blocks: email-order extraction, ticket triage, text-to-SQL (offline fallback until API key)
+- [x] 3. AI building blocks: email-order agent, ticket copilot (ML → LLM cascade), ask-your-data; budget-safe LLM wrapper
 - [ ] 4. Demo app (Streamlit)
 - [ ] 5. Pitch kit: discovery checklist for the CEO interview, deck outline
