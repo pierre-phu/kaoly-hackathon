@@ -1,6 +1,7 @@
 """hackkit command line.
 
     hackkit profile data/example_company          # Markdown profile -> reports/
+    hackkit scan data/example_company             # AI opportunity leads -> reports/
     hackkit sql data/example_company "SELECT ..."  # ad-hoc SQL over every table
     hackkit export data/example_company            # typed parquet + DuckDB file in work/
 """
@@ -39,6 +40,25 @@ def profile(data_dir: Path, out: Path = typer.Option(None, help="Output .md (def
     console.print(t)
     for f, err in ds.errors.items():
         console.print(f"[red]failed[/red] {f}: {err}")
+    console.print(f"Report: [bold]{out}[/bold]")
+
+
+@app.command()
+def scan(data_dir: Path, out: Path = typer.Option(None, help="Output .md (default reports/<name>_leads.md)")):
+    """Schema-agnostic scan for AI opportunity leads (free text, manual channels, delays, time spent…)."""
+    from .scan import leads_markdown, scan as run_scan
+
+    ds = load_folder(data_dir)
+    leads = run_scan(ds)
+    out = out or Path("reports") / f"{data_dir.name}_leads.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(leads_markdown(ds, leads), encoding="utf-8")
+    t = Table(title=f"{len(leads)} leads")
+    for col in ("kind", "where", "finding"):
+        t.add_column(col, overflow="fold")
+    for l in leads[:15]:
+        t.add_row(l.kind, l.where, l.finding)
+    console.print(t)
     console.print(f"Report: [bold]{out}[/bold]")
 
 
