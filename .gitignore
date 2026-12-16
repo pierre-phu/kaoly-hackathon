@@ -1,0 +1,11 @@
+# Company data must NEVER be committed (real or generated)
+data/
+reports/
+*.duckdb
+
+.venv/
+__pycache__/
+*.pyc
+.env
+.ipynb_checkpoints/
+work/
