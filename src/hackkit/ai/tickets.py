@@ -83,6 +83,14 @@ class Triage:
     auto_answer: str | None
 
 
+def _llm_user(text: str, subject: str = "") -> str:
+    return f"Categories: {', '.join(categories())}\n\nSubject: {subject}\n\n{text}"
+
+
+def llm_cached(text: str, subject: str = "") -> bool:
+    return llm.is_cached(SYSTEM, _llm_user(text, subject), _llm_schema())
+
+
 def classify(text: str, subject: str = "", engine: str = "auto") -> tuple[str, float, str, str | None]:
     """Returns (category, confidence, engine_used, summary)."""
     df = pd.DataFrame({TICKETS["text"]: [text], "subject": [subject]})
@@ -91,8 +99,7 @@ def classify(text: str, subject: str = "", engine: str = "auto") -> tuple[str, f
     cat, conf = classifier().classes_[i], float(proba[i])
     want_llm = engine == "llm" or (engine == "auto" and conf < CONFIDENCE_THRESHOLD)
     if want_llm and llm.available():
-        out = llm.structured("ticket_triage", SYSTEM, f"Categories: {', '.join(categories())}\n\nSubject: {subject}\n\n{text}",
-                             _llm_schema(), max_tokens=2000)
+        out = llm.structured("ticket_triage", SYSTEM, _llm_user(text, subject), _llm_schema(), max_tokens=2000)
         return out.category, 0.9, "llm", out.summary
     return cat, conf, "ml" if not want_llm else "ml-fallback", None
 

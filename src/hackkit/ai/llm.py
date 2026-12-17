@@ -42,6 +42,10 @@ class BudgetExceeded(RuntimeError):
     pass
 
 
+class CacheMiss(BudgetExceeded):
+    """Cache-only mode (HACKKIT_CACHE_ONLY=1) and the answer was never paid for."""
+
+
 def model() -> str:
     return os.getenv("HACKKIT_MODEL", "claude-haiku-5-5")
 
@@ -58,6 +62,10 @@ def spent() -> float:
     if not LEDGER.exists():
         return 0.0
     return sum(json.loads(l)["cost_usd"] for l in LEDGER.read_text().splitlines() if l.strip())
+
+
+def cache_only() -> bool:
+    return os.getenv("HACKKIT_CACHE_ONLY", "0") == "1"
 
 
 def available() -> bool:
@@ -84,15 +92,27 @@ def client():
     return _client
 
 
+def _cache_file(system: str, user: str, schema: type[BaseModel], effort_override: str | None = None) -> Path:
+    m, e = model(), effort_override or effort()
+    key = hashlib.sha256(json.dumps([m, e, system, user, schema.__name__, json.dumps(schema.model_json_schema(), sort_keys=True)],
+                                    ensure_ascii=False).encode()).hexdigest()[:32]
+    return CACHE_DIR / f"{key}.json"
+
+
+def is_cached(system: str, user: str, schema: type[BaseModel], effort_override: str | None = None) -> bool:
+    """True if this exact request was already paid for (replaying it is free)."""
+    return _cache_file(system, user, schema, effort_override).exists()
+
+
 def structured(task: str, system: str, user: str, schema: type[T], *, max_tokens: int = 4000,
                cache_system: bool = False, use_cache: bool = True, effort_override: str | None = None) -> T:
     """One call -> one validated Pydantic object. `task` labels the call in the ledger."""
     m, e = model(), effort_override or effort()
-    key = hashlib.sha256(json.dumps([m, e, system, user, schema.__name__, json.dumps(schema.model_json_schema(), sort_keys=True)],
-                                    ensure_ascii=False).encode()).hexdigest()[:32]
-    cache_file = CACHE_DIR / f"{key}.json"
+    cache_file = _cache_file(system, user, schema, effort_override)
     if use_cache and cache_file.exists():
         return schema.model_validate(json.loads(cache_file.read_text())["output"])
+    if cache_only():
+        raise CacheMiss("Not in the response cache and paid calls are off (HACKKIT_CACHE_ONLY=1)")
 
     if not os.getenv("ANTHROPIC_API_KEY"):
         raise BudgetExceeded("No ANTHROPIC_API_KEY in .env")

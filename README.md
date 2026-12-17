@@ -73,6 +73,27 @@ in `src/hackkit/ai/ask.py` (fill it from the CEO interview), `AUTO_ANSWER` categ
 Honest caveats: the synthetic emails and tickets are more regular than real ones (the free
 fallbacks score unrealistically well on them). Expect the LLM path to matter much more on real data.
 
+## Demo app (Streamlit)
+
+```bash
+uv run streamlit run app/demo.py        # opens http://localhost:8501
+```
+
+Four tabs, one per pitch beat: **Opportunities** (ROI ranking, scenario switch, evidence and
+assumptions per project), **Order agent** (email → ERP draft, flagged lines; whole-inbox run with the
+free rules), **Support copilot** (backlog view, then a ticket → category → reply from ERP data or
+AI draft), **Ask your data** (question → answer, chart, SQL shown).
+
+**Paid calls are off by default** (sidebar toggle). With the toggle off, Claude answers already in the
+cache replay for free (marked ⚡ in the pickers) and everything else uses the free method, so you can
+click around without spending. Before the pitch: switch the toggle on, run each example you will show
+once, switch it off again: the demo then replays them instantly with no network dependency.
+The same switch exists outside the app as `HACKKIT_CACHE_ONLY=1`.
+
+On the day: run the sizing script for the real company (it writes `reports/<company>_opportunities.json`,
+which the first tab reads), point `HACKKIT_DATA` at the data, and edit the example tickets and
+suggested questions at the top of each tab in `app/demo.py`.
+
 ## Rehearsal company: Nordelec Distribution (fictional)
 
 B2B electrical supplies distributor, ~45 people, ~€10M/yr. See
@@ -94,5 +115,5 @@ Answer keys (email-order ground truth, understocked SKUs) are in
 - [x] 1. Repo, synthetic company, loader + profiler + SQL
 - [x] 2. Opportunity finder: generic `scan` + ROI framework + Nordelec sizing (≈ €430k/yr net, base)
 - [x] 3. AI building blocks: email-order agent, ticket copilot (ML → LLM cascade), ask-your-data; budget-safe LLM wrapper
-- [ ] 4. Demo app (Streamlit)
+- [x] 4. Demo app (Streamlit): 4 tabs, paid calls off by default, cached answers replay for free
 - [ ] 5. Pitch kit: discovery checklist for the CEO interview, deck outline

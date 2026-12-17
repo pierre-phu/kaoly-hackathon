@@ -84,9 +84,16 @@ def extract_offline(mail: dict) -> ExtractedOrder:
                           urgent="urgent" in (mail["subject"] or "").lower() + mail["body"].lower())
 
 
+def _llm_user(mail: dict) -> str:
+    return f"Subject: {mail['subject']}\nFrom: {mail['from']}\n\n{mail['body']}"
+
+
 def extract_llm(mail: dict) -> ExtractedOrder:
-    user = f"Subject: {mail['subject']}\nFrom: {mail['from']}\n\n{mail['body']}"
-    return llm.structured("order_extraction", SYSTEM, user, ExtractedOrder, max_tokens=3000)
+    return llm.structured("order_extraction", SYSTEM, _llm_user(mail), ExtractedOrder, max_tokens=3000)
+
+
+def llm_cached(path: Path) -> bool:
+    return llm.is_cached(SYSTEM, _llm_user(parse_eml(path)), ExtractedOrder)
 
 
 # --------------------------------------------------------------------------- #

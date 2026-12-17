@@ -119,6 +119,10 @@ def run_sql(sql: str) -> pd.DataFrame:
     return connection().execute(f"SELECT * FROM ({sql}) LIMIT 200").df()
 
 
+def ask_cached(question: str) -> bool:
+    return llm.is_cached(SQL_SYSTEM + schema_text(), f"Question: {question}", SQLPlan, "medium")
+
+
 def ask(question: str) -> AskResult:
     if not llm.available():
         raise llm.BudgetExceeded("ask() needs the LLM (no key, offline mode or budget reached)")
