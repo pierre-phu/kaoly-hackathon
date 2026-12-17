@@ -21,6 +21,10 @@ dependencies = [
 
 [project.optional-dependencies]
 synthetic = ["faker>=25"]
+record = [
+    "imageio-ffmpeg>=0.8.2",
+    "playwright>=1.66.0",
+]
 
 [project.scripts]
 hackkit = "hackkit.cli:app"

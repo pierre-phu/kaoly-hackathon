@@ -4,6 +4,7 @@
 |---|---|---|
 | [`discovery_checklist.md`](discovery_checklist.md) | business teammate (lead), data teammate (notes + data questions) | the CEO interview, morning |
 | [`deck_outline.md`](deck_outline.md) | both | slide plan with Nordelec example numbers, delivery tips, Q&A prep, assets checklist |
+| [`record_demo.py`](record_demo.py) | data teammate | records the backup demo video hands-free (~60 s, captions, MP4): `uv run --extra record python pitch/record_demo.py` → `work/demo_video/demo.mp4`. First time: `uv run --extra record playwright install ffmpeg`. Empties the desk database first; edit the captions in the script |
 | [`deck/pitch_deck.pptx`](deck/pitch_deck.pptx) | both | 10-slide deck with speaker notes (Nordelec rehearsal numbers). Edit it in PowerPoint/Keynote, or change the `DATA` block in `deck/build_deck.js` and rebuild: `cd pitch/deck && npm install && node build_deck.js` |
 | this file | both | plan for the day and who does what |
 
