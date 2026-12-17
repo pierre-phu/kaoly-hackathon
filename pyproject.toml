@@ -16,6 +16,7 @@ dependencies = [
     "scikit-learn>=1.9.1",
     "rapidfuzz>=3.14.7",
     "streamlit>=1.68.0",
+    "segno>=1.6.6",
 ]
 
 [project.optional-dependencies]

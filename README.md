@@ -94,6 +94,38 @@ On the day: run the sizing script for the real company (it writes `reports/<comp
 which the first tab reads), point `HACKKIT_DATA` at the data, and edit the example tickets and
 suggested questions at the top of each tab in `app/demo.py`.
 
+## Live order desk (inbox → worker → dashboard)
+
+The demo where a real email becomes an order on screen within seconds, with a reply to the sender.
+
+```bash
+uv run hackkit desk seed            # today's traffic from the test emails and tickets (free)
+uv run hackkit desk run             # the worker, in its own terminal (Ctrl+C to stop)
+uv run streamlit run app/demo.py    # then open the "Order desk" page in the sidebar
+```
+
+The worker checks the inbox every 5 s and, for each new message: reads it (Claude, or the free rules) → if it
+contains order lines, matches customer and products → ✅ ready or ⚠️ review; otherwise classifies it as a support
+question → 💬 answered from ERP data or 👤 passed to a colleague → sends a confirmation reply → stores everything for
+the dashboard. Approving an order appends it to `work/erp_import/orders_YYYYMMDD.csv` (the ERP import file).
+
+**Without an email account** (rehearsal, or venue wifi down): `uv run hackkit desk drop [--tricky]` puts a
+ready-made order into the drop folder the worker watches. `--tricky` adds a line that must go to review.
+
+**With a real inbox** (the stage demo): create a dedicated Gmail account, turn on 2-step verification, create an
+app password (https://myaccount.google.com/apppasswords) and add to `.env`:
+
+```
+DESK_EMAIL=...@gmail.com
+DESK_PASSWORD=<app password>
+DESK_REPLY=1
+```
+
+Then `uv run hackkit desk send-test` checks the whole loop, and `uv run hackkit desk qr` writes
+`work/desk_qr.png`: a QR code that opens a ready-written order addressed to the inbox in the phone's mail app.
+Messages already in the inbox when the worker first starts are skipped; replies carry `Auto-Submitted` so
+robots don't loop. Each live message costs one or two Haiku calls (~$0.0005).
+
 ## Rehearsal company: Nordelec Distribution (fictional)
 
 B2B electrical supplies distributor, ~45 people, ~€10M/yr. See

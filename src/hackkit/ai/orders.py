@@ -49,7 +49,12 @@ name: it is usually the last line of the signature, after the sender's first nam
 
 
 def parse_eml(path: Path) -> dict:
-    msg = email.message_from_bytes(path.read_bytes(), policy=policy.default)
+    return parse_bytes(path.read_bytes())
+
+
+def parse_bytes(raw_bytes: bytes) -> dict:
+    """Raw RFC 822 message (file or IMAP fetch) -> {from, subject, date, body, message_id, auto}."""
+    msg = email.message_from_bytes(raw_bytes, policy=policy.default)
     if msg.is_multipart() or msg.get_content_charset():
         part = msg.get_body(preferencelist=("plain", "html"))
         body = part.get_content() if part else ""
@@ -59,7 +64,9 @@ def parse_eml(path: Path) -> dict:
             body = raw.decode("utf-8")
         except UnicodeDecodeError:
             body = raw.decode("cp1252", errors="replace")
-    return {"from": msg["From"], "subject": msg["Subject"], "date": msg["Date"], "body": body}
+    auto = bool(msg["Auto-Submitted"] and msg["Auto-Submitted"] != "no") or "noreply" in str(msg["From"]).lower()
+    return {"from": msg["From"], "subject": msg["Subject"], "date": msg["Date"], "body": body,
+            "message_id": msg["Message-ID"], "auto": auto}
 
 
 _LINE_PATTERNS = [
@@ -194,7 +201,10 @@ class OrderDraft:
 
 
 def process_email(path: Path, engine: str = "auto") -> OrderDraft:
-    mail = parse_eml(path)
+    return process_mail(parse_eml(path), path.name, engine)
+
+
+def process_mail(mail: dict, name: str, engine: str = "auto") -> OrderDraft:
     use_llm = engine == "llm" or (engine == "auto" and llm.available())
     ext = extract_llm(mail) if use_llm else extract_offline(mail)
     mt = matcher()
@@ -208,7 +218,7 @@ def process_email(path: Path, engine: str = "auto") -> OrderDraft:
     if not lines:
         reasons.append("no order lines found")
     reasons += [f"'{l.mention}': {'no catalogue match' if l.sku is None else 'ambiguous product'}" for l in lines if l.confidence < 0.8]
-    return OrderDraft(path.name, "llm" if use_llm else "offline", cid, cname, cconf, lines, ext.delivery_notes,
+    return OrderDraft(name, "llm" if use_llm else "offline", cid, cname, cconf, lines, ext.delivery_notes,
                       ext.urgent, bool(reasons), reasons)
 
 

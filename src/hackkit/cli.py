@@ -11,6 +11,10 @@
     hackkit ai eval-tickets
     hackkit ai ask "Which customers owe us the most?"
     hackkit ai usage                                  # $ spent vs budget
+
+    hackkit desk seed                                 # today's traffic replayed for the dashboard (free)
+    hackkit desk run                                  # the worker: inbox -> pipeline -> dashboard (+ replies)
+    hackkit desk qr                                   # QR code: a ready-written order email for the jury
 """
 
 from __future__ import annotations
@@ -182,6 +186,91 @@ def ai_usage():
     for k, v in u["by_task"].items():
         t.add_row(k, str(v["calls"]), f"{v['in']:,}", f"{v['out']:,}", f"{v['cost_usd']:.4f}")
     console.print(t)
+
+
+desk = typer.Typer(no_args_is_help=True, help="Live order desk: inbox -> worker -> dashboard")
+app.add_typer(desk, name="desk")
+
+
+@desk.command("run")
+def desk_run(interval: float = typer.Option(5.0, help="Seconds between inbox checks")):
+    """Start the worker (Ctrl+C to stop). Uses the IMAP inbox from .env if set, plus the drop folder."""
+    from .desk import worker
+
+    worker.run(interval)
+
+
+@desk.command("seed")
+def desk_seed(orders: int = 30, questions: int = 8):
+    """Replay test emails and tickets as today's traffic (cache-only: no paid calls)."""
+    from .desk import worker
+
+    n = worker.seed(orders, questions)
+    console.print(f"Seeded {n} messages. Open the dashboard: uv run streamlit run app/demo.py")
+
+
+@desk.command("reset")
+def desk_reset(yes: bool = typer.Option(False, "--yes", help="Skip the confirmation")):
+    """Empty the desk database (the ERP import files are kept)."""
+    from .desk import store
+
+    if yes or typer.confirm(f"Delete {store.DB}?"):
+        store.reset()
+        console.print("Desk emptied.")
+
+
+def _sample(tricky: bool):
+    from .desk.sample import sample_order
+
+    return sample_order(tricky=tricky)
+
+
+@desk.command("sample")
+def desk_sample(tricky: bool = typer.Option(False, help="Add a line that must go to review")):
+    """Print the ready-made demo order."""
+    subject, body = _sample(tricky)
+    console.print(f"[bold]Subject:[/] {subject}\n\n{body}")
+
+
+@desk.command("drop")
+def desk_drop(tricky: bool = typer.Option(False, help="Add a line that must go to review")):
+    """Simulate an incoming email (no account needed): writes it into the drop folder the worker watches."""
+    from .desk import mailbox
+    from .desk.sample import write_eml
+
+    subject, body = _sample(tricky)
+    console.print(f"Dropped {write_eml(mailbox.DROP, subject, body)}")
+
+
+@desk.command("send-test")
+def desk_send_test(tricky: bool = typer.Option(False, help="Add a line that must go to review")):
+    """Send the demo order to the desk inbox through SMTP (checks the whole live loop)."""
+    from .desk import mailbox
+
+    if not mailbox.imap_configured():
+        raise typer.BadParameter("Set DESK_EMAIL and DESK_PASSWORD in .env first")
+    subject, body = _sample(tricky)
+    mailbox.send(mailbox.address(), subject, body)
+    console.print(f"Sent to {mailbox.address()}; the worker picks it up within a few seconds.")
+
+
+@desk.command("qr")
+def desk_qr(tricky: bool = typer.Option(False, help="Add a line that must go to review"),
+            out: Path = typer.Option(Path("work/desk_qr.png"), help="PNG to write")):
+    """QR code that opens the demo order in the phone's mail app, addressed to the desk inbox."""
+    import segno
+
+    from .desk import mailbox
+    from .desk.sample import mailto
+
+    to = mailbox.address()
+    if not to:
+        raise typer.BadParameter("Set DESK_EMAIL in .env first")
+    subject, body = _sample(tricky)
+    link = mailto(to, subject, body)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    segno.make(link, error="m").save(out, scale=10, border=2)
+    console.print(f"QR code -> {out} ({len(link)} chars)\n{body}")
 
 
 if __name__ == "__main__":
