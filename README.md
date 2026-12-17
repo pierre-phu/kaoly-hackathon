@@ -116,4 +116,4 @@ Answer keys (email-order ground truth, understocked SKUs) are in
 - [x] 2. Opportunity finder: generic `scan` + ROI framework + Nordelec sizing (≈ €430k/yr net, base)
 - [x] 3. AI building blocks: email-order agent, ticket copilot (ML → LLM cascade), ask-your-data; budget-safe LLM wrapper
 - [x] 4. Demo app (Streamlit): 4 tabs, paid calls off by default, cached answers replay for free
-- [ ] 5. Pitch kit: discovery checklist for the CEO interview, deck outline
+- [x] 5. Pitch kit (`pitch/`): CEO interview checklist, deck outline + Q&A prep, plan for the day

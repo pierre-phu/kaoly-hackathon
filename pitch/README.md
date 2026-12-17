@@ -1,0 +1,37 @@
+# Pitch kit
+
+| File | For | Use it |
+|---|---|---|
+| [`discovery_checklist.md`](discovery_checklist.md) | business teammate (lead), data teammate (notes + data questions) | the CEO interview, morning |
+| [`deck_outline.md`](deck_outline.md) | both | slide plan with Nordelec example numbers, delivery tips, Q&A prep, assets checklist |
+| this file | both | plan for the day and who does what |
+
+## Plan for the day (adjust to the real schedule once published)
+
+Times assume a ~9:00 start and pitches at ~18:00. Shift the whole thing if not.
+
+| Time | Business teammate | Data teammate | Output |
+|---|---|---|---|
+| 09:00–09:30 | Read the brief; prepare the interview from `discovery_checklist.md` | Load the data, `hackkit profile`, `hackkit scan` | Profile + leads reports |
+| 09:30–10:15 | **CEO interview** (lead) | Notes, live checks in SQL, data questions | Top 3 pains in the CEO's words, numbers, glossary |
+| 10:15–10:30 | **Pick together:** 1 process to demo live, 2–4 to size only | | Decision written in the repo README |
+| 10:30–13:00 | Build the story: slide 2–3 text, collect numbers as they come; check with company staff if available | Wire `src/hackkit/ai/data.py` to their tables; adapt the demo block; copy `analyses/example_company.py` → `analyses/<company>.py` | First working demo on their data |
+| 13:00–13:30 | Lunch: **checkpoint**, what's working, cut what isn't | | Go/no-go on the demo scope |
+| 13:30–16:00 | Draft the deck from `deck_outline.md`; challenge every assumption in the ROI | ROI sizing for the real company; polish demo; run the eval to get "wrong and not flagged" | `reports/<company>_opportunities.md`, demo app on their data |
+| 16:00–16:30 | **Feature freeze.** Pre-run every demo example with paid calls on, then off (⚡) | Record the 60–90 s fallback video | Frozen demo + video |
+| 16:30–17:30 | Rehearse twice with a timer; fix slides | Rehearse the demo hand-over; prepare Q&A answers on numbers | Final deck PDF |
+| 17:30– | Assets checklist (end of `deck_outline.md`) | | Ready |
+
+## Decision rule for what to build
+
+Score each candidate 1–3 on: **CEO cares** (named it?) × **visible in a demo** (input → output in 30 s?)
+× **buildable today** (data is there, one of our blocks fits?). Build the top one; size the rest.
+The blocks ready to adapt: email/document → structured record (`orders.py`), ticket/request triage
+and answers from data (`tickets.py`), ask-your-data (`ask.py`).
+
+## If things go wrong
+
+- **Data is messier than expected:** demo on a clean subset; say so honestly in the pitch ("on the 80% that's clean today").
+- **No free-text data to show an LLM on:** lead with ask-your-data plus the ROI map, and size the rest.
+- **API budget or network trouble:** the demo replays cached answers; the free methods still work; the fallback video is there.
+- **Running late:** the ROI map + one working demo beats four half-built ones.
