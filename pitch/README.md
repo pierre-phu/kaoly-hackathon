@@ -4,6 +4,7 @@
 |---|---|---|
 | [`discovery_checklist.md`](discovery_checklist.md) | business teammate (lead), data teammate (notes + data questions) | the CEO interview, morning |
 | [`deck_outline.md`](deck_outline.md) | both | slide plan with Nordelec example numbers, delivery tips, Q&A prep, assets checklist |
+| [`deck/pitch_deck.pptx`](deck/pitch_deck.pptx) | both | 10-slide deck with speaker notes (Nordelec rehearsal numbers). Edit it in PowerPoint/Keynote, or change the `DATA` block in `deck/build_deck.js` and rebuild: `cd pitch/deck && npm install && node build_deck.js` |
 | this file | both | plan for the day and who does what |
 
 ## Plan for the day (adjust to the real schedule once published)
