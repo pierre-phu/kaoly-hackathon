@@ -12,7 +12,7 @@ const { applyTheme } = require("./apply_theme.js");
 // --------------------------------------------------------------------------- //
 const DATA = {
   company: "Nordelec",
-  team: "[Name] · [Name]",
+  team: "Thomas Phu · Pierre Phu",
   event: "Kaoly hackathon · 19 December 2026",
   footer: "REHEARSAL · fictional company, synthetic data",
   headline: "€434k a year freed up, starting Monday",
