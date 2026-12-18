@@ -230,7 +230,7 @@ app.add_typer(desk, name="desk")
 
 
 @desk.command("run")
-def desk_run(interval: float = typer.Option(5.0, help="Seconds between inbox checks")):
+def desk_run(interval: float = typer.Option(5.0, help="Seconds between drop-folder checks (the inbox itself is pushed via IMAP IDLE)")):
     """Start the worker (Ctrl+C to stop). Uses the IMAP inbox from .env if set, plus the drop folder."""
     from .desk import worker
 

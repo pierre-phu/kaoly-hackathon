@@ -8,17 +8,21 @@ then create an "app password" at https://myaccount.google.com/apppasswords):
     DESK_IMAP_HOST=imap.gmail.com      # default
     DESK_SMTP_HOST=smtp.gmail.com      # default (port 465, SSL)
     DESK_REPLY=1                       # 1 = send confirmation replies
+
+The inbox is watched with IMAP IDLE (push): a new email reaches the worker within a second.
 """
 
 from __future__ import annotations
 
-import imaplib
 import os
 import smtplib
 import ssl
+import time
 from email.message import EmailMessage
 from email.utils import make_msgid, parseaddr
 from pathlib import Path
+
+from imapclient import IMAPClient
 
 from ..ai.llm import WORK
 
@@ -37,31 +41,63 @@ def replies_enabled() -> bool:
     return imap_configured() and os.getenv("DESK_REPLY", "1") == "1"
 
 
-def fetch_imap(since_uid: int = 0) -> list[tuple[int, bytes]]:
-    """New messages in INBOX with UID > since_uid, as (uid, raw bytes). Read-only (BODY.PEEK)."""
-    ctx = ssl.create_default_context()
-    with imaplib.IMAP4_SSL(os.getenv("DESK_IMAP_HOST", "imap.gmail.com"), ssl_context=ctx) as m:
-        m.login(os.environ["DESK_EMAIL"], os.environ["DESK_PASSWORD"])
-        m.select("INBOX", readonly=True)
-        typ, data = m.uid("search", None, f"UID {since_uid + 1}:*")
-        uids = [int(u) for u in data[0].split() if int(u) > since_uid]
-        out = []
-        for u in uids:
-            typ, msg = m.uid("fetch", str(u), "(BODY.PEEK[])")
-            if msg and msg[0]:
-                out.append((u, msg[0][1]))
-        return out
+class Inbox:
+    """One persistent, read-only IMAP connection that waits for new mail with IDLE (push).
 
+    The server tells us the moment a message lands, so there is no polling delay and no
+    login every few seconds (Gmail rate-limits those). Falls back to plain waiting if the
+    server has no IDLE. Any network error closes the connection; the next call reconnects.
+    """
 
-def latest_imap_uid() -> int:
-    """Highest UID currently in the inbox: messages already there before the worker starts are skipped."""
-    ctx = ssl.create_default_context()
-    with imaplib.IMAP4_SSL(os.getenv("DESK_IMAP_HOST", "imap.gmail.com"), ssl_context=ctx) as m:
-        m.login(os.environ["DESK_EMAIL"], os.environ["DESK_PASSWORD"])
-        m.select("INBOX", readonly=True)
-        typ, data = m.uid("search", None, "ALL")
-        uids = [int(u) for u in data[0].split()]
+    def __init__(self) -> None:
+        self.c: IMAPClient | None = None
+        self.idle = False
+
+    def _conn(self) -> IMAPClient:
+        if self.c is None:
+            c = IMAPClient(os.getenv("DESK_IMAP_HOST", "imap.gmail.com"), ssl=True,
+                           ssl_context=ssl.create_default_context(), timeout=30)
+            c.login(os.environ["DESK_EMAIL"], os.environ["DESK_PASSWORD"])
+            c.select_folder("INBOX", readonly=True)
+            self.idle = c.has_capability("IDLE")
+            self.c = c
+        return self.c
+
+    def close(self) -> None:
+        if self.c is not None:
+            try:
+                self.c.logout()
+            except Exception:
+                pass
+        self.c = None
+
+    def latest_uid(self) -> int:
+        """Highest UID in the inbox: messages already there before the worker starts are skipped."""
+        uids = self._conn().search("ALL")
         return max(uids) if uids else 0
+
+    def fetch(self, since_uid: int = 0) -> list[tuple[int, bytes]]:
+        """New messages with UID > since_uid, as (uid, raw bytes). Read-only: BODY.PEEK leaves them unread."""
+        c = self._conn()
+        c.noop()  # refresh the mailbox view (and detect a dead connection)
+        uids = [u for u in c.search(["UID", f"{since_uid + 1}:*"]) if u > since_uid]
+        if not uids:
+            return []
+        data = c.fetch(uids, ["BODY.PEEK[]"])
+        return [(u, data[u][b"BODY[]"]) for u in sorted(data)]
+
+    def wait(self, timeout: float) -> bool:
+        """Block until new mail arrives (True) or timeout seconds pass (False)."""
+        c = self._conn()
+        if not self.idle:
+            time.sleep(timeout)
+            return False
+        c.idle()
+        try:
+            responses = c.idle_check(timeout=timeout)
+        finally:
+            c.idle_done()
+        return any(len(r) > 1 and r[1] == b"EXISTS" for r in responses)
 
 
 def drop_files() -> list[Path]:

@@ -104,7 +104,8 @@ uv run hackkit desk run             # the worker, in its own terminal (Ctrl+C to
 uv run streamlit run app/demo.py    # then open the "Order desk" page in the sidebar
 ```
 
-The worker checks the inbox every 5 s and, for each new message: reads it (Claude, or the free rules) → if it
+The worker keeps one connection open to the inbox and Gmail pushes new mail to it (IMAP IDLE): an email
+shows on the dashboard about 5 s after it is sent (Gmail ~2 s, Claude ~2–3 s, dashboard refresh ≤2 s). For each new message it: reads it (Claude, or the free rules) → if it
 contains order lines, matches customer and products → ✅ ready or ⚠️ review; otherwise classifies it as a support
 question → 💬 answered from ERP data or 👤 passed to a colleague → sends a confirmation reply → stores everything for
 the dashboard. Approving an order appends it to `work/erp_import/orders_YYYYMMDD.csv` (the ERP import file).

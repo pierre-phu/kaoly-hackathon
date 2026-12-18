@@ -132,18 +132,22 @@ def _received_at(mail: dict) -> str:
 # --------------------------------------------------------------------------- #
 # Sources
 # --------------------------------------------------------------------------- #
-def poll_once() -> int:
+def _poll_imap(inbox: mailbox.Inbox) -> int:
     n = 0
-    if mailbox.imap_configured():
-        since = int(store.get_meta("imap_uid") or 0)
-        for uid, raw in mailbox.fetch_imap(since):
-            mail = orders.parse_bytes(raw)
-            key = f"imap:{mail.get('message_id') or uid}"
-            if not store.exists(key):
-                mid = store.insert("imap", key, store.now(), mail["from"] or "", mail["subject"] or "", mail["body"])
-                process(mid, mail, live=True, clock=_Clock(None))
-                n += 1
-            store.set_meta("imap_uid", str(uid))
+    since = int(store.get_meta("imap_uid") or 0)
+    for uid, raw in inbox.fetch(since):
+        mail = orders.parse_bytes(raw)
+        key = f"imap:{mail.get('message_id') or uid}"
+        if not store.exists(key):
+            mid = store.insert("imap", key, store.now(), mail["from"] or "", mail["subject"] or "", mail["body"])
+            process(mid, mail, live=True, clock=_Clock(None))
+            n += 1
+        store.set_meta("imap_uid", str(uid))
+    return n
+
+
+def _poll_drop() -> int:
+    n = 0
     for f in mailbox.drop_files():
         key = f"drop:{f.name}:{f.stat().st_mtime_ns}"
         if not store.exists(key):
@@ -156,21 +160,39 @@ def poll_once() -> int:
 
 
 def run(interval: float = 5.0) -> None:
-    if mailbox.imap_configured():
-        if store.get_meta("imap_uid") is None:  # first start: skip whatever is already in the inbox
-            store.set_meta("imap_uid", str(mailbox.latest_imap_uid()))
-        console.print(f"Watching [bold]{mailbox.address()}[/] every {interval:.0f}s "
-                      f"(replies {'on' if mailbox.replies_enabled() else 'off'}) and {mailbox.DROP}")
+    """Main loop. With an inbox, waits on IMAP IDLE (new mail is pushed, handled at once);
+    every `interval` seconds it also checks the drop folder and writes the heartbeat."""
+    inbox = mailbox.Inbox() if mailbox.imap_configured() else None
+    if inbox:
+        try:
+            if store.get_meta("imap_uid") is None:  # first start: skip whatever is already in the inbox
+                store.set_meta("imap_uid", str(inbox.latest_uid()))
+            inbox._conn()
+        except Exception as e:
+            console.print(f"[yellow]inbox not reachable yet ({e}); will retry[/]")
+        console.print(f"Watching [bold]{mailbox.address()}[/] (push: IMAP IDLE{'' if inbox.idle else ' unavailable, polling'}; "
+                      f"replies {'on' if mailbox.replies_enabled() else 'off'}) and {mailbox.DROP}")
     else:
         console.print(f"No DESK_EMAIL/DESK_PASSWORD in .env: watching the drop folder only ({mailbox.DROP})")
     console.print(f"LLM: {'available' if llm.available() else 'off'} ({llm.model()}), spent ${llm.spent():.4f} of ${llm.budget():.2f}")
+    failures = 0
     while True:
         store.heartbeat()
         try:
-            poll_once()
-        except Exception as e:  # network hiccup: keep going
-            console.print(f"[yellow]poll failed:[/] {e}")
-        time.sleep(interval)
+            if inbox:
+                _poll_imap(inbox)
+            _poll_drop()
+            if inbox:
+                inbox.wait(interval)  # returns as soon as Gmail pushes a new message
+            else:
+                time.sleep(interval)
+            failures = 0
+        except Exception as e:  # network hiccup: reconnect and keep going
+            failures += 1
+            console.print(f"[yellow]inbox error ({type(e).__name__}): {e}; reconnecting[/]")
+            if inbox:
+                inbox.close()
+            time.sleep(min(interval * failures, 60))
 
 
 # --------------------------------------------------------------------------- #

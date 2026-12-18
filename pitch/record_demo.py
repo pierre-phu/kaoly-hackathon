@@ -25,7 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "work" / "demo_video"
 PORT = 8598
 URL = f"http://localhost:{PORT}"
-ENV = {**os.environ, "HACKKIT_CACHE_ONLY": "1"}
+# Cache-only (free) and no real inbox: the video uses the drop folder, so it is the same every time.
+ENV = {**os.environ, "HACKKIT_CACHE_ONLY": "1", "DESK_EMAIL": "", "DESK_PASSWORD": ""}
 
 CAPTION_JS = """(text) => {
   let el = document.getElementById('demo-caption');

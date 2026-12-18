@@ -38,7 +38,7 @@ def short(s: str, n: int = 60) -> str:
 st.markdown(f"## 🖥️ {company_name()} · order desk")
 
 
-@st.fragment(run_every="3s")
+@st.fragment(run_every="2s")
 def live():
     hb = store.last_heartbeat()
     alive = hb is not None and time.time() - hb < 20
