@@ -1,6 +1,6 @@
 # <!-- TODO 16:30: product name --> · AI-native <!-- company name --> · Kaoly Hackathon, Paris, 19 Dec 2026
 
-> **▶ Live demo: <!-- TODO: https://<app>.up.railway.app -->**  ·  **🎬 Video (90 s): <!-- TODO: link -->**  ·  Team: Pierre Phu (data / ML) & Thomas <!-- surname --> (business)
+> **▶ Live demo: https://demo-production-629760cc.up.railway.app**  ·  **🎬 Video (90 s): <!-- TODO: link -->**  ·  Team: Pierre Phu (data / ML) & Thomas <!-- surname --> (business)
 
 <!-- TODO 16:30: one screenshot of the Live view here: docs/screenshot.png -->
 

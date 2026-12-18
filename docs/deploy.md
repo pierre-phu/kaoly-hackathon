@@ -4,7 +4,30 @@ Judges open a public URL; they never clone or run anything. One container runs e
 `deploy/start.sh` gets the data, builds the ROI report, starts the desk worker in the background
 (restarted if it exits) and serves the Streamlit app on the host's `$PORT`.
 
-## Railway (recommended)
+## Our deployment (done 19 Dec, 00:45)
+
+- **URL: https://demo-production-629760cc.up.railway.app**
+- Railway project `kaoly-hackathon`, service `demo`, volume `demo-volume` on `/app/work`, port 8080.
+- Variables set: `ANTHROPIC_API_KEY`, `DESK_EMAIL`/`DESK_PASSWORD`/`DESK_REPLY` (from `.env`), `HACKKIT_BUDGET_USD=1.50`,
+  `HACKKIT_PAID_DEFAULT=0` (**set to 1 on the morning**), `HACKKIT_SEED=1` (**remove on the day**), `PORT=8080`.
+- **Not linked to GitHub:** a push does NOT redeploy. Deploy the local folder (what `git` tracks, `.gitignore`d files
+  are not uploaded) with the project token stored in `.env`:
+
+  ```bash
+  set -a; . ./.env; set +a
+  ~/.local/bin/railway up --service demo --ci          # build + deploy, ~2 min
+  ~/.local/bin/railway logs --service demo             # worker + app logs
+  ~/.local/bin/railway variables --service demo --set "HACKKIT_DATA=data/<company>"
+  ```
+
+  Since `data/` is git-ignored, `railway up` does not upload it (it follows `.gitignore`, even for force-added
+  files: test it). Safest on the day: zip the company folder, put it at a URL the organizers allow, and set
+  `HACKKIT_DATA_URL` (+ `HACKKIT_DATA`). The ROI report is rebuilt at start by `analyses/<company>.py`.
+- Replies via SMTP from Railway work (tested 00:45).
+- The hosted worker is **the** worker for `alvea.agent@gmail.com`: don't run `hackkit desk run` locally with the
+  same `DESK_EMAIL` while it is up.
+
+## Railway from scratch (reference)
 
 Always-on, Docker, websockets work, one service is enough. `railway.json` points at the `Dockerfile`.
 
