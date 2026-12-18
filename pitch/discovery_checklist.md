@@ -1,4 +1,9 @@
-# CEO discovery interview: checklist
+# Discovery checklist
+
+> **On 19 Dec there is no live CEO interview:** Kaoly has already interviewed every employee, and the case brief
+> + raw dataset are revealed at kickoff (09:30 / 10:00). Use the questions below as a **reading grid** for the brief
+> and the interview material: tick what the case answers, and send the unanswered ones that matter to the
+> organizers (WhatsApp Community) or assume them explicitly in the ROI.
 
 **Goal:** in 20–30 minutes, leave with (1) the 3 pains the CEO cares about most, in their own words,
 (2) the numbers needed to price each one, and (3) a name for each process owner.

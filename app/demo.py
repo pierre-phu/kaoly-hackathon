@@ -42,7 +42,8 @@ report_path = ROOT / os.getenv("HACKKIT_REPORT", f"reports/{company}_opportuniti
 
 with st.sidebar:
     st.markdown(f"### {display_name}")
-    paid = st.toggle("Allow paid Claude calls", value=False,
+    # Hosted demo: HACKKIT_PAID_DEFAULT=1 so judges get live Claude answers (the budget cap still applies).
+    paid = st.toggle("Allow paid Claude calls", value=os.getenv("HACKKIT_PAID_DEFAULT", "0") == "1",
                      help="Off: only answers already in the cache (⚡) are replayed, for free. "
                           "Everything else uses the free method.")
     os.environ["HACKKIT_CACHE_ONLY"] = "0" if paid else "1"

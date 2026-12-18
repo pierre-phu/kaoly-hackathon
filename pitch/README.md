@@ -2,7 +2,7 @@
 
 | File | For | Use it |
 |---|---|---|
-| [`discovery_checklist.md`](discovery_checklist.md) | business teammate (lead), data teammate (notes + data questions) | the CEO interview, morning |
+| [`discovery_checklist.md`](discovery_checklist.md) | business teammate (lead), data teammate (data questions) | reading the case brief + employee interviews, 09:30–10:30 |
 | [`deck_outline.md`](deck_outline.md) | both | slide plan with Nordelec example numbers, delivery tips, Q&A prep, assets checklist |
 | [`record_demo.py`](record_demo.py) | data teammate | records the backup demo video hands-free (~60 s, captions, MP4): `uv run --extra record python pitch/record_demo.py` → `work/demo_video/demo.mp4`. First time: `uv run --extra record playwright install ffmpeg`. Empties the desk database first; edit the captions in the script |
 | [`deck/pitch_deck.pptx`](deck/pitch_deck.pptx) | both | 10-slide deck with speaker notes (Nordelec rehearsal numbers). Edit it in PowerPoint/Keynote, or change the `DATA` block in `deck/build_deck.js` and rebuild: `cd pitch/deck && npm install && node build_deck.js` |
@@ -21,10 +21,10 @@
 - [ ] Everything downloaded in advance (`uv sync`, `cd pitch/deck && npm install`) in case the venue wifi is weak;
       phone hotspot as backup
 
-**Ask the organizers**
-- [ ] **May the company data be sent to an external AI API?** (anonymized, but ask.) If not: free fallbacks +
-      AI shown on examples we write ourselves
-- [ ] How the data is handed over (USB key, drive, formats), the schedule, pitch and Q&A length, live demo allowed?
+**Ask the organizers (at kickoff, WhatsApp Community)** — the data is 100% synthetic, so sending it to Claude is fine
+- [ ] May the dataset be committed to our **public** repo? (else: `HACKKIT_DATA_URL`, see `docs/deploy.md`)
+- [ ] Is code written before the day OK? (we disclose it in the README either way)
+- [ ] Round 1 at 17:10: do judges come to our table, or only open the URL? Is the stage demo on our laptop (HDMI)?
 
 **Rehearse**
 - [ ] Full dry run on the second fictional company (`data/dryrun_company`, see "Dry run" below)
@@ -38,7 +38,9 @@
 - **The deck has a single editor.** A `.pptx` is binary and cannot be merged: on the day, edit `pitch_deck.pptx`
   directly in PowerPoint and stop using the generator (or move the deck to Google Slides for live co-editing).
 - **Nothing from the company goes in git** (data, reports, emails): `data/`, `reports/`, `work/` are ignored.
-- **16:00 feature freeze:** final merge, tag `pitch` (`git tag pitch && git push --tags`), then no more commits to `main`.
+- **Every push to `main` redeploys the hosted app.** Merge only what works locally; tag known-good commits (`git tag -f good`).
+- **16:00 feature freeze, 16:30 deploy freeze:** after 16:30 only README/doc commits. Tag `pitch` at 17:00.
+- **The repo becomes public at the latest at 16:45**: nothing secret in it (`.env` is ignored; check `git status` before every commit).
 
 ## Dry run (about 3 hours, both teammates)
 
@@ -47,34 +49,36 @@ The goal is to find what breaks before Dec 19, in the process as much as in the 
 1. Generate the company: `uv run --extra synthetic python synthetic/generate_dryrun.py`
    → `data/dryrun_company/` (data + `BRIEF.md`) and `data/dryrun_company_ground_truth/` (the answers).
 2. **Don't open the ground-truth folder or read `synthetic/generate_dryrun.py`** until the debrief.
-3. Follow the day plan below with compressed times: brief + profile (15 min), "CEO interview" (15 min: the business
-   teammate interviews the data teammate playing the CEO from `BRIEF.md`; improvise numbers when asked), pick
+3. Follow the day plan below with compressed times: brief + profile (15 min), case reading (15 min), pick
    (10 min), build (75 min), deck (30 min), pitch rehearsal (15 min).
 4. Point the toolkit at it: `HACKKIT_DATA=data/dryrun_company` in `.env`. The table and column names are different
    from Nordelec, and so are the input formats: expect to adapt `src/hackkit/ai/data.py` and the blocks.
 5. **Debrief (20 min):** compare your findings with `planted_insights.json`; list what was slow or broke and fix it
    in the toolkit before Dec 19. Set `HACKKIT_DATA` back afterwards.
 
-## Plan for the day (adjust to the real schedule once published)
+## Plan for the day (official schedule)
 
-Times assume a ~9:00 start and pitches at ~18:00. Shift the whole thing if not.
+Judges score **demo + live proof 35 · business value 30 · creativity 25 · diagram + code 10**. A hosted URL is
+mandatory. Plan backwards from 17:00.
 
 | Time | Business teammate | Data teammate | Output |
 |---|---|---|---|
-| 09:00–09:30 | Read the brief; prepare the interview from `discovery_checklist.md` | Load the data, `hackkit profile`, `hackkit scan` | Profile + leads reports |
-| 09:30–10:15 | **CEO interview** (lead) | Notes, live checks in SQL, data questions | Top 3 pains in the CEO's words, numbers, glossary |
-| 10:15–10:30 | **Pick together:** 1 process to demo live, 2–4 to size only | | Decision written in the repo README |
-| 10:30–13:00 | Build the story: slide 2–3 text, collect numbers as they come; check with company staff if available | Wire `src/hackkit/ai/data.py` to their tables; adapt the demo block; copy `analyses/example_company.py` → `analyses/<company>.py` | First working demo on their data |
-| 13:00–13:30 | Lunch: **checkpoint**, what's working, cut what isn't | | Go/no-go on the demo scope |
-| 13:30–16:00 | Draft the deck from `deck_outline.md`; challenge every assumption in the ROI | ROI sizing for the real company; polish demo; run the eval to get "wrong and not flagged" | `reports/<company>_opportunities.md`, demo app on their data |
-| 16:00–16:30 | **Feature freeze.** Pre-run every demo example with paid calls on, then off (⚡) | Record the 60–90 s fallback video | Frozen demo + video |
-| 16:30–17:30 | Rehearse twice with a timer; fix slides | Rehearse the demo hand-over; prepare Q&A answers on numbers | Final deck PDF |
-| 17:30– | Assets checklist (end of `deck_outline.md`) | | Ready |
-| After the pitch | Tell the organizers what was kept and when it is deleted | `uv run hackkit wipe --data`, revoke the Gmail app password, empty the mailbox | Nothing of theirs left on the laptops |
+| 09:00–09:30 | Wifi, badges; phone hotspot tested | Wifi; `git pull`; hosted rehearsal URL still up; `uv sync` | Both laptops ready |
+| 09:30–10:00 | **Kickoff: note every word of the brief** and the judging walkthrough; ask the organizer questions above | Same; draft `data/<company>/BRIEF.md` | Case in our words |
+| 10:00–10:45 | Read the case + interview material with `discovery_checklist.md`: pains in employees' words, numbers, owners | Load data, `hackkit profile`, `hackkit scan`, SQL checks of what the case claims | Profile + leads reports, pain table |
+| 10:45–11:00 | **Pick together** (rule below): 1 process to run live, 2–4 to size only. Write it in the README "Problem" | | Decision committed |
+| 11:00–13:00 | README problem + "what we built" text; start the deck (3 min!); find the "Monday" story | Wire `src/hackkit/ai/data.py`; adapt the demo block; **first deploy on their data by 12:30** | Hosted URL on their data |
+| 13:00–13:20 | Lunch **checkpoint**: what works on the hosted URL? Cut what doesn't | | Go/no-go on scope |
+| 13:20–16:00 | ROI assumptions challenged; deck; video script; one "ambition" slide (new revenue line / company memory) | ROI sizing `analyses/<company>.py`; evals ("wrong and not flagged"); polish; diagram updated to what we actually built | Numbers + working product |
+| 16:00–16:30 | **Feature freeze.** Record the video (`pitch/record_demo.py`), upload it | Pre-run examples; final deploy; phone-on-4G check | Video link, final URL |
+| 16:30–17:00 | README filled, screenshot; **submit on BuilderBase by 16:50** | Repo public; desk reset + 3–4 realistic emails; tag `pitch` | **Submitted** |
+| 17:10–19:00 | Round 1: be at the table; rehearse the 3-min pitch twice | Explain the code in 2 min (diagram → one block → its eval) | Ready for finals |
+| 19:00 | Finals if selected: Thomas tells the story, Pierre runs the live demo | | |
+| After | Tell the organizers we keep nothing; | `hackkit wipe --data`, revoke Gmail app password, unset Railway variables / delete the service | Clean |
 
 ## Decision rule for what to build
 
-Score each candidate 1–3 on: **CEO cares** (named it?) × **visible in a demo** (input → output in 30 s?)
+Score each candidate 1–3 on: **the company cares** (named in the brief or interviews?) × **visible in a demo** (input → output in 30 s?)
 × **buildable today** (data is there, one of our blocks fits?). Build the top one; size the rest.
 The blocks ready to adapt: email/document → structured record (`orders.py`), ticket/request triage
 and answers from data (`tickets.py`), ask-your-data (`ask.py`).

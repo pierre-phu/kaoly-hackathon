@@ -1,12 +1,25 @@
 # Pitch deck outline
 
-**Format to confirm with the organizers:** pitch length, Q&A length, screen/HDMI, whether a live demo
-is allowed. This outline targets **5 minutes + Q&A** (cut slides 7 and 9 for 3 minutes; for 7 minutes,
-add a second live demo).
+**Official format:** only the top 8–10 teams pitch, at 19:00: **3 min demo + 2 min Q&A**. It is "demo first":
+the live product on the event dataset is worth 35/100. Before that, at 17:10, judges review the hosted URL, the
+README and the code: the README must tell the same story on its own.
 
-**Audience:** startup CEOs (they want a business that works, not a model) and the company's own CEO
-(they want their problem solved, in their words, by Monday). So: **their words, their data, euros,
-and a plan they can start next week.**
+**3-minute cut** (use slides 1, 3, 5, 6, 7, 10; skip 2, 4, 8, 9 or fold one line of each into the voice-over):
+
+| Slide | Time |
+|---|---|
+| 1 Title + promise | 10 s |
+| 3 Two hero numbers from the case (+ one employee quote) | 25 s |
+| 5 **Live demo** (hosted URL, Live view + phone email) | 90 s |
+| 6 Why it's safe (one line) + measured accuracy | 15 s |
+| 7 The money (base case + payback) | 20 s |
+| 10 "Deployable on Monday" + ambition (what this becomes for every SMB Kaoly serves) | 20 s |
+
+**Audience:** Kaoly's team and judges (they deploy AI in European SMBs: they want something an SMB owner could
+switch on Monday, and fresh product thinking). The 25 creativity points reward ideas like field-first capture,
+shared company memory, new communication loops or new revenue lines: say which one we are.
+
+The full 10-slide plan below stays useful for Round 1 conversations and the README.
 
 The example column uses the rehearsal company (Nordelec, fictional). Replace every number with
 the real company's, taken from `reports/<company>_opportunities.md` and the demo app.
@@ -53,12 +66,13 @@ the real company's, taken from `reports/<company>_opportunities.md` and the demo
 | "What if the product or customer isn't in the catalogue?" | The line is flagged "no catalogue match" and goes to a person; nothing is created automatically. Each correction can be saved as a synonym ("crème 35" → code), so matching improves every week. |
 | "How does it plug into their ERP?" | Read the mailbox (Outlook/Gmail API), write the draft through the ERP's import (CSV/API) or a validation screen. No change to the ERP itself. |
 | "How long to production, and what does it need from us?" | About 4 weeks for the first process: mailbox access, an ERP export or import format, and 2 hours a week from the person who types orders today. |
+| "What did you build today vs before?" | Before: a generic toolkit (data loader, ROI framework, three AI blocks, live desk shell) rehearsed on a fictional company. Today: everything specific to this case — the analysis, the choice, the adaptation to their data, the numbers. `git log` shows it. |
 | "Why you two?" | Data scientist (3+ years in data science and ML) + business lead. We did the full loop in one day: interview → data → working prototype → plan. |
 
 ## Assets checklist (morning of the pitch)
 
 - [ ] Deck exported to PDF on a USB key + laptop + cloud
-- [ ] Demo app running locally, examples pre-run (⚡), laptop on power, notifications off
+- [ ] Hosted URL open on the stage laptop (and the local app as a fallback), examples pre-run (⚡), laptop on power, notifications off
 - [ ] Screen recording of the demo (fallback), 60–90 s
 - [ ] `reports/<company>_opportunities.md` open in a tab for number questions
-- [ ] One-page leave-behind for the CEO (headline, 3 projects, 90-day plan, contact)
+- [ ] README = the leave-behind: problem, URL, video, diagram, results, 90-day plan

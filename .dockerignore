@@ -1,0 +1,8 @@
+.env
+.venv/
+work/
+reports/
+**/__pycache__/
+pitch/deck/node_modules/
+pitch/deck/*.pptx
+.git/
