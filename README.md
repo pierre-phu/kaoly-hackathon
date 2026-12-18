@@ -6,6 +6,130 @@ anonymized data, one goal: make it AI-native, then pitch it to its CEO.
 The idea: everything that doesn't depend on the company is built **before** the day,
 and rehearsed on a fictional company with synthetic data (Nordelec Distribution).
 
+## 👉 Dec 19: read this first
+
+Everything both of us need for the day, in one place. Details per topic are further down and in
+[`pitch/README.md`](pitch/README.md) (day plan, git rules, who does what), [`pitch/deck_outline.md`](pitch/deck_outline.md)
+(slides + Q&A answers) and [`pitch/discovery_checklist.md`](pitch/discovery_checklist.md) (CEO interview).
+
+### Who brings what
+
+| | Pierre (data) | Thomas (business) |
+|---|---|---|
+| Laptop role | **The demo laptop**: holds `.env` (Claude API key + Gmail inbox), runs the worker and the app on stage | Deck, notes, CEO interview; can run the app in free mode |
+| Leads | Data loading, analysis, ROI numbers, the live demo | CEO interview, story, deck, timing, Q&A |
+| Owns files | `src/`, `analyses/`, `app/` | `pitch/` (the `.pptx` has one editor: Thomas) |
+| Bring | Laptop + charger, HDMI/USB-C adapter, phone (hotspot + QR test) | Laptop + charger, phone (to send the demo order from the audience side) |
+
+### Tonight: setup on Thomas's laptop (15 min)
+
+```bash
+# 1. uv (Python manager): https://docs.astral.sh/uv/ → curl -LsSf https://astral.sh/uv/install.sh | sh
+git clone git@github.com:pierre-phu/kaoly-hackathon.git && cd kaoly-hackathon
+uv sync --extra synthetic
+uv run python synthetic/generate.py           # rehearsal company -> data/example_company/ (not in git)
+uv run python analyses/example_company.py     # ROI numbers -> reports/ (the app's first tab reads them)
+uv run streamlit run app/demo.py              # should open http://localhost:8501 with Nordelec
+```
+
+Good to know:
+- **No `.env` on Thomas's laptop.** Without it the app works in free mode (rules + local ML, no Claude), which is
+  enough to rehearse and to click through (only "Ask your data" needs Claude: it has no free method). Secrets (API key, Gmail app password) stay on Pierre's laptop only;
+  never send them in chat, Slack, email or git.
+- **The Claude answer cache is not in git** (`work/` is git-ignored), so "⚡ cached" examples only replay on Pierre's
+  laptop. On Thomas's laptop the same buttons fall back to the free method. That is expected.
+- **Only one worker per inbox.** Never run `hackkit desk run` on two laptops at once: every email would be handled
+  and answered twice.
+
+### The demo inbox
+
+- Address: **alvea.agent@gmail.com** (generic on purpose: the day may not be about orders).
+- On the morning, in Gmail settings, set the **display name** to fit the process, e.g. "Order desk · AI demo".
+  That is what phones show as the sender of the reply.
+- Check the reply isn't landing in spam (send one from your phone; if it is, "Not spam").
+- About 5 s from "Send" to the screen (Gmail ~2 s, Claude ~2–3 s). Each email costs ~$0.0005.
+
+### The morning: point the toolkit at the real company
+
+```bash
+# 1. Their files into data/<company>/ (any structure). Add data/<company>/BRIEF.md whose FIRST line is
+#    "# <Company name>": the app and the replies take the company name from it.
+# 2. In .env:  HACKKIT_DATA=data/<company>     and     HACKKIT_BUDGET_USD=3
+uv run hackkit profile data/<company>         # tables, keys, joins, free text -> reports/
+uv run hackkit scan data/<company>            # AI opportunity leads -> reports/
+uv run hackkit sql data/<company> "SELECT ..."
+```
+
+Then (details in the sections below):
+1. **ROI:** copy `analyses/example_company.py` → `analyses/<company>.py`, adapt each function to their tables,
+   run it → `reports/<company>_opportunities.json` feeds the first tab of the app.
+2. **Wire the blocks:** table/column names in `src/hackkit/ai/data.py`; glossary in `src/hackkit/ai/ask.py`.
+3. **Live desk:** if their process is not email orders against a catalogue (quotes, claims, invoices…), only the
+   extraction + matching step changes (`src/hackkit/ai/orders.py`, ~1–2 h). Worker, inbox, replies, Live view and
+   ERP export stay. `hackkit desk seed` replays **Nordelec** emails: don't use it on the day unless adapted.
+4. Ask the organizers first whether the data may be sent to an external AI API. If not: free methods only, and
+   show the AI on emails we write ourselves.
+
+### Before the pitch (16:00 feature freeze)
+
+```bash
+# Pierre's laptop, in this order
+uv run hackkit desk reset --yes               # empty the dashboard (removes rehearsal/test messages)
+uv run hackkit desk run                       # terminal 1: the worker (leave it open)
+uv run streamlit run app/demo.py              # terminal 2: the app
+uv run hackkit desk send-test                 # check the loop once, then reset again if you want a clean board
+uv run hackkit ai usage                       # spend so far vs cap
+```
+
+- [ ] Pre-run every example you will show with the sidebar toggle **on** (paid), then switch it **off**: they replay
+      instantly and free, even without network.
+- [ ] Open **Live view** in the sidebar, F11 for full screen. Check the QR code scans **from 3 m on the projector**.
+- [ ] Record the backup video: `uv run --extra record python pitch/record_demo.py` → `work/demo_video/demo.mp4`
+      (it empties the desk database: run it before the reset above, not after).
+- [ ] Phone hotspot ready (venue wifi may block email ports IMAP 993 / SMTP 465).
+- [ ] Deck exported to PDF as a backup; final merge; `git tag pitch && git push --tags`.
+
+### The live demo (≈ 60 s)
+
+1. Live view on screen. "This is their order desk this morning: N emails handled, X ready, Y need a human."
+2. Thomas (or a jury member) scans the QR code and sends the pre-written order.
+3. While it travels (~5 s): "The agent reads the email, finds the customer and each product in their catalogue,
+   checks it against what this customer usually buys."
+4. The card glows: customer found, lines ✅, "ready to validate". The phone receives the confirmation reply.
+5. Switch to **Order desk** → Review queue: one flagged line, pick the right product, **Approve → ERP**.
+   "A human stays in charge of anything uncertain; the AI never invents a product code."
+6. If anything fails: `uv run hackkit desk drop` (same flow, no email), or play the video.
+
+### Known risks and what to do
+
+| Risk | What to do |
+|---|---|
+| **The address is public once on the projector**: anyone in the room can send to it, and Live view shows subjects full-screen (jokes, spam). There is no rate limit or filter yet | Show the QR only during the demo slot; reset the board right before; if something embarrassing shows, switch to the Order desk page |
+| Venue wifi blocks email or is slow | Phone hotspot; else `hackkit desk drop`; else the video |
+| Reply lands in the jury's spam | Not a blocker: show the reply on screen (Order desk → latest message → "Reply sent") |
+| Claude down / budget cap hit | The app falls back to free methods automatically; cached examples still replay |
+| App reachable by others on the wifi | Already handled: the app only listens on `localhost` |
+| Data is messier than expected | Demo on the clean subset and say so ("on the 80% that's clean today") |
+
+### Commands cheat sheet
+
+| Need | Command |
+|---|---|
+| Start the app | `uv run streamlit run app/demo.py` |
+| Start / stop the worker | `uv run hackkit desk run` / Ctrl+C (or `pkill -f "hackkit desk run"`) |
+| Empty the dashboard | `uv run hackkit desk reset --yes` |
+| Simulate an email (no network) | `uv run hackkit desk drop [--tricky]` |
+| Test the real inbox | `uv run hackkit desk send-test [--tricky]` |
+| QR code as an image (for a slide) | `uv run hackkit desk qr` → `work/desk_qr.png` |
+| Spend so far | `uv run hackkit ai usage` |
+| Show the app on another screen on purpose | `uv run streamlit run app/demo.py --server.address 0.0.0.0` |
+
+### After the pitch
+
+Tell the organizers what we kept, then on every laptop that had their data: stop the app and the worker,
+`uv run hackkit wipe --data` (deletes `work/`, `reports/`, `data/`). Pierre: revoke the Gmail app password,
+empty the inbox, rotate the API key if it was ever shared.
+
 ## Setup
 
 ```bash
@@ -168,3 +292,5 @@ Answer keys (email-order ground truth, understocked SKUs) are in
 - [x] 3. AI building blocks: email-order agent, ticket copilot (ML → LLM cascade), ask-your-data; budget-safe LLM wrapper
 - [x] 4. Demo app (Streamlit): 4 tabs, paid calls off by default, cached answers replay for free
 - [x] 5. Pitch kit (`pitch/`): CEO interview checklist, deck outline + Q&A prep, plan for the day
+- [x] 6. Live order desk: real inbox (IMAP IDLE push), worker, replies, review → ERP file, projector Live view
+- [ ] Pitch mode: only show messages after "Start", hide non-order subjects, per-sender rate limit (not built)
