@@ -20,6 +20,7 @@ from pathlib import Path
 import altair as alt
 import pandas as pd
 import streamlit as st
+import style
 
 from hackkit.ai import llm
 
@@ -27,6 +28,7 @@ ROOT = llm.ROOT
 BLUE = "#257de0"  # single-series colour (dataviz reference palette, slot 1)
 
 st.set_page_config(page_title="AI-native roadmap", page_icon="⚡", layout="wide")
+style.apply()
 
 # --------------------------------------------------------------------------- #
 # Sidebar: company, budget guard
@@ -63,6 +65,7 @@ def llm_fallback_note(e: Exception) -> None:
         st.warning(f"Claude unavailable ({e}) → free method used.", icon="⚠️")
 
 
+style.bar(display_name, "AI-native roadmap", "Every number from the company's own data")
 tab_roi, tab_orders, tab_support, tab_ask = st.tabs(
     ["📈 Opportunities", "📧 Order agent", "🎧 Support copilot", "💬 Ask your data"])
 
@@ -104,7 +107,7 @@ with tab_roi:
                                   alt.Tooltip("Hours saved/yr:Q", format=",.0f"),
                                   alt.Tooltip("Payback (months):Q", format=".1f"), "Confidence"])
                  .properties(height=36 * len(df)))
-        text = chart.mark_text(align="left", dx=4, color="#666666").encode(text=alt.Text("Net €/yr:Q", format=",.0f"))
+        text = chart.mark_text(align="left", dx=4, color=style.MUTED).encode(text=alt.Text("Net €/yr:Q", format=",.0f"))
         st.altair_chart(chart + text, width="stretch")
 
         st.dataframe(df, hide_index=True, width="stretch", column_config={

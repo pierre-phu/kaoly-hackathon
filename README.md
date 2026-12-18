@@ -104,6 +104,11 @@ uv run hackkit desk run             # the worker, in its own terminal (Ctrl+C to
 uv run streamlit run app/demo.py    # then open the "Order desk" page in the sidebar
 ```
 
+Two pages: **Order desk** (for you: review queue, approve → ERP, questions) and **Live view** (for the
+projector, F11 for full screen: big counters, the latest message as it is handled, glowing when new, and a QR
+code the jury can scan to send an order themselves). The look (deck palette, no Streamlit menus) is in
+`.streamlit/config.toml` and `app/style.py`.
+
 The worker keeps one connection open to the inbox and Gmail pushes new mail to it (IMAP IDLE): an email
 shows on the dashboard about 5 s after it is sent (Gmail ~2 s, Claude ~2–3 s, dashboard refresh ≤2 s). For each new message it: reads it (Claude, or the free rules) → if it
 contains order lines, matches customer and products → ✅ ready or ⚠️ review; otherwise classifies it as a support

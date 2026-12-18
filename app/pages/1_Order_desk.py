@@ -7,12 +7,14 @@ from datetime import datetime
 
 import pandas as pd
 import streamlit as st
+import style
 
 from hackkit.ai.data import CATALOGUE, CUSTOMERS, tables
 from hackkit.desk import mailbox, store
 from hackkit.desk.worker import company_name
 
 st.set_page_config(page_title="Order desk", page_icon="🖥️", layout="wide")
+style.apply()
 
 STATUS = {"ready": "✅ Ready", "review": "⚠️ Review", "answered": "💬 Answered", "to_handle": "👤 To handle",
           "approved": "📦 In ERP", "ignored": "· Ignored", "error": "❌ Error", "received": "⏳ Processing"}
@@ -35,7 +37,7 @@ def short(s: str, n: int = 60) -> str:
 
 
 # --------------------------------------------------------------------------- #
-st.markdown(f"## 🖥️ {company_name()} · order desk")
+style.bar(company_name(), "AI order desk", "Projector? Open <b>Live view</b> in the sidebar")
 
 
 @st.fragment(run_every="2s")
@@ -51,11 +53,11 @@ def live():
     live_secs = [seconds(m) for m in msgs if m["source"] != "seed" and seconds(m) is not None]
     all_secs = [s for s in (seconds(m) for m in msgs) if s is not None]
     c = st.columns(6)
-    c[0].metric("Received today", len(msgs))
-    c[1].metric("✅ Ready to validate", n("ready"))
+    c[0].metric("Received", len(msgs))
+    c[1].metric("✅ Ready", n("ready"))
     c[2].metric("⚠️ To review", n("review"))
-    c[3].metric("💬 Answered automatically", n("answered"))
-    c[4].metric("📦 Sent to ERP", n("approved"))
+    c[3].metric("💬 Auto-answered", n("answered"))
+    c[4].metric("📦 In ERP", n("approved"))
     secs = live_secs or all_secs
     c[5].metric("Handling time", (f"{sum(secs) / len(secs):.0f} s" if sum(secs) / len(secs) >= 1 else "< 1 s") if secs else "–",
                 help="From arrival in the inbox to the decision (read, matched, classified, reply sent).")

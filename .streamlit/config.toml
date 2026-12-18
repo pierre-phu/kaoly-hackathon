@@ -9,3 +9,15 @@ headless = true
 [browser]
 gatherUsageStats = false
 serverAddress = "localhost"
+
+[client]
+toolbarMode = "viewer"   # no "Deploy" button or developer menu
+
+# Same palette as the pitch deck: dark slate + amber.
+[theme]
+base = "dark"
+primaryColor = "#F2A900"
+backgroundColor = "#1B2430"
+secondaryBackgroundColor = "#243041"
+textColor = "#E8ECF1"
+font = "sans serif"
