@@ -34,39 +34,45 @@ its free methods (rules + local ML) and says so.
 ## How it works
 
 ```mermaid
-flowchart LR
-  subgraph research["1 · Research (10:00–12:00)"]
-    D[(Event dataset<br/>CSV · Excel · JSON · emails)] --> P[hackkit profile + scan<br/>tables, keys, joins, free text,<br/>manual-work signals]
-    P --> R[ROI sizing<br/>analyses/COMPANY.py<br/>hours × rate × cost, 3 scenarios]
+flowchart TB
+  subgraph research["① Research — find where the time and money go"]
+    direction LR
+    D[(Event dataset<br/>CSV · Excel · JSON · emails)] --> P[Profile + scan<br/>tables, joins, free text,<br/>manual-work signals]
     BRIEF[Case brief +<br/>employee interviews] --> R
+    P --> R[ROI sizing<br/>hours × rate × cost<br/>3 scenarios + evidence]
   end
 
-  subgraph live["2 · Live pipeline (one message)"]
-    IN[📧 Email / request<br/>Gmail, IMAP IDLE push] --> W{Desk worker}
-    W -->|extract fields| LLM1[Claude Haiku<br/>reads only, structured output]
-    LLM1 --> M[Deterministic matching<br/>exact code → fuzzy label →<br/>customer purchase history]
+  subgraph live["② Live pipeline — one incoming message, ~5 s"]
+    direction LR
+    IN[📧 Email<br/>IMAP IDLE push] --> X[Claude Haiku<br/>reads the email<br/>structured output]
+    X -->|order lines| M[Matching in code<br/>exact code → fuzzy label<br/>→ purchase history]
     M -->|all lines sure| OK[✅ Ready to validate]
     M -->|any doubt| HUM[⚠️ Human review]
-    W -->|no order lines| CLS[Local ML classifier<br/>TF-IDF + logistic regression]
-    CLS -->|unsure| LLM2[Claude fallback]
-    CLS --> ANS[Answer from ERP data<br/>never written by the AI]
     OK --> ERP[(ERP import file)]
     HUM -->|approve| ERP
-    OK & HUM & ANS --> REPLY[Reply to sender]
+    X -->|question| CLS[Local ML classifier<br/>TF-IDF + logistic reg.]
+    CLS -->|unsure| LLM2[Claude<br/>classifies]
+    CLS -->|sure| ANS[Answer from ERP data<br/>never written by the AI]
+    LLM2 --> ANS
   end
 
-  subgraph ui["3 · Product (Streamlit, hosted)"]
-    UI1[Opportunities<br/>ROI map]
-    UI2[Live view +<br/>Order desk]
-    UI3[Ask your data<br/>question → SQL → answer]
+  subgraph ui["③ Product — hosted Streamlit app"]
+    direction LR
+    UI1[📈 Opportunities<br/>ROI map, evidence per €]
+    UI2[🖥️ Live view +<br/>Order desk]
+    UI3[💬 Ask your data<br/>on the event dataset] <-->|question → SQL<br/>1 retry| LLM3[Claude<br/>writes SQL]
   end
 
-  R --> UI1
-  W --> DB[(SQLite desk DB)] --> UI2
-  D --> DUCK[(DuckDB)] --> UI3
-  UI3 <-->|SQL generation, 1 retry| LLM3[Claude]
+  UI1 ~~~ UI2 ~~~ UI3
+  research -->|ROI numbers + data wiring| live
+  live -->|every message stored<br/>SQLite desk DB| ui
 
-  GUARD[[Budget guard<br/>disk cache · cost ledger · hard cap<br/>free fallback on every block]] -.-> LLM1 & LLM2 & LLM3
+  NOTE[🟧 = Claude call · every answer cached on disk · every call logged with its cost<br/>hard budget cap · free fallback rules + local ML if Claude is unavailable]
+
+  classDef ai fill:#F2A900,stroke:#b37d00,color:#1B2430,font-weight:bold
+  classDef note fill:#f5f5f5,stroke:#bbb,color:#333,font-size:12px
+  class X,LLM2,LLM3 ai
+  class NOTE note
 ```
 
 Design rules: **the AI reads, code decides, a human validates.** Product codes are never invented by the model;
