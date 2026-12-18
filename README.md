@@ -126,6 +126,19 @@ Then `uv run hackkit desk send-test` checks the whole loop, and `uv run hackkit 
 Messages already in the inbox when the worker first starts are skipped; replies carry `Auto-Submitted` so
 robots don't loop. Each live message costs one or two Haiku calls (~$0.0005).
 
+## Data handling and clean-up
+
+- **Local only.** `.streamlit/config.toml` binds the app to `localhost`, so nobody on the venue wifi can
+  open it. To show it on another screen on purpose: `uv run streamlit run app/demo.py --server.address 0.0.0.0`.
+- **Sent to Claude:** order emails in full; tickets only when the local classifier is unsure (or for a draft
+  reply); for ask-your-data, the schema with a few example values and up to 30 result rows. Catalogue,
+  customer and history matching stay local.
+- **Kept on disk** (git-ignored): `work/` (desk database with full emails, Claude answer cache, cost ledger,
+  ERP import files) and `reports/`. Nothing is encrypted.
+- **After the event:** stop the app and the worker, then `uv run hackkit wipe --data` (deletes `work/`,
+  `reports/` and `data/`; without `--data` the source files are kept). Then revoke the Gmail app password,
+  empty the mailbox and rotate the API key.
+
 ## Rehearsal company: Nordelec Distribution (fictional)
 
 B2B electrical supplies distributor, ~45 people, ~€10M/yr. See

@@ -15,6 +15,8 @@
     hackkit desk seed                                 # today's traffic replayed for the dashboard (free)
     hackkit desk run                                  # the worker: inbox -> pipeline -> dashboard (+ replies)
     hackkit desk qr                                   # QR code: a ready-written order email for the jury
+
+    hackkit wipe [--data]                             # after the event: delete work/, reports/ (and data/)
 """
 
 from __future__ import annotations
@@ -186,6 +188,41 @@ def ai_usage():
     for k, v in u["by_task"].items():
         t.add_row(k, str(v["calls"]), f"{v['in']:,}", f"{v['out']:,}", f"{v['cost_usd']:.4f}")
     console.print(t)
+
+
+@app.command()
+def wipe(
+    data: bool = typer.Option(False, "--data", help="Also delete every company folder in data/"),
+    yes: bool = typer.Option(False, "--yes", help="Skip the confirmation"),
+):
+    """After the event: delete everything derived from company data.
+
+    Always: work/ (desk database with full emails, Claude answer cache, cost ledger,
+    ERP import files, exports, video) and reports/. With --data: data/ too.
+    .env (API key, Gmail app password) is left alone: revoke those separately.
+    """
+    import shutil
+
+    from .ai.llm import ROOT
+
+    targets = [ROOT / "work", ROOT / "reports"] + ([ROOT / "data"] if data else [])
+    targets = [t for t in targets if t.exists()]
+    if not targets:
+        console.print("Nothing to delete.")
+        return
+
+    def size(p: Path) -> int:
+        return sum(f.stat().st_size for f in p.rglob("*") if f.is_file())
+
+    for t in targets:
+        console.print(f"  {t.relative_to(ROOT)}/  ({size(t) / 1e6:.1f} MB)")
+    console.print("[yellow]Stop the app and the desk worker first. This cannot be undone.[/]")
+    if not (yes or typer.confirm("Delete these folders?")):
+        raise typer.Abort()
+    for t in targets:
+        shutil.rmtree(t)
+    console.print("Deleted. Still to do by hand: revoke the Gmail app password, delete the mailbox"
+                  " messages, and rotate the API key if it was shared.")
 
 
 desk = typer.Typer(no_args_is_help=True, help="Live order desk: inbox -> worker -> dashboard")

@@ -1,0 +1,11 @@
+# Keep the app on this laptop only. Streamlit otherwise listens on every network
+# interface, so anyone on the venue wifi could open it (no login, real data,
+# "Approve" buttons). To show it on another screen on purpose, run once with:
+#   uv run streamlit run app/demo.py --server.address 0.0.0.0
+[server]
+address = "localhost"
+headless = true
+
+[browser]
+gatherUsageStats = false
+serverAddress = "localhost"

@@ -70,6 +70,7 @@ Times assume a ~9:00 start and pitches at ~18:00. Shift the whole thing if not.
 | 16:00–16:30 | **Feature freeze.** Pre-run every demo example with paid calls on, then off (⚡) | Record the 60–90 s fallback video | Frozen demo + video |
 | 16:30–17:30 | Rehearse twice with a timer; fix slides | Rehearse the demo hand-over; prepare Q&A answers on numbers | Final deck PDF |
 | 17:30– | Assets checklist (end of `deck_outline.md`) | | Ready |
+| After the pitch | Tell the organizers what was kept and when it is deleted | `uv run hackkit wipe --data`, revoke the Gmail app password, empty the mailbox | Nothing of theirs left on the laptops |
 
 ## Decision rule for what to build
 
