@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import email
 import email.policy
+import json
 import os
 import re
 import threading
@@ -29,7 +30,7 @@ from .models import Candidate, ClientMatch, Extraction, MachineMatch, Ticket, Ti
 from .runtime import brain, business_deadline, now, store
 
 CLIENT_OK = 0.80  # en dessous, on demande « êtes-vous déjà client ? »
-MACHINE_OK = 0.55
+MACHINE_OK = 0.5
 
 # --------------------------------------------------------------------------------------------------------------------
 # 1. Lire un mail brut
@@ -127,6 +128,11 @@ def read_email(subject: str, body: str, task: str = "van_intake") -> tuple[Extra
 # --------------------------------------------------------------------------------------------------------------------
 
 
+def _plain(s: str | None) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", (s or "").lower()) if unicodedata.category(c) != "Mn")
+
+
 def _digits(s: str | None) -> str:
     d = re.sub(r"\D", "", s or "")
     return "0" + d[2:] if d.startswith("33") and len(d) == 11 else d
@@ -190,18 +196,24 @@ def _fallback_find_machine(master_id: str, machine_text: str | None) -> MachineM
                                 candidates=[Candidate(id=rows[0]["equipment_id"], label=label(rows[0]), score=0.6, method="only_machine")])
         return MachineMatch(equipment_id=None, confidence=0.0,
                             candidates=[Candidate(id=r["equipment_id"], label=label(r), score=0.0, method="none") for r in rows[:5]])
-    text = machine_text.lower()
+    text = _plain(machine_text)
     scored = []
     for r in rows:
-        s = fuzz.token_set_ratio(text, label(r).lower()) / 100
-        s = max(s, fuzz.partial_ratio((r["equipment_type"] or "").lower(), text) / 100 * 0.9)
-        if r.get("brand") and r["brand"].lower() in text:
-            s = min(1.0, s + 0.15)
-        scored.append((s, r))
+        # Score lisible : type 0,5 · marque 0,25 · modèle 0,2 · emplacement 0,15 (accents et casse ignorés)
+        typ = _plain(r.get("equipment_type"))
+        head = typ.split(" / ")[0].split(" ")[0:2]
+        s = 0.5 if (typ and (fuzz.partial_ratio(typ, text) >= 85 or fuzz.partial_ratio(" ".join(head), text) >= 90)) else 0.0
+        if r.get("brand") and _plain(r["brand"]) in text:
+            s += 0.25
+        if r.get("model") and _plain(r["model"]).replace("-", "") in text.replace("-", "").replace(" ", ""):
+            s += 0.2
+        if r.get("location") and _plain(r["location"]).split(" (")[0] in text:
+            s += 0.15
+        scored.append((min(s, 1.0), r))
     scored.sort(key=lambda x: -x[0])
     cands = [Candidate(id=r["equipment_id"], label=label(r), score=round(s, 3), method="type_brand_model") for s, r in scored[:5]]
     best = cands[0]
-    sure = best.score >= MACHINE_OK and (len(cands) == 1 or best.score - cands[1].score >= 0.05)
+    sure = best.score >= MACHINE_OK and (len(cands) == 1 or best.score - cands[1].score >= 0.1)
     return MachineMatch(equipment_id=best.id if sure else None, confidence=best.score, method=best.method, candidates=cands)
 
 
@@ -230,18 +242,24 @@ def _decide(t: Ticket) -> Ticket:
         client = b.q1("SELECT home_branch FROM clients WHERE master_id = ?", [t.master_id]) or {}
         t.branch = "LYON" if (client.get("home_branch") or "").upper().startswith("LY") else "IDF"
         eq = b.q1("SELECT contract_id, contract_tier, under_contract FROM equipment WHERE equipment_id = ?", [t.equipment_id]) if t.equipment_id else None
+        client_ct = b.q1("SELECT contract_id, tier, response_hours FROM contracts WHERE master_id = ? AND active_now "
+                         "ORDER BY response_hours LIMIT 1", [t.master_id])
         ct = None
         if eq and eq.get("under_contract") and eq.get("contract_id"):
             ct = b.q1("SELECT contract_id, tier, response_hours FROM contracts WHERE contract_id = ?", [eq["contract_id"]])
-        if ct is None:  # pas de machine identifiée : le contrat actif du client fixe quand même le délai
-            ct = b.q1("SELECT contract_id, tier, response_hours FROM contracts WHERE master_id = ? AND active_now ORDER BY response_hours LIMIT 1",
-                      [t.master_id])
+        elif eq is None:  # machine pas encore identifiée : le contrat du client s'applique a priori
+            ct = client_ct
         if ct:
             t.contract_id, t.contract_tier = ct["contract_id"], ct["tier"]
-            if ct["tier"] == "Premium" and t.priority != "P1":
+        elif client_ct:  # machine identifiée et hors contrat : on ne promet pas la couverture (litige « je suis sous contrat »)
+            store.log(t.ticket_id, "contrat", f"{t.equipment_id} n'est pas couverte par le contrat {client_ct['tier']} {client_ct['contract_id']} "
+                      "du client : facturée à la grille, délai du contrat conservé")
+        level = ct or client_ct  # le délai d'intervention suit le niveau de service du client
+        if level:
+            if level["tier"] == "Premium" and t.priority != "P1":
                 hours = 24.0  # le 4 h Premium ne vaut que pour les P1 (conditions_contrats_2026.md)
             else:
-                hours = float(ct["response_hours"] or 48)
+                hours = float(level["response_hours"] or 48)
             t.deadline = business_deadline(t.received_at, hours)
         if t.equipment_id:
             eqv = b.equipment(t.equipment_id) or {}
@@ -259,6 +277,10 @@ SIGNATURE = "\n\nBien cordialement,\nL'équipe Brévane Froid & Cuisine\n(messag
 
 
 def _send(t: Ticket, subject: str, body: str) -> bool:
+    store.folder.mkdir(parents=True, exist_ok=True)
+    with (store.folder / "outbox.jsonl").open("a") as f:  # trace de tout mail sortant (tests #18, vérification)
+        f.write(json.dumps({"ticket_id": t.ticket_id, "to": t.from_email, "subject": subject, "body": body,
+                            "sent": mailbox.replies_enabled(), "at": datetime.now().isoformat(timespec="seconds")}, ensure_ascii=False) + "\n")
     if not mailbox.replies_enabled():
         store.log(t.ticket_id, "mail", f"envoi désactivé (DESK_REPLY), mail non parti : « {subject} »")
         return False
@@ -300,17 +322,22 @@ def send_confirmation(t: Ticket) -> None:
         return
     b = brain()
     eq = b.q1("SELECT equipment_type, brand, location FROM equipment WHERE equipment_id = ?", [t.equipment_id]) if t.equipment_id else None
-    machine = " ".join(x for x in [(eq or {}).get("equipment_type"), (eq or {}).get("brand")] if x) or (t.extraction.machine_text if t.extraction else None) or "votre équipement"
+    machine = " ".join(x for x in [((eq or {}).get("equipment_type") or "").lower(), (eq or {}).get("brand")] if x) \
+        or (t.extraction.machine_text if t.extraction else None) or "votre équipement"
     first = a.technician_name.split()[0]
     window_end = a.eta + timedelta(minutes=30)
     cover = ""
     if t.contract_id:
         cover = f"\nVotre contrat {t.contract_tier} ({t.contract_id}) s'applique à cette intervention selon ses conditions."
+    elif t.master_id and (ct := b.q1("SELECT contract_id, tier FROM contracts WHERE master_id = ? AND active_now LIMIT 1", [t.master_id])):
+        cover = (f"\nAttention : cette machine ne fait pas partie de votre contrat {ct['tier']} ({ct['contract_id']}). L'intervention sera "
+                 "facturée au tarif de la grille 2026 (déplacement, main-d'œuvre, pièces). Si vous pensez qu'elle devrait être "
+                 "couverte, répondez à ce mail avant le passage du technicien.")
     elif t.is_new_client or t.master_id:
         cover = "\nCette intervention sera facturée au tarif de la grille 2026 (déplacement, main-d'œuvre, pièces)."
     body = (f"Bonjour,\n\nC'est noté : {first} ({a.technician_name}), technicien Brévane, passera {a.visit_date:%d/%m} "
-            f"entre {a.eta:%H:%M} et {window_end:%H:%M} pour {machine.lower()}.\n"
-            f"Problème signalé : {t.symptom or 'voir votre message'}.\n"
+            f"entre {a.eta:%H:%M} et {window_end:%H:%M} pour : {machine}.\n"
+            f"Problème signalé : {(t.symptom or 'voir votre message').rstrip('. ')}.\n"
             f"Référence de l'intervention : {a.intervention_id}.{cover}\n\n"
             "Si le créneau ne vous convient pas, répondez simplement à ce mail." + SIGNATURE)
     sent = _send(t, _re(t.subject), body)

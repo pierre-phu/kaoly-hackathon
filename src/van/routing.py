@@ -245,7 +245,8 @@ class _Why(BaseModel):
 
 
 def _justify(ticket: Ticket, chosen: Option, runner_up: Option | None, n_techs: int) -> str:
-    facts = (f"Demande {ticket.priority} ({ticket.symptom or 'panne'}), à traiter avant {ticket.deadline:%H:%M}. "
+    facts = (f"Nous sommes le {chosen.eta:%d/%m}. Demande {ticket.priority} ({ticket.symptom or 'panne'}), "
+             f"à traiter avant le {ticket.deadline:%d/%m} à {ticket.deadline:%H:%M}. "
              f"{n_techs} techniciens évalués. Choisi : {chosen.tech.name}, arrivée {chosen.eta:%H:%M}, détour {chosen.detour_min:.0f} min "
              f"({chosen.detour_km:.1f} km), insérée en position {chosen.position + 1} de sa tournée de {len(chosen.tech.visits)} visites.")
     if runner_up:
