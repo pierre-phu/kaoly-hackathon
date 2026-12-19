@@ -1,0 +1,189 @@
+{
+  "capture": 1.0,
+  "fenetres": {
+    "trimestre": {
+      "periode": [
+        "2026-09-01",
+        "2026-11-30"
+      ],
+      "jours": 91,
+      "gain_eur": 117593,
+      "detail_eur": {
+        "factures_non_emises": 41931,
+        "garanties_reclamees": 4943,
+        "controles_etancheite": 70720
+      },
+      "compteurs": {
+        "factures_non_emises": 174,
+        "garanties": 21,
+        "controles_etancheite": 492,
+        "visites_de_retour": 1468,
+        "appels_suivi": 1763,
+        "demandes_mail": 889
+      },
+      "tresorerie_liberee_eur": 48034,
+      "delai_facture_jours": {
+        "lyon": 15.7,
+        "paris": 2.5
+      },
+      "heures_techniciens": 2490,
+      "etp_techniciens": 6.2,
+      "heures_bureau": 452,
+      "detail_heures_bureau": {
+        "appels_suivi": 167,
+        "demandes_par_mail": 59,
+        "verification_contrat": 139,
+        "lyon_bons_papier": 35,
+        "lyon_contrat": 28,
+        "lyon_litiges": 23
+      },
+      "etp_bureau": 1.1,
+      "factures_a_tort_evitees": {
+        "n": 42,
+        "eur": 8035
+      }
+    },
+    "12_derniers_mois": {
+      "periode": [
+        "2025-12-01",
+        "2026-11-30"
+      ],
+      "jours": 365,
+      "gain_eur": 493328,
+      "detail_eur": {
+        "factures_non_emises": 236499,
+        "garanties_reclamees": 22380,
+        "controles_etancheite": 234450
+      },
+      "compteurs": {
+        "factures_non_emises": 1061,
+        "garanties": 102,
+        "controles_etancheite": 1634,
+        "visites_de_retour": 5884,
+        "appels_suivi": 8939,
+        "demandes_mail": 3609
+      },
+      "tresorerie_liberee_eur": 55959,
+      "delai_facture_jours": {
+        "lyon": 16.5,
+        "paris": 2.5
+      },
+      "heures_techniciens": 10114,
+      "etp_techniciens": 6.3,
+      "heures_bureau": 2001,
+      "detail_heures_bureau": {
+        "appels_suivi": 831,
+        "demandes_par_mail": 241,
+        "verification_contrat": 582,
+        "lyon_bons_papier": 141,
+        "lyon_contrat": 112,
+        "lyon_litiges": 94
+      },
+      "etp_bureau": 1.2,
+      "factures_a_tort_evitees": {
+        "n": 234,
+        "eur": 44806
+      }
+    },
+    "12_mois_precedents": {
+      "periode": [
+        "2024-12-01",
+        "2025-11-30"
+      ],
+      "jours": 365,
+      "gain_eur": 647507,
+      "detail_eur": {
+        "factures_non_emises": 368712,
+        "garanties_reclamees": 19105,
+        "controles_etancheite": 259690
+      },
+      "compteurs": {
+        "factures_non_emises": 1648,
+        "garanties": 78,
+        "controles_etancheite": 1812,
+        "visites_de_retour": 5345,
+        "appels_suivi": 8588,
+        "demandes_mail": 3317
+      },
+      "tresorerie_liberee_eur": 110396,
+      "delai_facture_jours": {
+        "lyon": 17.2,
+        "paris": 9.6
+      },
+      "heures_techniciens": 9178,
+      "etp_techniciens": 5.7,
+      "heures_bureau": 1917,
+      "detail_heures_bureau": {
+        "appels_suivi": 799,
+        "demandes_par_mail": 221,
+        "verification_contrat": 549,
+        "lyon_bons_papier": 141,
+        "lyon_contrat": 112,
+        "lyon_litiges": 94
+      },
+      "etp_bureau": 1.2,
+      "factures_a_tort_evitees": {
+        "n": 224,
+        "eur": 44628
+      }
+    }
+  },
+  "problemes": {
+    "donnees_non_fusionnees": {
+      "comptes_clients_en_double": {
+        "titre": "Comptes clients en double fusionnés",
+        "n": 121,
+        "sur": 5381,
+        "statut": "fixed"
+      },
+      "clients_paris_et_lyon": {
+        "titre": "Clients présents à la fois dans Sellsy (Paris) et EBP (Lyon)",
+        "n": 58,
+        "sur": 5260,
+        "statut": "fixed"
+      },
+      "bons_lyon_technicien_ambigu": {
+        "titre": "Bons de Lyon dont le technicien est ambigu (initiales partagées)",
+        "n": 1296,
+        "sur": 12942,
+        "statut": "needs_human"
+      },
+      "machines_lyon_inidentifiables": {
+        "titre": "Machines de Lyon impossibles à identifier sans aide humaine",
+        "n": 366,
+        "sur": 5808,
+        "statut": "needs_human"
+      },
+      "contrat_saisi_different_du_parc": {
+        "titre": "Contrat saisi sur l'intervention différent du contrat du parc",
+        "n": 1149,
+        "sur": 13650,
+        "statut": "needs_human"
+      },
+      "bons_lyon_saisis_apres_7_jours": {
+        "titre": "Bons de Lyon saisis plus de 7 jours après l'intervention",
+        "n": 6415,
+        "sur": 12807,
+        "statut": "source_gap"
+      },
+      "factures_couvertes_par_contrat": {
+        "n": 458,
+        "eur": 89434
+      }
+    },
+    "factures_non_emises": {
+      "n": 3066,
+      "eur": 686905
+    },
+    "impayes": {
+      "encours_ttc": 3440530,
+      "en_retard_ttc": 1935922
+    },
+    "affirmations_entretiens": {
+      "contradicted": 9,
+      "confirmed": 14,
+      "measured": 3
+    }
+  },
+  "fenetre_retenue": "12_mois_precedents"
+}
