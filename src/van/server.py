@@ -66,7 +66,7 @@ def health() -> dict:
 @app.get("/api/state")
 def state() -> dict:
     with store.lock:
-        tickets = sorted(store.tickets.values(), key=lambda t: t.received_at, reverse=True)
+        tickets = sorted(store.tickets.values(), key=lambda t: (t.received_at, t.ticket_id), reverse=True)
         return {"banner": banner(), "now": now().isoformat(timespec="minutes"),
                 "tickets": [t.model_dump(mode="json") for t in tickets],
                 "assignments": {k: a.model_dump(mode="json") for k, a in store.assignments.items()},
