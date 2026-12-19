@@ -825,3 +825,9 @@ def page_index() -> HTMLResponse:
 @router.get("/tech/{technician_id}", response_class=HTMLResponse, include_in_schema=False)
 def page_technician(technician_id: str = Path(pattern=TECH_ID)) -> HTMLResponse:
     return _page()
+
+
+# La page de la PDG (/ceo, src/van/ceo.py) passe par ce routeur : server.py n'a pas à changer
+from .ceo import router as _ceo_router  # noqa: E402
+
+router.include_router(_ceo_router)
