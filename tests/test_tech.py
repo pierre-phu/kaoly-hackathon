@@ -124,3 +124,99 @@ def test_page_dictee_et_clavier(client):
 def test_brief_propose_le_compte_rendu_seulement_avec_un_ticket(client):
     assert client.get(f"/tech/api/visits/{DEMO_VISIT}").json()["ticket_id"] == "TK-0001"
     assert client.get("/tech/api/visits/PLAN-2026-0062").json()["ticket_id"] is None
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# #13 : les 4 infos de facturation lues dans la dictée (mode test sans clé ; Claude simulé, jamais appelé)
+# --------------------------------------------------------------------------------------------------------------------
+
+
+def _extract(client, transcript, known=None, visit=DEMO_VISIT):
+    return client.post(f"/tech/api/visits/{visit}/extract", json={"transcript": transcript, "known": known})
+
+
+@pytest.mark.parametrize("text, minutes", [
+    ("45 minutes sur place", 45), ("j'y suis resté 1h30", 90), ("une heure et demie", 90), ("deux heures", 120),
+    ("une demi-heure", 30), ("trois quarts d'heure", 45), ("1 h 15", 75), ("rien sur le temps", None),
+])
+def test_parse_minutes(text, minutes):
+    from van.tech import parse_minutes
+
+    assert parse_minutes(text) == minutes
+
+
+def test_dictee_complete_donne_les_4_infos(client):
+    r = _extract(client, "J'ai changé la pompe de vidange, 45 minutes sur place, c'est réparé.").json()
+    assert r["mode"] == "test" and r["missing"] == [] and r["question"] is None
+    f = r["fields"]
+    assert f["equipment_id"] == DEMO_MACHINE  # pas d'autre machine citée : celle de la visite
+    assert f["onsite_min"] == 45 and f["outcome"] == "resolu" and f["parts_known"]
+    # « pompe de vidange » : 5 références Glacéo, on prend celle annoncée pour la visite ; pas dans le camion -> dépôt
+    assert f["parts"] == [{"part_ref": "POMPE-GLA-100", "qty": 1, "origin": "magasin"}]
+    assert r["parts"][0]["origin_label"] == "Dépôt" and r["outcome_label"] == "Réparé" and r["onsite_label"] == "45 min"
+
+
+def test_info_manquante_donne_une_question_precise(client):
+    r = _extract(client, "Condenseur nettoyé.").json()
+    assert set(r["missing"]) == {"temps", "pieces", "issue"}
+    assert "Combien de temps" in r["question"] and "pièces" in r["question"] and "réparé" in r["question"]
+    # la réponse dictée ensuite complète ce qu'on savait déjà
+    r2 = _extract(client, "Condenseur nettoyé. 30 minutes, aucune pièce, ça refonctionne.", known=r["fields"]).json()
+    assert r2["missing"] == [] and r2["fields"]["onsite_min"] == 30 and r2["fields"]["parts"] == []
+    assert r2["fields"]["outcome"] == "resolu"
+
+
+def test_piece_ambigue_demande_la_reference(client):
+    r = _extract(client, "Ventilateur condenseur remplacé, 1 heure, réparé.").json()
+    assert r["missing"] == ["pieces"]
+    assert "ventilateur condenseur" in r["question"] and "VCOND-GLA-100" in r["question"]
+
+
+def test_autre_machine_du_parc(client):
+    r = _extract(client, "En fait c'était l'armoire réfrigérée de la réserve, 20 minutes, pas réparé, aucune pièce.").json()
+    assert r["fields"]["equipment_id"] == "EQ-116198" and r["fields"]["outcome"] == "non_resolu"
+
+
+def test_piece_a_commander(client):
+    r = _extract(client, "Électrovanne HS, pas dans le camion, à commander. 40 minutes. Aucune pièce posée.").json()
+    assert r["fields"]["outcome"] == "piece_a_commander" and r["fields"]["parts"] == [] and r["missing"] == []
+
+
+def test_claude_est_reverifie_en_code(client, monkeypatch):
+    from van import tech
+
+    calls = []
+
+    def fake_structured(task, system, user, schema, **kw):
+        calls.append((task, user))
+        return schema(equipment_id="EQ-000000", onsite_min=50, parts_mentioned="oui",
+                      parts=[{"part_ref": "pompe-gla-100"}, {"part_ref": "INVENTEE-999"}], outcome="resolu",
+                      report_text="Pompe de vidange remplacée, essais OK.")
+
+    monkeypatch.setattr(tech.llm, "available", lambda: True)
+    monkeypatch.setattr(tech.llm, "structured", fake_structured)
+    r = _extract(client, "pompe changée 50 minutes c'est bon").json()
+    assert r["mode"] == "claude" and len(calls) == 1 and calls[0][0] == "van_tech_report"
+    assert "EQ-116207 : Machine à glaçons Glacéo" in calls[0][1] and "POMPE-GLA-100 : Pompe de vidange Glacéo 100 (probable)" in calls[0][1]
+    f = r["fields"]
+    assert f["equipment_id"] == DEMO_MACHINE  # machine hors parc rejetée
+    assert [p["part_ref"] for p in f["parts"]] == ["POMPE-GLA-100"]  # référence normalisée ; l'inventée est rejetée...
+    assert r["missing"] == ["pieces"] and "INVENTEE-999" in r["question"]  # ... et redemandée
+    assert r["report_text"] == "Pompe de vidange remplacée, essais OK."
+
+
+def test_claude_en_panne_lecture_simple(client, monkeypatch):
+    from van import tech
+
+    def boom(*a, **k):
+        raise tech.llm.BudgetExceeded("budget")
+
+    monkeypatch.setattr(tech.llm, "available", lambda: True)
+    monkeypatch.setattr(tech.llm, "structured", boom)
+    r = _extract(client, "Pompe de vidange changée, 45 minutes, réparé.").json()
+    assert r["mode"] == "test" and "Claude indisponible" in r["notice"] and r["missing"] == []
+
+
+def test_extraction_refusee(client):
+    assert _extract(client, "   ").status_code == 422
+    assert _extract(client, "réparé", visit="PLAN-2026-0062").status_code == 409  # pas de ticket : pas de facture

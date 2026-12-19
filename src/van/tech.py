@@ -4,6 +4,7 @@
     /tech/{technician_id}          la page mobile (web/tech.html) : la journée, puis le brief de chaque visite
     /tech/api/day/{technician_id}  la journée du technicien (visites du brain, dont celles insérées par l'affectation #8)
     /tech/api/visits/{id}          le brief d'une visite : client, machine et historique, contrat, pièces probables et où elles sont
+    POST /tech/api/visits/{id}/extract   la dictée -> les 4 infos de facturation, ou une question précise sur ce qui manque
 
 Tout vient du brain (`Brain.technician_day`, `Brain.intervention`) et de l'état partagé de Pierre (`runtime.store` :
 tickets et affectations), lu sans jamais le modifier. `src/van/server.py` inclut `router` en une ligne.
@@ -11,13 +12,19 @@ tickets et affectations), lu sans jamais le modifier. `src/van/server.py` inclut
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from datetime import date
 from pathlib import Path as FilePath
+from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Path, Query
 from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
 
-from .models import SIMULATED_TODAY
+from hackkit.ai import llm
+
+from .models import SIMULATED_TODAY, Outcome, PartOrigin
 
 router = APIRouter()
 
@@ -244,6 +251,316 @@ def build_brief(b, brief: dict, ticket=None, assignment=None) -> dict:
     }
 
 
+# --------------------------------------------------------------------------------------------------------------------
+# Les 4 infos de facturation lues dans la dictée (#13)
+#
+# Claude (via hackkit.ai.llm, Haiku par défaut) ne fait que lire le français. Tout ce qu'il rend est revérifié en code :
+# la machine doit être dans le parc du client, chaque référence dans le catalogue, l'issue dans `Outcome`. Ce qui manque
+# donne une question précise, écrite en code. Sans clé, hors budget ou si l'appel échoue : lecture simple par règles.
+# --------------------------------------------------------------------------------------------------------------------
+
+ORIGIN_LABELS = {"vehicule": "Camion", "magasin": "Dépôt", "commande_fournisseur": "Commande fournisseur"}
+FIELD_LABELS = {"machine": "la machine", "temps": "le temps sur place", "pieces": "les pièces", "issue": "l'issue de la visite"}
+
+
+class PartIn(BaseModel):
+    part_ref: str
+    qty: int = Field(1, ge=1, le=50)
+    origin: PartOrigin | None = None
+
+
+class Fields(BaseModel):
+    """Les 4 infos telles qu'on les connaît à un instant donné (certaines peuvent manquer)."""
+
+    equipment_id: str | None = None
+    onsite_min: int | None = None
+    parts: list[PartIn] = Field(default_factory=list)
+    parts_known: bool = Field(False, description="True : on sait quelles pièces ont été posées (une liste vide = aucune)")
+    outcome: Outcome | None = None
+
+
+class ExtractIn(BaseModel):
+    transcript: str = Field(description="Toute la dictée, réponses aux questions comprises")
+    known: Fields | None = Field(None, description="Ce qu'on savait déjà (tour précédent ou saisie à la main)")
+
+
+class _ReadPart(BaseModel):
+    part_ref: str = Field(description="Référence exacte du catalogue fourni")
+    qty: int = 1
+
+
+class _Read(BaseModel):
+    """Ce que Claude lit dans la dictée. Il ne devine pas : ce qui n'est pas dit reste vide."""
+
+    equipment_id: str | None = Field(None, description="Identifiant de la machine du parc dont parle le technicien, sinon null")
+    onsite_min: int | None = Field(None, description="Temps passé sur place, en minutes, s'il est dit")
+    parts_mentioned: Literal["oui", "aucune", "pas_dit"] = Field(
+        description="oui : il cite des pièces posées ; aucune : il dit n'avoir posé aucune pièce ; pas_dit : il n'en parle pas")
+    parts: list[_ReadPart] = Field(default_factory=list, description="Pièces posées dont la référence est certaine")
+    unclear_parts: list[str] = Field(default_factory=list,
+                                     description="Pièces posées citées sans référence certaine, telles que dites")
+    outcome: Outcome | None = Field(None, description="Issue de la visite si elle est dite, sinon null")
+    report_text: str = Field("", description="Le compte rendu remis au propre, en français, 1 à 3 phrases, sans rien ajouter")
+
+
+SYSTEM = """Tu lis le compte rendu dicté par un technicien frigoriste de Brévane après une intervention chez un client.
+Tu en extrais 4 informations, sans jamais deviner : ce qui n'est pas dit reste vide (null, liste vide, « pas_dit »).
+1. La machine : choisis son identifiant dans le parc du client fourni, seulement si la dictée la désigne (type, marque,
+   emplacement). Sinon null.
+2. Le temps passé sur place, converti en minutes (« une heure et demie » = 90).
+3. Les pièces posées pendant la visite, avec leur référence exacte du catalogue fourni. Quand une pièce citée correspond
+   à plusieurs références, prends celle marquée « probable » si elle existe, sinon mets la pièce dans unclear_parts.
+   Une pièce à commander n'est pas une pièce posée.
+4. L'issue : resolu (réparé, remis en marche), piece_a_commander (il faut une pièce qu'il n'avait pas), non_resolu (pas
+   réparé), devis_a_faire (un devis est à établir).
+Le compte rendu remis au propre reprend uniquement ce que dit le technicien."""
+
+
+def _norm(s: str | None) -> str:
+    s = unicodedata.normalize("NFKD", (s or "").lower())
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[’`]", "'", s)
+
+
+def _catalogue(b, park: list[dict], tech_id: str | None, branch: str) -> list[dict]:
+    """Les pièces des marques du parc + les pièces universelles, avec le stock du camion et du dépôt."""
+    brands = sorted({m["brand"] for m in park if m.get("brand")})
+    where = "p.brand IS NULL" + (f" OR p.brand IN ({', '.join('?' * len(brands))})" if brands else "")
+    stock = "p.stock_lyon" if branch == "LYON" else "p.stock_idf"
+    return b.q(f"SELECT p.part_ref, p.label, p.brand, {stock} AS depot, COALESCE(v.qty, 0) AS in_van FROM parts p "
+               f"LEFT JOIN van_stock v ON v.part_ref = p.part_ref AND v.employee_id = ? WHERE {where} ORDER BY p.part_ref",
+               [tech_id, *brands])
+
+
+def _base_label(p: dict) -> str:
+    """« Pompe de vidange Glacéo 100 » -> « pompe de vidange »."""
+    s = _norm(p.get("label"))
+    if p.get("brand"):
+        s = s.replace(_norm(p["brand"]), " ")
+    return re.sub(r"\s+", " ", re.sub(r"\b\d+\b", " ", s)).strip(" /")
+
+
+def _words(s: str) -> list[str]:
+    return [w for w in re.split(r"[^a-z0-9]+", s) if len(w) > 3 and w not in {"pour", "avec", "dans"}]
+
+
+class Ctx:
+    """Ce que le code sait de la visite pour lire la dictée et vérifier ce que Claude en tire."""
+
+    def __init__(self, b, brief: dict, branch: str):
+        self.brief = brief
+        self.park = brief["park"]
+        self.park_ids = {m["equipment_id"] for m in self.park}
+        self.default_equipment = (brief.get("machine") or {}).get("equipment_id")
+        self.preferred = [p["part_ref"] for p in brief["parts"]]
+        self.catalogue = _catalogue(b, self.park, (brief.get("technician") or {}).get("employee_id"), branch)
+        self.by_ref = {p["part_ref"]: p for p in self.catalogue}
+        self._b = b
+
+    def part(self, ref: str) -> dict | None:
+        ref = ref.strip().upper()
+        if ref in self.by_ref:
+            return self.by_ref[ref]
+        row = self._b.q1("SELECT part_ref, label, brand, 0 AS depot, 0 AS in_van FROM parts WHERE part_ref = ?", [ref])
+        return row
+
+    def machine_brand(self, equipment_id: str | None) -> str | None:
+        return next((m.get("brand") for m in self.park if m["equipment_id"] == equipment_id), None)
+
+    def match_parts(self, text: str, equipment_id: str | None) -> tuple[list[str], list[tuple[str, list[str]]]]:
+        """Pièces citées par leur nom. Rend (références sûres, [(nom dit, références possibles)])."""
+        t = _norm(text)
+        brand = self.machine_brand(equipment_id)
+        pools = [[p for p in self.catalogue if p.get("brand") in (brand, None)], self.catalogue] if brand else [self.catalogue]
+        for pool in pools:
+            groups: dict[str, list[dict]] = {}
+            for p in pool:
+                groups.setdefault(_base_label(p), []).append(p)
+            hits = {}
+            for base, refs in groups.items():
+                w = _words(base)
+                if w and w[0] in t:
+                    hits[base] = (sum(x in t for x in w[:2]), refs)
+            if not hits:
+                continue
+            best: dict[str, tuple] = {}
+            for base, (score, refs) in hits.items():  # « ventilateur condenseur » bat « ventilateur évaporateur »
+                key = _words(base)[0]
+                if key not in best or score > best[key][0]:
+                    best[key] = (score, base, refs)
+            sure, unclear = [], []
+            for _, base, refs in best.values():
+                ids = [p["part_ref"] for p in refs]
+                pref = [r for r in self.preferred if r in ids]
+                if len(ids) == 1 or len(pref) == 1:
+                    sure.append(ids[0] if len(ids) == 1 else pref[0])
+                else:
+                    ranked = sorted(refs, key=lambda p: (-(p.get("in_van") or 0), -(p.get("depot") or 0), p["part_ref"]))
+                    unclear.append((base, [p["part_ref"] for p in ranked]))
+            return sure, unclear
+        return [], []
+
+
+NUMBERS = {"une": 1, "un": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "dix": 10, "quinze": 15, "vingt": 20,
+           "vingt-cinq": 25, "trente": 30, "quarante": 40, "quarante-cinq": 45, "cinquante": 50}
+
+
+def parse_minutes(text: str) -> int | None:
+    """« 45 minutes » -> 45, « 1h30 » -> 90, « une heure et demie » -> 90, « une demi-heure » -> 30."""
+    t = _norm(text)
+    t = re.sub(r"\b(" + "|".join(sorted(NUMBERS, key=len, reverse=True)) + r")\b", lambda m: str(NUMBERS[m.group(1)]), t)
+    m = re.search(r"(\d{1,2})\s*(?:h|heures?)(?![a-z])\s*(?:et\s+)?(demie|quart|(\d{1,2}))?", t)
+    if m:
+        extra = {"demie": 30, "quart": 15}.get(m.group(2) or "", int(m.group(3)) if m.group(3) else 0)
+        return int(m.group(1)) * 60 + extra
+    if re.search(r"\b3 quarts? d'heure", t):
+        return 45
+    if re.search(r"\b1 quart d'heure", t):
+        return 15
+    if re.search(r"demi[- ]heure", t):
+        return 30
+    m = re.search(r"(\d{1,3})\s*(?:min|minutes?|mn)\b", t)
+    return int(m.group(1)) if m else None
+
+
+OUTCOME_RULES = [
+    ("devis_a_faire", r"\bdevis\b"),
+    ("piece_a_commander", r"a commander|commander (la|une|les) piece|piece (a|en) commande|pas (dans|en) (le )?(camion|stock)"),
+    ("non_resolu", r"pas (pu )?(etre )?repar|non (resolu|repar)|pas resolu|toujours en panne|ne (marche|fonctionne) (toujours )?pas|pas reussi"),
+    ("resolu", r"repar|resolu|fonctionne|remis en (route|service|marche)|tout (marche|est ok)|\bok\b|regle\b|refait de la glace"),
+]
+
+
+def _rule_read(text: str, ctx: Ctx) -> _Read:
+    """Lecture simple, sans Claude : mode de test et secours."""
+    t = _norm(text)
+    equipment_id, best = None, 0
+    for m in ctx.park:
+        score = 2 * bool(m.get("brand") and _norm(m["brand"]) in t)
+        score += 2 * any(w in t for w in _words(_norm(m.get("type"))) if w != "machine")
+        score += bool(m.get("location") and _norm(m["location"]) in t)
+        if score > best:
+            equipment_id, best = m["equipment_id"], score
+        elif score == best and score:
+            equipment_id = None  # deux machines aussi plausibles : on demandera
+    if best < 2:
+        equipment_id = None
+    refs = [r for r in dict.fromkeys(re.findall(r"\b[A-Z]{4,5}-[A-Z]{3}-\d{3}\b", text.upper())) if ctx.part(r)]
+    unclear: list[str] = []
+    if not refs:
+        sure, maybe = ctx.match_parts(text, equipment_id or ctx.default_equipment)
+        refs, unclear = sure, [base for base, _ in maybe]
+    if re.search(r"(aucune|pas de|sans) pieces?|rien (change|remplace)", t):
+        mentioned, refs, unclear = "aucune", [], []  # une pièce citée est alors à commander, pas posée
+    else:
+        mentioned = "oui" if refs or unclear else "pas_dit"
+    outcome = next((o for o, rx in OUTCOME_RULES if re.search(rx, t)), None)
+    clean = re.sub(r"\s+", " ", text).strip()
+    clean = (clean[:1].upper() + clean[1:]) if clean else ""
+    if clean and clean[-1] not in ".!?":
+        clean += "."
+    return _Read(equipment_id=equipment_id, onsite_min=parse_minutes(text), parts_mentioned=mentioned,
+                 parts=[_ReadPart(part_ref=r) for r in refs], unclear_parts=unclear, outcome=outcome, report_text=clean)
+
+
+def _claude_read(text: str, ctx: Ctx) -> _Read:
+    park = "\n".join(f"- {m['equipment_id']} : {m['label']}{' (' + m['location'] + ')' if m.get('location') else ''}"
+                     + (" <- machine de la visite" if m["equipment_id"] == ctx.default_equipment else "") for m in ctx.park)
+    cat = "\n".join(f"- {p['part_ref']} : {p['label']}" + (" (probable)" if p["part_ref"] in ctx.preferred else "")
+                    for p in ctx.catalogue)
+    user = (f"Parc du client :\n{park or '(aucune machine connue)'}\n\nCatalogue des pièces :\n{cat}\n\n"
+            f"Dictée du technicien :\n\"\"\"\n{text}\n\"\"\"")
+    return llm.structured("van_tech_report", SYSTEM, user, _Read, max_tokens=800)
+
+
+def read_transcript(text: str, ctx: Ctx) -> tuple[_Read, str, str | None]:
+    """(lecture, mode « claude » ou « test », avertissement éventuel)."""
+    if llm.available():
+        try:
+            return _claude_read(text, ctx), "claude", None
+        except Exception as e:  # budget atteint, réseau, réponse invalide : la démo continue
+            return _rule_read(text, ctx), "test", f"Claude indisponible ({type(e).__name__}) : lecture simple à la place."
+    return _rule_read(text, ctx), "test", None
+
+
+def _origin(p: dict | None) -> PartOrigin:
+    return "vehicule" if p and (p.get("in_van") or 0) > 0 else "magasin"
+
+
+def _part_view(ctx: Ctx, part: PartIn) -> dict:
+    p = ctx.part(part.part_ref) or {}
+    origin = part.origin or _origin(p)
+    return {"part_ref": part.part_ref.upper(), "label": p.get("label") or part.part_ref, "qty": part.qty, "origin": origin,
+            "origin_label": ORIGIN_LABELS[origin]}
+
+
+def _or(a, b):
+    return a if a is not None else b
+
+
+def finalize(read: _Read, ctx: Ctx, known: Fields | None) -> dict:
+    """Vérifie la lecture contre le brain, complète avec ce qu'on savait, et dit ce qui manque."""
+    known = known or Fields()
+    eq = read.equipment_id if read.equipment_id in ctx.park_ids else None
+    eq = eq or (known.equipment_id if known.equipment_id in ctx.park_ids else None) or ctx.default_equipment
+    onsite = read.onsite_min if read.onsite_min and 0 < read.onsite_min <= 12 * 60 else None
+    onsite = _or(onsite, known.onsite_min)
+
+    valid, unclear = [], list(read.unclear_parts)
+    for p in read.parts:
+        if ctx.part(p.part_ref):
+            valid.append(PartIn(part_ref=p.part_ref.upper(), qty=max(1, p.qty), origin=_origin(ctx.part(p.part_ref))))
+        else:
+            unclear.append(p.part_ref)
+    if read.parts_mentioned == "aucune" and not valid:
+        parts, parts_known = [], True
+    elif valid or unclear:
+        parts, parts_known = valid, not unclear
+    else:
+        parts, parts_known = known.parts, known.parts_known
+    outcome = _or(read.outcome, known.outcome)
+
+    questions, missing = [], []
+    if not eq:
+        missing.append("machine")
+        names = [f"{m['label']}{' (' + m['location'] + ')' if m.get('location') else ''}" for m in ctx.park]
+        questions.append(f"Sur quelle machine avez-vous travaillé : {' ou '.join(names)} ?" if names
+                         else "Sur quelle machine avez-vous travaillé ?")
+    if not onsite:
+        missing.append("temps")
+        questions.append("Combien de temps avez-vous passé sur place ?")
+    if not parts_known:
+        missing.append("pieces")
+        if unclear:
+            for name in unclear:
+                _, maybe = ctx.match_parts(name, eq)
+                refs = maybe[0][1][:4] if maybe else []
+                questions.append(f"Quelle référence pour « {name} » : {', '.join(refs[:-1])} ou {refs[-1]} ?" if len(refs) > 1
+                                 else f"Quelle est la référence exacte de « {name} » ?")
+        else:
+            questions.append("Avez-vous posé des pièces ? Si oui, lesquelles ?")
+    if not outcome:
+        missing.append("issue")
+        questions.append("Comment se termine la visite : réparé, pièce à commander, pas réparé, ou devis à faire ?")
+    fields = Fields(equipment_id=eq, onsite_min=onsite, parts=parts, parts_known=parts_known, outcome=outcome)
+    return {"fields": fields.model_dump(), "parts": [_part_view(ctx, p) for p in parts], "missing": missing,
+            "missing_labels": [FIELD_LABELS[m] for m in missing], "question": " ".join(questions) or None,
+            "report_text": read.report_text, "onsite_label": _duration(onsite),
+            "outcome_label": _label(OUTCOMES, outcome), "machine_label": next((m["label"] for m in ctx.park if m["equipment_id"] == eq), None)}
+
+
+def _visit_ctx(b, store, intervention_id: str):
+    """Le brief, le ticket et l'affectation d'une visite dont on peut faire le compte rendu."""
+    brief = b.intervention(intervention_id)
+    if brief is None:
+        raise HTTPException(404, "Visite inconnue du brain")
+    ticket, a = store.by_intervention(intervention_id)
+    if ticket is None or a is None:
+        raise HTTPException(409, "Compte rendu possible seulement pour une visite affectée depuis un mail (ticket)")
+    view = build_brief(b, brief, ticket, a)
+    return view, ticket, a, Ctx(b, view, brief["intervention"].get("branch") or ticket.branch)
+
+
 def _summary(v: dict, store) -> dict:
     i, c = v["intervention"], v.get("client") or {}
     e = (v.get("equipment") or {}).get("equipment")
@@ -298,6 +615,17 @@ def visit_brief(intervention_id: str, b=Depends(get_brain), store=Depends(get_st
         raise HTTPException(404, "Visite inconnue du brain")
     ticket, a = store.by_intervention(intervention_id)
     return build_brief(b, brief, ticket, a)
+
+
+@router.post("/tech/api/visits/{intervention_id}/extract")
+def extract(intervention_id: str, body: ExtractIn = Body(...), b=Depends(get_brain), store=Depends(get_store)) -> dict:
+    """La dictée -> les 4 infos de facturation, vérifiées dans le brain, ou une question précise sur ce qui manque."""
+    text = body.transcript.strip()
+    if not text:
+        raise HTTPException(422, "Dictez ou écrivez d'abord votre compte rendu")
+    _, _, _, ctx = _visit_ctx(b, store, intervention_id)
+    read, mode, notice = read_transcript(text, ctx)
+    return {"mode": mode, "notice": notice, **finalize(read, ctx, body.known)}
 
 
 def _page() -> HTMLResponse:
