@@ -233,6 +233,9 @@ class Report(_Model):
     onsite_min: int = Field(ge=0, description="Temps passé sur place, en minutes")
     parts: list[PartLine] = Field(default_factory=list)
     outcome: Outcome
+    client_absent: bool = Field(
+        False, description="Client absent au rendez-vous (bouton de l'écran technicien) : facturé selon les conditions 2026"
+    )
     report_text: str = Field("", description="Le compte rendu propre, en français")
     transcript: str | None = Field(None, description="La dictée brute du navigateur (#12)")
     validated_at: datetime | None = Field(None, description="None tant que le technicien n'a pas validé : pas de facture")
@@ -251,7 +254,7 @@ class Report(_Model):
             "symptom": self.symptom,
             "technician_id": self.technician_id,
             "equipment_id": self.equipment_id,
-            "status": "terminee",
+            "status": "client_absent" if self.client_absent else "terminee",
             "outcome": self.outcome,
             "visit_date": self.visit_date.isoformat(),
             "onsite_min": self.onsite_min,
