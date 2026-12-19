@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journée rejouée · Brévane</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0369a1;--ai:#7c3aed;--ok:#16a34a;--warn:#d97706;--bad:#dc2626}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.banner{background:#0f172a;color:#fff;padding:8px 16px;font-size:14px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.banner a{color:#fff}main{max-width:1320px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:0 0 6px}.muted{color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpis div{background:#f1f5f9;border-radius:10px;padding:10px 12px}.kpis b{font-size:24px;display:block;font-variant-numeric:tabular-nums}
+.kpis .good b{color:var(--ok)}.kpis small{color:var(--muted)}
+.ctrl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+select,button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff}
+button.play{background:var(--accent);color:#fff;border-color:var(--accent);min-width:90px}
+input[type=range]{flex:1;min-width:200px}.clock{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:70px}
+.maps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.maps{grid-template-columns:1fr}}
+.map{height:480px;border-radius:10px;border:1px solid var(--line)}
+.live{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:8px 0 0}.live span b{font-variant-numeric:tabular-nums}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.best{color:var(--ok);font-weight:700}
+.p1{color:var(--bad);font-weight:600}.p2{color:var(--warn);font-weight:600}.p3{color:var(--muted);font-weight:600}
+.feed{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font-size:14px}.feed li{padding:5px 0;border-bottom:1px solid var(--line)}
+.feed li.future{opacity:.35}
+.legend{font-size:13px;color:var(--muted)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin:0 4px 0 10px}
+#chart svg{width:100%;height:auto;display:block}
+ul.method{margin:0;padding-left:18px}ul.method li{margin:4px 0}
+@keyframes pulse{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}.pulse{animation:pulse 1s infinite}
+</style>
+</head>
+<body>
+<div class="banner"><span>Brévane · Paris (IDF) · journées réelles rejouées · données synthétiques du data room</span>
+<span><a href="/">fil en direct</a> · <a href="/qr">QR code</a></span></div>
+<main>
+<div class="card">
+  <h1>Si l'affectation automatique avait organisé ces journées</h1>
+  <p class="muted" style="margin:0 0 12px">Les mêmes visites, les mêmes techniciens présents, les mêmes durées sur site réelles, le même modèle de trajet.
+  Seule la façon d'affecter les visites change. Une demande arrivée dans la journée n'est connue qu'à son heure d'arrivée. À ce moment-là, le moteur réorganise toutes les visites pas encore commencées.</p>
+  <div class="kpis" id="headline"></div>
+  <p class="muted" id="robust" style="margin:10px 0 0"></p>
+</div>
+
+<div class="card">
+  <div class="ctrl">
+    <label>Journée <select id="day"></select></label>
+    <label>Carte de gauche <select id="left"><option value="history">Historique (ce qui s'est passé)</option><option value="nearest">Règle « le plus proche »</option></select></label>
+    <button class="play" id="play">▶ Rejouer</button>
+    <span class="clock" id="clock">08:00</span>
+    <input type="range" id="t" min="480" max="1170" step="5" value="480" aria-label="Heure">
+  </div>
+  <div class="legend">Une couleur par technicien · <span class="dot" style="background:#dc2626"></span>P1 · cercle vide = visite pas encore faite · plein = commencée ou faite · trait = trajet déjà roulé · ◆ dépôt de Gennevilliers</div>
+  <div class="maps" style="margin-top:10px">
+    <div><div class="head"><h3 id="lt">Historique</h3><span class="muted" id="lsub"></span></div><div id="mapL" class="map"></div><div class="live" id="liveL"></div></div>
+    <div><div class="head"><h3>Affectation automatique (optimisée)</h3><span class="muted" id="rsub"></span></div><div id="mapR" class="map"></div><div class="live" id="liveR"></div></div>
+  </div>
+</div>
+
+<div class="maps">
+  <div class="card"><h2>La journée en chiffres</h2><table id="daytab"></table></div>
+  <div class="card"><h2>Demandes arrivées pendant la journée</h2><p class="muted" style="margin:0 0 6px">Chaque arrivée déclenche une réorganisation. L'heure indiquée est le début de l'intervention dans chaque scénario.</p><ul class="feed" id="feed"></ul></div>
+</div>
+
+<div class="card">
+  <h2>Chaque jour ouvré de septembre à novembre 2026</h2>
+  <p class="muted" style="margin:0 0 8px">Baisse du temps de trajet de l'optimisé, jour par jour. Barre foncée : contre l'historique. Barre claire : contre la règle « le plus proche ». Le gain ne dépend pas du jour choisi.</p>
+  <div id="chart"></div>
+</div>
+
+<div class="card">
+  <h2>Méthode, hypothèses et limites</h2>
+  <ul class="method" id="method"></ul>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>(s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hm=m=>{m=Math.round(m);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const fr=n=>Math.round(n).toLocaleString('fr-FR');
+const pct=(a,b)=>b?Math.round(100*(b-a)/b):0;
+const DEPOT=[48.9256,2.2938], NAMES={history:'Historique',nearest:'Règle « le plus proche »',optimized:'Optimisé'};
+function travel(a,b){ if(a[0]===b[0]&&a[1]===b[1])return 0;
+  const r=x=>x*Math.PI/180,[la1,lo1,la2,lo2]=[r(a[0]),r(a[1]),r(b[0]),r(b[1])];
+  const h=Math.sin((la2-la1)/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin((lo2-lo1)/2)**2;
+  return 2*6371*Math.asin(Math.sqrt(h))*R.road/R.speed*60+R.park }
+let D,R={road:1.35,speed:22,park:10},day,colors={},maps={},layers={},t=480,timer=null;
+
+function mkMap(id){const m=L.map(id,{zoomSnap:.25,preferCanvas:true});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:18,opacity:.55}).addTo(m);
+  m.setView([48.86,2.36],10.5);return m}
+
+function headline(){
+  const w=D.reference_week,h=w.history,n=w.nearest,o=w.optimized;
+  const saved=(h.travel_min-o.travel_min)/60;
+  $('headline').innerHTML=
+   `<div class="good"><b>−${pct(o.travel_min,h.travel_min)} %</b>de temps de trajet contre l'historique<br><small>${fr(h.travel_min/60)} h → ${fr(o.travel_min/60)} h sur la semaine du 23 au 27 nov.</small></div>`+
+   `<div class="good"><b>${fr(saved)} h</b>de conduite en moins par semaine<br><small>≈ ${fr(saved/((o.travel_min+D.study_onsite)/o.visits/60))} visites de plus possibles avec les mêmes techniciens</small></div>`+
+   `<div class="good"><b>−${fr(h.km-o.km)} km</b>roulés en une semaine<br><small>${fr(h.km)} → ${fr(o.km)} km (−${pct(o.km,h.km)} %)</small></div>`+
+   `<div class="good"><b>−${pct(o.travel_min,n.travel_min)} %</b>contre la règle « le plus proche »<br><small>la méthode actuelle du planificateur, appliquée parfaitement</small></div>`+
+   `<div><b>${o.p1_midday_within_2h} %</b>des P1 de la journée pris en charge en moins de 2 h<br><small>historique : ${h.p1_midday_within_2h} % · ${h.p1_midday} P1 arrivés en cours de journée</small></div>`+
+   `<div><b>${fr(o.overtime_min)} min</b>d'heures sup sur la semaine (retour après 18 h)<br><small>historique : ${fr(h.overtime_min)} min · le plus proche : ${fr(n.overtime_min)} min</small></div>`;
+  const s=D.study,g=D.daily.map(r=>pct(r.optimized.travel_min,r.history.travel_min)).sort((a,b)=>a-b);
+  const g2=D.daily.map(r=>pct(r.optimized.travel_min,r.nearest.travel_min)).sort((a,b)=>a-b);
+  const med=a=>a[Math.floor(a.length/2)];
+  $('robust').innerHTML=`Sur les <b>${D.daily.length} jours ouvrés</b> de septembre à novembre 2026 (${fr(s.history.visits)} visites) : `+
+   `<b>−${pct(s.optimized.travel_min,s.history.travel_min)} %</b> de trajet contre l'historique (jour le moins bon −${g[0]} %, médiane −${med(g)} %) et `+
+   `<b>−${pct(s.optimized.travel_min,s.nearest.travel_min)} %</b> contre la règle « le plus proche » (jour le moins bon −${g2[0]} %). `+
+   `Soit <b>${fr((s.history.travel_min-s.optimized.travel_min)/60)} h</b> de conduite en moins sur 3 mois.`;
+}
+
+function chart(){
+  const rows=D.daily,W=1000,H=220,pad=30,bw=(W-pad)/rows.length;
+  const max=Math.max(...rows.map(r=>pct(r.optimized.travel_min,r.history.travel_min)),...rows.map(r=>pct(r.optimized.travel_min,r.nearest.travel_min)),10);
+  const y=v=>H-20-(H-40)*v/max;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gain de trajet par jour">`;
+  [0,10,20,30,40,50].filter(v=>v<=max).forEach(v=>{s+=`<line x1="${pad}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e8f0"/><text x="${pad-4}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#64748b">−${v}%</text>`});
+  rows.forEach((r,i)=>{const a=pct(r.optimized.travel_min,r.history.travel_min),b=pct(r.optimized.travel_min,r.nearest.travel_min),x=pad+i*bw;
+    const ref=D.assumptions.reference_week.includes(r.day);
+    s+=`<g><title>${r.day} · ${r.visits} visites · −${a}% vs historique · −${b}% vs le plus proche</title>`+
+       `<rect x="${x+1}" y="${y(Math.max(a,0))}" width="${bw/2-1}" height="${Math.abs(y(0)-y(a))}" fill="${ref?'#0c4a6e':'#0369a1'}"/>`+
+       `<rect x="${x+bw/2}" y="${y(Math.max(b,0))}" width="${bw/2-1}" height="${Math.abs(y(0)-y(b))}" fill="#7dd3fc"/></g>`;
+    if(r.day.slice(8)<='05'&&(i===0||rows[i-1].day.slice(5,7)!==r.day.slice(5,7))) s+=`<text x="${x}" y="${H-4}" font-size="11" fill="#64748b">${r.day.slice(5)}</text>`});
+  $('chart').innerHTML=s+'</svg>';
+}
+
+function method(){
+  const a=D.assumptions,g=a.geocoding,e=a.estimates_min;
+  const items=[
+   `<b>Mêmes visites</b> : toutes les interventions Paris (IDF) du jour, hors annulées, d'après <code>interventions_idf.csv</code>. On ne déplace aucune visite d'un jour à l'autre : un P1 traité le lendemain dans l'historique le reste ici (gain non compté).`,
+   `<b>Mêmes techniciens</b> : ceux au travail au planning (<code>roster</code>) et ceux qui ont réellement travaillé ce jour-là. Compétence froid / cuisine respectée d'après le type de machine.`,
+   `<b>Mêmes durées sur site réelles</b> (<code>duree_sur_site_min</code>) dans les 3 scénarios, plafonnées à ${a.max_onsite_min/60} h (installations sur plusieurs jours).`,
+   `<b>Pas de fuite d'information</b> : le moteur planifie avec une durée <i>estimée</i>, la médiane par type de visite calculée sur les visites d'avant le ${esc(a.estimates_before)} (${Object.entries(e).map(([k,v])=>esc(k)+' '+v+' min').join(', ')}). La durée réelle n'est connue qu'une fois la visite finie. Une visite demandée dans la journée n'est visible qu'à son heure de demande : personne ne peut y être avant, dans aucun scénario.`,
+   `<b>Même modèle de trajet</b> pour les 3 scénarios : ${esc(a.travel_model)}. ${esc(a.depot)}. Ces paramètres ont été fixés avant l'étude, sans calage sur ces journées.`,
+   `<b>Pourquoi on recalcule le trajet historique</b> : le trajet saisi dans les données (<code>trajet_min</code>) fait ≈ 48 min partout, à Paris comme en Essonne. Il n'a aucun lien avec la géographie, on ne peut pas s'en servir pour comparer.`,
+   `<b>Historique</b> : chaque technicien fait ses visites réelles dans l'ordre réel, enchaînées au plus tôt (sans les temps morts du vrai planning). C'est favorable à l'historique : le gain affiché est un minimum.`,
+   `<b>Règle « le plus proche »</b> : la méthode décrite par le planificateur IDF (« qui est le plus proche », entretien 06). Dès qu'un technicien se libère, il prend la visite connue la plus proche, P1 d'abord.`,
+   `<b>Optimisé</b> : à 8 h, insertion au moindre coût puis améliorations, avec un coût qui additionne trajet, attente pondérée par la priorité (P1 ≫ P2 ≫ P3) et dépassement de 18 h. À chaque demande arrivée en cours de journée, on replanifie toutes les visites pas encore commencées, entre tous les techniciens. Une visite déjà commencée, ou vers laquelle le technicien roule déjà, ne bouge plus.`,
+   `<b>Géocodage</b> : ${fr(g.addresses)} adresses via la Base Adresse Nationale. Seules ${fr(g.street_level)} existent à la rue : les adresses sont synthétiques. Les ${fr(g.commune_level)} autres sont placées de façon fixe dans un rayon de 1,2 km (Paris) ou 2 km autour du centre de leur commune, pour ne pas empiler des clients au même point, ce qui gonflerait le gain.`,
+   `<b>Semaine de référence</b> (23-27 nov. 2026) choisie avant de lancer les calculs. Le gain est aussi recalculé sur chaque jour ouvré de la période, voir le graphique.`,
+   `<b>Limites</b> : pas de trafic réel ni de créneaux horaires promis aux clients (absents des données). Les pièces du camion ne sont pas encore prises en compte : le stock des camions n'existe qu'en photo du jour, pas en historique, et l'utiliser sur le passé serait une fuite. En direct, la van app s'en sert déjà dans le brief du technicien.`,
+   `Reproductible : <code>${esc(D.generated_by)}</code> (code : <code>src/van/replay.py</code>).`];
+  $('method').innerHTML=items.map(x=>`<li>${x}</li>`).join('');
+}
+
+function loadDay(d){
+  day=D.showcase[d];
+  day.techs.forEach((x,i)=>colors[x.id]=`hsl(${(i*137.5)%360} 70% 42%)`);
+  ['L','R'].forEach(k=>{ if(layers[k]) maps[k].removeLayer(layers[k]); layers[k]=L.layerGroup().addTo(maps[k]); });
+  const pts=Object.values(day.jobs).map(j=>[j.lat,j.lon]).concat([DEPOT]);
+  maps.L.setView([48.875,2.33],11);
+  table(); feed(); render();
+}
+
+function scen(side){return side==='L'?$('left').value:'optimized'}
+
+function draw(side){
+  const g=layers[side],S=scen(side),routes=day.routes[S];g.clearLayers();
+  L.marker(DEPOT,{icon:L.divIcon({html:'◆',className:'',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(g).bindTooltip('Dépôt de Gennevilliers');
+  let drove=0,done=0,started=new Set(),wait=0;
+  for(const [tid,stops] of Object.entries(routes)){
+    const c=colors[tid]||'#334155';let prev=DEPOT,path=[DEPOT],pos=null;
+    if(t<stops[0][1]){pos=null}
+    for(const [jid,dep,arr,st,en] of stops){
+      const j=day.jobs[jid],p=[j.lat,j.lon];
+      if(t>=arr){path.push(p);drove+=travel(prev,p)} else if(t>dep){const f=(t-dep)/(arr-dep);pos=[prev[0]+(p[0]-prev[0])*f,prev[1]+(p[1]-prev[1])*f];path.push(pos);drove+=travel(prev,p)*f;break}
+      else break;
+      if(t>=st){started.add(jid);if(t>=en)done++}
+      pos=p;prev=p;
+    }
+    const last=stops[stops.length-1],lj=day.jobs[last[0]],lp=[lj.lat,lj.lon];
+    if(t>last[4]){const back=travel(lp,DEPOT),f=Math.min(1,(t-last[4])/back||1);pos=[lp[0]+(DEPOT[0]-lp[0])*f,lp[1]+(DEPOT[1]-lp[1])*f];path.push(pos);drove+=back*f}
+    if(path.length>1) L.polyline(path,{color:c,weight:2.5,opacity:.8}).addTo(g);
+    if(pos&&t>=stops[0][1]) L.circleMarker(pos,{radius:4,color:'#0f172a',weight:1,fillColor:c,fillOpacity:1}).addTo(g)
+      .bindTooltip(esc((day.techs.find(x=>x.id===tid)||{}).name||tid));
+  }
+  const assigned={};for(const [tid,stops] of Object.entries(routes))for(const s of stops)assigned[s[0]]=[tid,...s];
+  for(const [jid,j] of Object.entries(day.jobs)){
+    if(t<j.release) continue;
+    const a=assigned[jid],c=colors[a[0]]||'#334155',on=started.has(jid),p1=j.prio==='P1';
+    if(!on&&p1) wait++;
+    const m=L.circleMarker([j.lat,j.lon],{radius:p1?7:4.5,color:p1?'#dc2626':c,weight:p1?2.5:1.5,fillColor:p1?'#dc2626':c,fillOpacity:on?.95:0,className:(!on&&p1&&j.midday)?'pulse':''}).addTo(g);
+    m.bindTooltip(`<b class="${j.prio.toLowerCase()}">${j.prio}</b> ${esc(j.label)}<br>${esc(j.type)} · ${esc((day.techs.find(x=>x.id===a[0])||{}).name||a[0])}<br>connue à ${hm(j.release)} · début ${hm(a[4])} · ${j.actual} min sur place`);
+  }
+  $('live'+side).innerHTML=`<span>Conduite cumulée <b>${fr(drove/60)} h</b></span><span>Visites finies <b>${done}</b>/${Object.keys(day.jobs).length}</span><span class="${wait?'p1':''}">P1 en attente <b>${wait}</b></span>`;
+}
+
+function render(){$('clock').textContent=hm(t);$('t').value=t;draw('L');draw('R');
+  document.querySelectorAll('#feed li').forEach(li=>li.classList.toggle('future',+li.dataset.t>t));}
+
+function table(){
+  const k=day.kpis,cols=['history','nearest','optimized'];
+  const rows=[['Temps de trajet','travel_min',v=>fr(v/60)+' h',1],['Kilomètres','km',fr,1],['Trajet par visite','travel_per_visit',v=>Math.round(v)+' min',1],
+    ['Techniciens sortis','techs_used',fr,0],['Heures sup (après 18 h)','overtime_min',v=>fr(v)+' min',1],
+    ['P1 arrivés dans la journée','p1_midday',fr,0],['… délai médian avant intervention','p1_midday_median_min',v=>v==null?'–':fr(v)+' min',1],
+    ['… pris en charge en moins de 2 h','p1_midday_within_2h',v=>v==null?'–':v+' %',-1],['Tous les P1 : attente médiane dans la journée','p1_all_median_min',v=>v==null?'–':fr(v)+' min',1]];
+  let h=`<thead><tr><th></th>${cols.map(c=>`<th class="n">${NAMES[c]}</th>`).join('')}</tr></thead><tbody>`;
+  for(const [lab,key,f,dir] of rows){const vals=cols.map(c=>k[c][key]);const best=dir?(dir>0?Math.min(...vals.filter(v=>v!=null)):Math.max(...vals.filter(v=>v!=null))):null;
+    h+=`<tr><td>${lab}</td>${vals.map(v=>`<td class="n ${dir&&v===best?'best':''}">${f(v)}</td>`).join('')}</tr>`}
+  $('daytab').innerHTML=h+`</tbody>`;
+  $('lsub').textContent='';$('rsub').textContent=`trajet ${fr(k.optimized.travel_min/60)} h`;
+  const S=$('left').value;$('lt').textContent=NAMES[S];$('lsub').textContent=`trajet ${fr(k[S].travel_min/60)} h`;
+}
+
+function feed(){
+  const start=S=>{const m={};for(const [tid,st] of Object.entries(day.routes[S]))for(const s of st)m[s[0]]=[tid,s[3]];return m};
+  const H=start('history'),N=start('nearest'),O=start('optimized'),name=id=>esc((day.techs.find(x=>x.id===id)||{}).name||id);
+  const mids=Object.entries(day.jobs).filter(([,j])=>j.midday).sort((a,b)=>a[1].release-b[1].release);
+  $('feed').innerHTML=mids.length?mids.map(([id,j])=>`<li data-t="${j.release}"><b>${hm(j.release)}</b> <span class="${j.prio.toLowerCase()}">${j.prio}</span> ${esc(j.label)}`+
+   `<br><span class="muted">historique : ${hm(H[id][1])} · le plus proche : ${hm(N[id][1])} ·</span> <b>optimisé : ${hm(O[id][1])}</b> <span class="muted">(${name(O[id][0])})</span></li>`).join('')
+   :'<li class="muted">Aucune demande arrivée en cours de journée ce jour-là.</li>';
+}
+
+async function init(){
+  D=await (await fetch('/replay.json')).json();
+  const tm=D.assumptions.travel_model.match(/× ([\d.]+), ([\d.]+) km\/h, \+ (\d+) min/);if(tm)R={road:+tm[1],speed:+tm[2],park:+tm[3]};
+  const w=D.reference_week.optimized; D.study_onsite=0;
+  // durée moyenne sur site de la semaine de référence (pour convertir les heures gagnées en visites)
+  let on=0,n=0;for(const d of D.assumptions.reference_week){const s=D.showcase[d];if(!s)continue;for(const j of Object.values(s.jobs)){on+=j.actual;n++}}
+  D.study_onsite=n?on/n*w.visits:0;
+  headline();chart();method();
+  maps.L=mkMap('mapL');maps.R=mkMap('mapR');
+  let sync=false;const link=(a,b)=>a.on('move',()=>{if(sync)return;sync=true;b.setView(a.getCenter(),a.getZoom(),{animate:false});sync=false});
+  link(maps.L,maps.R);link(maps.R,maps.L);
+  const days=Object.keys(D.showcase).sort(),wd=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+  $('day').innerHTML=days.map(d=>{const r=D.daily.find(x=>x.day===d);const dt=new Date(d+'T12:00:00');
+    return `<option value="${d}">${wd[dt.getDay()]} ${dt.getDate()}/${dt.getMonth()+1} · ${r.visits} visites · ${r.midday} demandes en cours de journée</option>`}).join('');
+  const qs=new URLSearchParams(location.search);
+  $('day').value=days.includes(qs.get('day'))?qs.get('day'):(days.includes('2026-11-23')?'2026-11-23':days[0]);
+  if(qs.get('left')==='nearest')$('left').value='nearest';
+  if(qs.get('t')){const[h,m]=qs.get('t').split(':').map(Number);t=Math.min(1170,Math.max(480,h*60+(m||0)))}
+  $('day').onchange=()=>{t=480;loadDay($('day').value)};
+  const t0=t;
+  $('left').onchange=()=>{table();render()};
+  $('t').oninput=e=>{t=+e.target.value;render()};
+  $('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Rejouer';return}
+    if(t>=1170)t=480;$('play').textContent='❚❚ Pause';timer=setInterval(()=>{t=Math.min(1170,t+5);render();if(t>=1170){clearInterval(timer);timer=null;$('play').textContent='▶ Rejouer'}},120)};
+  loadDay($('day').value);t=t0;render();
+}
+init();
+</script>
+</body>
+</html>

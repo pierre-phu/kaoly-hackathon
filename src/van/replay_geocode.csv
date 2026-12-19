@@ -1,0 +1,2427 @@
+address,postcode,city,lat,lon,precision
+42 rue Pasteur,93300,Aubervilliers,48.913849,2.379164,rue
+116 rue de la Roquette,75002,Paris 2e,48.867669,2.341157,code postal
+132 rue de la République,75011,Paris 11e,48.862835,2.386555,rue
+43 rue de Vaugirard,75017,Paris 17e,48.887702,2.304844,code postal
+99 rue Mercière,94300,Vincennes,48.847279,2.437785,code postal
+63 rue du Général Leclerc,94400,Vitry-sur-Seine,48.790487,2.390535,rue
+142 rue Nationale,75012,Paris 12e,48.833494,2.415411,code postal
+157 rue Gambetta,93000,Bobigny,48.900038,2.440358,rue
+120 rue de Vaugirard,75015,Paris 15e,48.839563,2.303163,rue
+8 cours Lafayette,75019,Paris 19e,48.887252,2.387708,code postal
+119 rue Mercière,75017,Paris 17e,48.887702,2.304844,code postal
+120 rue Saint-Antoine,75015,Paris 15e,48.84162,2.295289,code postal
+126 rue de la Roquette,75014,Paris 14e,48.830108,2.323026,code postal
+153 rue de la République,75010,Paris 10e,48.86822,2.362915,rue
+147 quai des Célestins,75016,Paris 16e,48.856305,2.267032,code postal
+121 rue des Martyrs,92800,Puteaux,48.884156,2.237199,code postal
+165 rue Nationale,75005,Paris 5e,48.845277,2.350554,code postal
+50 rue de Paris,78000,Versailles,48.799797,2.137442,rue
+50 rue de la Roquette,92400,Courbevoie,48.897974,2.257057,code postal
+126 rue Gambetta,93400,Saint-Ouen-sur-Seine,48.904745,2.33499,rue
+3 rue de la République,92700,Colombes,48.922382,2.254412,rue
+49 rue Gambetta,75009,Paris 9e,48.877008,2.337887,code postal
+4 rue Lecourbe,93300,Aubervilliers,48.912878,2.386167,code postal
+48 avenue Parmentier,75007,Paris 7e,48.853954,2.312864,code postal
+98 avenue Berthelot,75003,Paris 3e,48.862489,2.359316,code postal
+35 avenue Berthelot,75006,Paris 6e,48.849268,2.330883,code postal
+129 avenue Berthelot,95000,Cergy,49.04227,2.045547,code postal
+118 rue de Belleville,75010,Paris 10e,48.876064,2.362272,code postal
+128 avenue de la Gare,75015,Paris 15e,48.84162,2.295289,code postal
+169 rue du Général Leclerc,92200,Neuilly-sur-Seine,48.890631,2.261719,rue
+172 rue de Paris,94000,Créteil,48.79456,2.459694,rue
+7 rue Victor Hugo,75004,Paris 4e,48.854042,2.356841,code postal
+51 avenue Jean Jaurès,95000,Cergy,49.04227,2.045547,code postal
+138 rue Victor Hugo,92700,Colombes,48.921249,2.263106,rue
+88 rue Pasteur,75005,Paris 5e,48.845277,2.350554,code postal
+42 avenue Berthelot,75008,Paris 8e,48.873707,2.3116,code postal
+44 quai des Célestins,75003,Paris 3e,48.862489,2.359316,code postal
+78 rue Victor Hugo,93000,Bobigny,48.900981,2.438811,rue
+173 avenue Jean Jaurès,93500,Pantin,48.90723,2.396246,rue
+20 quai des Célestins,94000,Créteil,48.784506,2.452976,code postal
+112 avenue Foch,92000,Nanterre,48.898095,2.202314,code postal
+132 rue des Halles,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+61 rue Carnot,75009,Paris 9e,48.877008,2.337887,code postal
+161 rue de Belleville,75006,Paris 6e,48.849268,2.330883,code postal
+128 rue Lecourbe,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+76 rue du Général Leclerc,75007,Paris 7e,48.853954,2.312864,code postal
+49 rue Lecourbe,75015,Paris 15e,48.843709,2.307044,rue
+137 rue Garibaldi,75015,Paris 15e,48.84162,2.295289,code postal
+158 rue Victor Hugo,94000,Créteil,48.784506,2.452976,code postal
+77 rue de la Roquette,92800,Puteaux,48.885951,2.243222,rue
+98 rue Nationale,75002,Paris 2e,48.867669,2.341157,code postal
+5 rue Saint-Antoine,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+60 avenue de Clichy,75006,Paris 6e,48.849268,2.330883,code postal
+71 avenue Foch,75018,Paris 18e,48.892045,2.348734,code postal
+83 rue des Écoles,75013,Paris 13e,48.830193,2.365001,code postal
+107 rue Carnot,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+139 rue Pasteur,75020,Paris 20e,48.863367,2.397152,code postal
+45 rue du Faubourg Saint-Denis,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+172 avenue Foch,75012,Paris 12e,48.833494,2.415411,code postal
+43 rue Mercière,75009,Paris 9e,48.877008,2.337887,code postal
+173 boulevard Voltaire,75009,Paris 9e,48.877008,2.337887,code postal
+56 avenue Foch,75012,Paris 12e,48.833494,2.415411,code postal
+7 rue du Faubourg Saint-Denis,92700,Colombes,48.923741,2.258713,rue
+137 rue Oberkampf,75001,Paris 1er,48.859,2.347,code postal
+111 rue des Halles,75013,Paris 13e,48.830193,2.365001,code postal
+10 avenue de la Gare,75015,Paris 15e,48.84162,2.295289,code postal
+34 rue de la Roquette,75014,Paris 14e,48.838827,2.322769,rue
+156 rue Nationale,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+159 cours Lafayette,75001,Paris 1er,48.859,2.347,code postal
+160 avenue de la Gare,94300,Vincennes,48.846282,2.421244,rue
+135 boulevard Voltaire,93100,Montreuil,48.863728,2.449364,code postal
+84 rue Carnot,75004,Paris 4e,48.854042,2.356841,code postal
+11 rue Lecourbe,75011,Paris 11e,48.860162,2.381844,code postal
+125 rue des Martyrs,75009,Paris 9e,48.879163,2.339856,rue
+77 cours Lafayette,75011,Paris 11e,48.860162,2.381844,code postal
+50 rue de la Roquette,95100,Argenteuil,48.952067,2.260688,rue
+177 boulevard Voltaire,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+17 rue Oberkampf,92110,Clichy,48.90348,2.305118,code postal
+93 avenue Berthelot,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+100 rue Gambetta,75015,Paris 15e,48.84162,2.295289,code postal
+131 avenue Berthelot,75015,Paris 15e,48.84162,2.295289,code postal
+176 avenue Parmentier,95000,Cergy,49.04227,2.045547,code postal
+154 rue du Général Leclerc,94300,Vincennes,48.847279,2.437785,code postal
+53 rue de la République,93000,Bobigny,48.905708,2.43668,rue
+161 avenue Foch,92800,Puteaux,48.884156,2.237199,code postal
+8 rue Saint-Antoine,75010,Paris 10e,48.877609,2.355568,rue
+20 rue Oberkampf,75014,Paris 14e,48.830108,2.323026,code postal
+11 boulevard Voltaire,75016,Paris 16e,48.856305,2.267032,code postal
+45 rue Pasteur,75005,Paris 5e,48.845277,2.350554,code postal
+14 rue Saint-Antoine,78000,Versailles,48.819794,2.115443,rue
+174 rue de Vaugirard,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+139 boulevard Voltaire,75018,Paris 18e,48.897478,2.331003,rue
+91 rue de Vaugirard,75006,Paris 6e,48.845803,2.322843,rue
+1 place du Marché,75007,Paris 7e,48.853954,2.312864,code postal
+98 place du Marché,75004,Paris 4e,48.854042,2.356841,code postal
+81 rue des Écoles,75004,Paris 4e,48.856807,2.358593,rue
+150 rue de la Roquette,92110,Clichy,48.90348,2.305118,code postal
+125 rue Saint-Antoine,75003,Paris 3e,48.862489,2.359316,code postal
+73 avenue Berthelot,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+87 rue Carnot,75006,Paris 6e,48.849268,2.330883,code postal
+117 rue de Vaugirard,75018,Paris 18e,48.892045,2.348734,code postal
+169 rue Nationale,92400,Courbevoie,48.897974,2.257057,code postal
+22 rue Victor Hugo,75005,Paris 5e,48.848562,2.350657,rue
+72 rue des Halles,75004,Paris 4e,48.854042,2.356841,code postal
+38 avenue Parmentier,92000,Nanterre,48.898095,2.202314,code postal
+5 rue Nationale,75019,Paris 19e,48.887252,2.387708,code postal
+143 rue de la République,75006,Paris 6e,48.849268,2.330883,code postal
+113 boulevard Voltaire,75011,Paris 11e,48.857414,2.381095,rue
+104 rue Sainte-Catherine,75008,Paris 8e,48.873707,2.3116,code postal
+16 avenue de la Gare,75008,Paris 8e,48.873707,2.3116,code postal
+107 rue Carnot,75009,Paris 9e,48.877008,2.337887,code postal
+18 rue Saint-Antoine,75020,Paris 20e,48.863367,2.397152,code postal
+1 rue Victor Hugo,93100,Montreuil,48.859209,2.439508,rue
+82 rue Carnot,92120,Montrouge,48.817408,2.320218,rue
+54 rue Lecourbe,75006,Paris 6e,48.849268,2.330883,code postal
+38 rue du Général Leclerc,75016,Paris 16e,48.856305,2.267032,code postal
+83 rue de la Roquette,75014,Paris 14e,48.830108,2.323026,code postal
+78 rue de Vaugirard,75017,Paris 17e,48.887702,2.304844,code postal
+101 rue Saint-Antoine,75005,Paris 5e,48.845277,2.350554,code postal
+136 rue de Paris,75020,Paris 20e,48.861191,2.405429,rue
+75 rue Lecourbe,75008,Paris 8e,48.873707,2.3116,code postal
+24 rue Victor Hugo,95100,Argenteuil,48.95228,2.263321,rue
+43 rue des Martyrs,75008,Paris 8e,48.873287,2.323949,rue
+100 rue des Martyrs,75016,Paris 16e,48.856305,2.267032,code postal
+94 rue Victor Hugo,75008,Paris 8e,48.873707,2.3116,code postal
+48 rue des Halles,75001,Paris 1er,48.85976,2.346704,rue
+130 avenue Foch,75016,Paris 16e,48.856305,2.267032,code postal
+24 rue Victor Hugo,92230,Gennevilliers,48.920414,2.292505,rue
+97 avenue Jean Jaurès,75016,Paris 16e,48.856305,2.267032,code postal
+23 rue de la République,75009,Paris 9e,48.877008,2.337887,code postal
+57 cours Lafayette,75015,Paris 15e,48.84162,2.295289,code postal
+17 rue Lecourbe,75011,Paris 11e,48.860162,2.381844,code postal
+97 quai des Célestins,75009,Paris 9e,48.877008,2.337887,code postal
+27 avenue de la Gare,93300,Aubervilliers,48.902095,2.372476,rue
+106 avenue Foch,75013,Paris 13e,48.830193,2.365001,code postal
+174 avenue Foch,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+144 rue Mercière,94000,Créteil,48.784506,2.452976,code postal
+131 rue de Vaugirard,92130,Issy-les-Moulineaux,48.819305,2.242825,rue
+121 rue des Halles,95000,Cergy,49.04227,2.045547,code postal
+46 avenue Foch,75017,Paris 17e,48.887702,2.304844,code postal
+145 place du Marché,75001,Paris 1er,48.859,2.347,code postal
+31 avenue Berthelot,75015,Paris 15e,48.828622,2.296471,rue
+88 rue Paul Bert,75020,Paris 20e,48.863367,2.397152,code postal
+160 rue Oberkampf,75018,Paris 18e,48.892045,2.348734,code postal
+85 rue du Général Leclerc,75019,Paris 19e,48.887252,2.387708,code postal
+176 rue Paul Bert,75013,Paris 13e,48.830193,2.365001,code postal
+42 rue des Martyrs,75016,Paris 16e,48.856305,2.267032,code postal
+132 rue de Vaugirard,78000,Versailles,48.802928,2.121128,code postal
+165 place du Marché,78000,Versailles,48.802928,2.121128,code postal
+96 rue du Faubourg Saint-Denis,75003,Paris 3e,48.862489,2.359316,code postal
+148 quai des Célestins,75006,Paris 6e,48.849268,2.330883,code postal
+109 rue Victor Hugo,75020,Paris 20e,48.863367,2.397152,code postal
+71 rue Oberkampf,93200,Saint-Denis,48.937483,2.361503,code postal
+1 rue de Paris,75004,Paris 4e,48.851538,2.355351,rue
+12 rue des Écoles,92230,Gennevilliers,48.928633,2.291163,rue
+23 rue Sainte-Catherine,95000,Cergy,49.04227,2.045547,code postal
+45 rue du Faubourg Saint-Denis,75017,Paris 17e,48.887702,2.304844,code postal
+105 avenue Jean Jaurès,75013,Paris 13e,48.830193,2.365001,code postal
+32 avenue de la Gare,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+87 rue de la République,92700,Colombes,48.922382,2.254412,rue
+137 avenue de Clichy,75002,Paris 2e,48.867669,2.341157,code postal
+83 rue Carnot,75019,Paris 19e,48.887252,2.387708,code postal
+129 rue de Paris,75005,Paris 5e,48.845277,2.350554,code postal
+6 rue Mercière,75003,Paris 3e,48.862489,2.359316,code postal
+173 rue Carnot,93000,Bobigny,48.906448,2.451138,rue
+172 rue de Vaugirard,75014,Paris 14e,48.830108,2.323026,code postal
+94 rue Oberkampf,92700,Colombes,48.922451,2.247799,code postal
+57 rue des Martyrs,78000,Versailles,48.802928,2.121128,code postal
+52 rue de Vaugirard,75016,Paris 16e,48.856305,2.267032,code postal
+117 rue Pasteur,75002,Paris 2e,48.867669,2.341157,code postal
+148 quai des Célestins,75017,Paris 17e,48.887702,2.304844,code postal
+140 rue de la Roquette,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+9 place du Marché,92300,Levallois-Perret,48.894215,2.286846,code postal
+91 avenue Berthelot,75008,Paris 8e,48.873707,2.3116,code postal
+136 rue de Paris,92120,Montrouge,48.815929,2.316207,code postal
+32 rue Garibaldi,93400,Saint-Ouen-sur-Seine,48.904202,2.329955,rue
+117 rue des Écoles,75018,Paris 18e,48.892045,2.348734,code postal
+22 rue Paul Bert,75002,Paris 2e,48.867669,2.341157,code postal
+56 avenue Parmentier,93500,Pantin,48.891346,2.4195,rue
+81 rue Garibaldi,75004,Paris 4e,48.854042,2.356841,code postal
+136 boulevard Voltaire,75008,Paris 8e,48.873707,2.3116,code postal
+143 rue Pasteur,92110,Clichy,48.903072,2.301115,rue
+37 avenue Jean Jaurès,78000,Versailles,48.817534,2.14233,rue
+152 rue des Écoles,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+77 rue Sainte-Catherine,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+144 rue de Belleville,75016,Paris 16e,48.856305,2.267032,code postal
+158 rue Lecourbe,92400,Courbevoie,48.897974,2.257057,code postal
+162 rue Nationale,75017,Paris 17e,48.887702,2.304844,code postal
+100 rue Carnot,94000,Créteil,48.784506,2.452976,code postal
+1 rue Pasteur,92500,Rueil-Malmaison,48.863328,2.184199,rue
+20 rue Sainte-Catherine,75015,Paris 15e,48.84162,2.295289,code postal
+47 rue Gambetta,78100,Saint-Germain-en-Laye,48.896654,2.098481,rue
+80 rue de Paris,75009,Paris 9e,48.882889,2.3279,rue
+129 avenue de la Gare,93100,Montreuil,48.863728,2.449364,code postal
+121 rue Oberkampf,75008,Paris 8e,48.873707,2.3116,code postal
+177 rue Pasteur,75019,Paris 19e,48.887252,2.387708,code postal
+139 rue du Faubourg Saint-Denis,75019,Paris 19e,48.887252,2.387708,code postal
+57 rue des Halles,92230,Gennevilliers,48.928401,2.29036,rue
+120 avenue Berthelot,75007,Paris 7e,48.853954,2.312864,code postal
+103 rue Oberkampf,93000,Bobigny,48.907365,2.443342,code postal
+116 rue de la Roquette,75007,Paris 7e,48.853954,2.312864,code postal
+112 rue du Général Leclerc,78100,Saint-Germain-en-Laye,48.890479,2.098021,rue
+83 avenue de la Gare,75013,Paris 13e,48.836595,2.374294,rue
+42 rue de la République,75009,Paris 9e,48.877008,2.337887,code postal
+31 avenue Parmentier,92600,Asnières-sur-Seine,48.90876,2.273141,rue
+167 rue de la Roquette,93200,Saint-Denis,48.937483,2.361503,code postal
+76 rue de Belleville,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+118 rue Saint-Antoine,75014,Paris 14e,48.830108,2.323026,code postal
+67 rue des Martyrs,75010,Paris 10e,48.876064,2.362272,code postal
+163 rue Pasteur,75004,Paris 4e,48.854042,2.356841,code postal
+120 rue des Martyrs,75020,Paris 20e,48.857945,2.403752,rue
+158 rue de la Roquette,75019,Paris 19e,48.887252,2.387708,code postal
+164 rue du Général Leclerc,75013,Paris 13e,48.830193,2.365001,code postal
+142 boulevard Voltaire,92120,Montrouge,48.815929,2.316207,code postal
+120 boulevard Voltaire,92000,Nanterre,48.898095,2.202314,code postal
+109 rue des Halles,93200,Saint-Denis,48.937483,2.361503,code postal
+35 cours Lafayette,75013,Paris 13e,48.830193,2.365001,code postal
+27 boulevard Voltaire,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+133 rue des Écoles,75020,Paris 20e,48.866044,2.395239,rue
+118 avenue de Clichy,75017,Paris 17e,48.89001,2.321452,rue
+177 rue Lecourbe,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+168 rue de Paris,92120,Montrouge,48.815929,2.316207,code postal
+111 rue des Halles,75011,Paris 11e,48.860162,2.381844,code postal
+150 boulevard Voltaire,94300,Vincennes,48.847279,2.437785,code postal
+116 rue du Faubourg Saint-Denis,78000,Versailles,48.802928,2.121128,code postal
+93 rue de Vaugirard,93000,Bobigny,48.907365,2.443342,code postal
+58 rue Paul Bert,75003,Paris 3e,48.862489,2.359316,code postal
+55 avenue Foch,75005,Paris 5e,48.845277,2.350554,code postal
+114 rue Paul Bert,75005,Paris 5e,48.845277,2.350554,code postal
+66 rue Gambetta,75015,Paris 15e,48.84162,2.295289,code postal
+92 rue de Paris,75015,Paris 15e,48.844146,2.285231,rue
+119 rue des Écoles,75017,Paris 17e,48.882612,2.31694,rue
+29 rue Mercière,75005,Paris 5e,48.845277,2.350554,code postal
+113 rue de Paris,75010,Paris 10e,48.875118,2.351868,rue
+81 place du Marché,75011,Paris 11e,48.860162,2.381844,code postal
+129 rue Paul Bert,75005,Paris 5e,48.845277,2.350554,code postal
+145 boulevard Voltaire,75010,Paris 10e,48.876064,2.362272,code postal
+170 rue Gambetta,75007,Paris 7e,48.853954,2.312864,code postal
+132 rue de Vaugirard,93200,Saint-Denis,48.937483,2.361503,code postal
+137 avenue Jean Jaurès,75012,Paris 12e,48.833494,2.415411,code postal
+82 rue Saint-Antoine,75004,Paris 4e,48.854794,2.362684,rue
+106 rue Sainte-Catherine,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+24 place du Marché,95000,Cergy,49.04227,2.045547,code postal
+26 rue Nationale,75017,Paris 17e,48.887702,2.304844,code postal
+144 rue Oberkampf,93000,Bobigny,48.907365,2.443342,code postal
+124 rue Paul Bert,75008,Paris 8e,48.873707,2.3116,code postal
+23 rue Carnot,95100,Argenteuil,48.94801,2.249618,rue
+138 rue du Général Leclerc,78000,Versailles,48.799188,2.126149,rue
+26 rue Lecourbe,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+62 rue du Faubourg Saint-Denis,93000,Bobigny,48.907365,2.443342,code postal
+172 avenue Foch,75018,Paris 18e,48.892045,2.348734,code postal
+54 rue Lecourbe,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+104 avenue de la Gare,75008,Paris 8e,48.873707,2.3116,code postal
+74 rue Carnot,92600,Asnières-sur-Seine,48.909682,2.28987,rue
+71 boulevard Voltaire,75005,Paris 5e,48.845277,2.350554,code postal
+8 rue Lecourbe,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+25 rue Gambetta,75013,Paris 13e,48.830193,2.365001,code postal
+12 rue Nationale,92120,Montrouge,48.815929,2.316207,code postal
+123 avenue Berthelot,75005,Paris 5e,48.845277,2.350554,code postal
+131 quai des Célestins,75016,Paris 16e,48.856305,2.267032,code postal
+137 rue de Vaugirard,93100,Montreuil,48.863728,2.449364,code postal
+17 rue de la Roquette,75017,Paris 17e,48.887702,2.304844,code postal
+80 rue Pasteur,75004,Paris 4e,48.854042,2.356841,code postal
+105 rue du Général Leclerc,75003,Paris 3e,48.862489,2.359316,code postal
+29 avenue Parmentier,75005,Paris 5e,48.845277,2.350554,code postal
+173 rue des Écoles,75019,Paris 19e,48.887252,2.387708,code postal
+134 rue Nationale,75007,Paris 7e,48.853954,2.312864,code postal
+31 rue de la Roquette,75016,Paris 16e,48.853832,2.265618,rue
+33 rue Nationale,75013,Paris 13e,48.824102,2.367942,rue
+78 rue du Faubourg Saint-Denis,75010,Paris 10e,48.873351,2.354873,rue
+149 quai des Célestins,75012,Paris 12e,48.833494,2.415411,code postal
+59 rue Garibaldi,75015,Paris 15e,48.84162,2.295289,code postal
+64 rue Garibaldi,75012,Paris 12e,48.833494,2.415411,code postal
+45 rue de Belleville,75013,Paris 13e,48.830193,2.365001,code postal
+66 rue Pasteur,75019,Paris 19e,48.887252,2.387708,code postal
+141 avenue de la Gare,75005,Paris 5e,48.845277,2.350554,code postal
+96 avenue Parmentier,75015,Paris 15e,48.84162,2.295289,code postal
+141 rue Carnot,75014,Paris 14e,48.830108,2.323026,code postal
+16 rue Nationale,75017,Paris 17e,48.887702,2.304844,code postal
+129 rue Nationale,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+174 avenue de Clichy,75015,Paris 15e,48.84162,2.295289,code postal
+35 rue des Martyrs,93200,Saint-Denis,48.937483,2.361503,code postal
+35 rue Paul Bert,75009,Paris 9e,48.874617,2.329848,rue
+50 rue Saint-Antoine,75008,Paris 8e,48.873707,2.3116,code postal
+85 rue Victor Hugo,78000,Versailles,48.794876,2.153568,rue
+40 rue Oberkampf,75015,Paris 15e,48.84162,2.295289,code postal
+36 rue Pasteur,75008,Paris 8e,48.873746,2.323893,rue
+37 rue Victor Hugo,75012,Paris 12e,48.833494,2.415411,code postal
+12 rue Gambetta,75009,Paris 9e,48.877008,2.337887,code postal
+19 rue Nationale,75015,Paris 15e,48.84162,2.295289,code postal
+58 avenue Berthelot,75015,Paris 15e,48.828041,2.29748,rue
+138 rue Lecourbe,75010,Paris 10e,48.876064,2.362272,code postal
+44 avenue Parmentier,75006,Paris 6e,48.849268,2.330883,code postal
+149 rue du Faubourg Saint-Denis,93000,Bobigny,48.907365,2.443342,code postal
+70 rue de Vaugirard,78000,Versailles,48.802928,2.121128,code postal
+116 rue de Paris,92400,Courbevoie,48.897974,2.257057,code postal
+13 rue du Faubourg Saint-Denis,93500,Pantin,48.900267,2.409457,code postal
+71 avenue Berthelot,75019,Paris 19e,48.887252,2.387708,code postal
+32 boulevard Voltaire,95100,Argenteuil,48.948465,2.248202,code postal
+48 quai des Célestins,75017,Paris 17e,48.887702,2.304844,code postal
+39 rue de la Roquette,75017,Paris 17e,48.887702,2.304844,code postal
+27 quai des Célestins,92800,Puteaux,48.884156,2.237199,code postal
+87 rue Nationale,94150,Rungis,48.749989,2.351473,code postal
+171 rue du Faubourg Saint-Denis,75018,Paris 18e,48.892045,2.348734,code postal
+73 rue Nationale,92100,Boulogne-Billancourt,48.828564,2.24065,rue
+151 avenue Parmentier,92120,Montrouge,48.815929,2.316207,code postal
+169 avenue Parmentier,92600,Asnières-sur-Seine,48.908944,2.274107,rue
+50 rue Saint-Antoine,75007,Paris 7e,48.853954,2.312864,code postal
+57 avenue Parmentier,75004,Paris 4e,48.854042,2.356841,code postal
+53 place du Marché,75013,Paris 13e,48.830193,2.365001,code postal
+159 rue des Martyrs,95100,Argenteuil,48.948465,2.248202,code postal
+159 rue Mercière,93200,Saint-Denis,48.937483,2.361503,code postal
+158 rue Paul Bert,94300,Vincennes,48.847279,2.437785,code postal
+128 avenue Berthelot,75014,Paris 14e,48.830108,2.323026,code postal
+96 place du Marché,78000,Versailles,48.802928,2.121128,code postal
+178 rue Pasteur,92120,Montrouge,48.820337,2.315087,rue
+54 rue Nationale,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+62 rue Paul Bert,75007,Paris 7e,48.853954,2.312864,code postal
+15 boulevard Voltaire,75009,Paris 9e,48.877008,2.337887,code postal
+84 rue Saint-Antoine,92110,Clichy,48.90348,2.305118,code postal
+18 rue Garibaldi,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+128 avenue Foch,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+87 avenue Parmentier,75009,Paris 9e,48.877008,2.337887,code postal
+18 rue de Vaugirard,94150,Rungis,48.749989,2.351473,code postal
+3 quai des Célestins,93000,Bobigny,48.907365,2.443342,code postal
+25 avenue Berthelot,94300,Vincennes,48.847314,2.428929,rue
+88 avenue Parmentier,75013,Paris 13e,48.830193,2.365001,code postal
+69 rue des Martyrs,75015,Paris 15e,48.84162,2.295289,code postal
+73 rue de Paris,75001,Paris 1er,48.85972,2.344134,rue
+27 boulevard Voltaire,75002,Paris 2e,48.867669,2.341157,code postal
+165 rue Gambetta,75002,Paris 2e,48.867669,2.341157,code postal
+10 rue Mercière,75002,Paris 2e,48.867669,2.341157,code postal
+152 rue Nationale,75012,Paris 12e,48.833494,2.415411,code postal
+177 rue Carnot,92700,Colombes,48.917044,2.254282,rue
+113 rue des Écoles,75002,Paris 2e,48.867669,2.341157,code postal
+62 rue du Général Leclerc,75005,Paris 5e,48.845277,2.350554,code postal
+73 rue de Vaugirard,92800,Puteaux,48.884156,2.237199,code postal
+170 rue Garibaldi,75008,Paris 8e,48.873707,2.3116,code postal
+107 avenue Parmentier,75012,Paris 12e,48.833494,2.415411,code postal
+17 rue du Faubourg Saint-Denis,75017,Paris 17e,48.887702,2.304844,code postal
+1 rue Nationale,93200,Saint-Denis,48.937483,2.361503,code postal
+6 rue de Belleville,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+47 rue de Vaugirard,92110,Clichy,48.90348,2.305118,code postal
+65 rue Sainte-Catherine,75005,Paris 5e,48.845277,2.350554,code postal
+6 rue de Vaugirard,93200,Saint-Denis,48.937483,2.361503,code postal
+176 rue Oberkampf,91300,Massy,48.728133,2.269556,code postal
+102 rue de Vaugirard,92120,Montrouge,48.815929,2.316207,code postal
+24 rue de Belleville,75009,Paris 9e,48.882724,2.329761,rue
+140 rue des Martyrs,92120,Montrouge,48.815929,2.316207,code postal
+87 cours Lafayette,75019,Paris 19e,48.887252,2.387708,code postal
+147 rue Gambetta,75019,Paris 19e,48.887252,2.387708,code postal
+40 avenue Parmentier,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+175 quai des Célestins,75004,Paris 4e,48.852418,2.360431,rue
+1 rue des Écoles,75012,Paris 12e,48.833494,2.415411,code postal
+11 rue Paul Bert,75008,Paris 8e,48.873707,2.3116,code postal
+25 cours Lafayette,75016,Paris 16e,48.856305,2.267032,code postal
+178 rue Paul Bert,75006,Paris 6e,48.849268,2.330883,code postal
+51 rue Nationale,93300,Aubervilliers,48.912878,2.386167,code postal
+95 avenue Foch,75016,Paris 16e,48.856305,2.267032,code postal
+140 rue de Paris,75010,Paris 10e,48.875118,2.351868,rue
+6 avenue Berthelot,92300,Levallois-Perret,48.894215,2.286846,code postal
+36 rue Saint-Antoine,75010,Paris 10e,48.879311,2.355981,rue
+176 boulevard Voltaire,75011,Paris 11e,48.855067,2.384385,rue
+33 avenue Jean Jaurès,75017,Paris 17e,48.887702,2.304844,code postal
+119 rue Paul Bert,75008,Paris 8e,48.873707,2.3116,code postal
+87 rue des Halles,93300,Aubervilliers,48.907491,2.387778,rue
+168 rue de la République,94300,Vincennes,48.849737,2.434288,rue
+134 rue Carnot,92100,Boulogne-Billancourt,48.834309,2.240358,rue
+94 rue Pasteur,95100,Argenteuil,48.953528,2.269174,rue
+11 place du Marché,75003,Paris 3e,48.862489,2.359316,code postal
+107 rue Sainte-Catherine,75002,Paris 2e,48.867669,2.341157,code postal
+82 rue Lecourbe,92800,Puteaux,48.884156,2.237199,code postal
+126 rue Saint-Antoine,92700,Colombes,48.922451,2.247799,code postal
+120 rue Oberkampf,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+158 rue Carnot,75011,Paris 11e,48.860162,2.381844,code postal
+128 rue Mercière,92110,Clichy,48.90348,2.305118,code postal
+65 avenue Foch,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+3 rue de Paris,93100,Montreuil,48.856152,2.425466,rue
+69 rue Oberkampf,92110,Clichy,48.90348,2.305118,code postal
+81 rue Nationale,75015,Paris 15e,48.84162,2.295289,code postal
+52 rue Mercière,75008,Paris 8e,48.873707,2.3116,code postal
+159 rue Gambetta,94150,Rungis,48.749989,2.351473,code postal
+39 rue des Écoles,75008,Paris 8e,48.873707,2.3116,code postal
+17 rue Lecourbe,75016,Paris 16e,48.856305,2.267032,code postal
+149 rue Sainte-Catherine,93500,Pantin,48.900267,2.409457,code postal
+148 avenue Jean Jaurès,75012,Paris 12e,48.833494,2.415411,code postal
+88 rue de Vaugirard,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+33 rue Sainte-Catherine,75019,Paris 19e,48.887252,2.387708,code postal
+24 rue de Paris,91300,Massy,48.723223,2.264073,rue
+158 avenue Jean Jaurès,75004,Paris 4e,48.854042,2.356841,code postal
+76 avenue de Clichy,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+36 rue de Vaugirard,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+30 rue des Martyrs,78000,Versailles,48.792022,2.155558,rue
+28 avenue Foch,94150,Rungis,48.749989,2.351473,code postal
+108 rue Carnot,75006,Paris 6e,48.849268,2.330883,code postal
+104 quai des Célestins,93200,Saint-Denis,48.937483,2.361503,code postal
+97 avenue de Clichy,75009,Paris 9e,48.880316,2.328976,rue
+95 quai des Célestins,75009,Paris 9e,48.877008,2.337887,code postal
+115 rue Saint-Antoine,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+118 avenue Parmentier,75006,Paris 6e,48.849268,2.330883,code postal
+110 rue du Faubourg Saint-Denis,93300,Aubervilliers,48.912878,2.386167,code postal
+49 avenue Parmentier,75004,Paris 4e,48.854042,2.356841,code postal
+75 cours Lafayette,75015,Paris 15e,48.84162,2.295289,code postal
+100 rue Nationale,75006,Paris 6e,48.849268,2.330883,code postal
+102 boulevard Voltaire,75014,Paris 14e,48.824711,2.317959,rue
+60 rue Pasteur,75016,Paris 16e,48.856305,2.267032,code postal
+160 rue des Écoles,75010,Paris 10e,48.874645,2.361148,rue
+41 avenue de Clichy,93000,Bobigny,48.907365,2.443342,code postal
+4 rue Sainte-Catherine,75010,Paris 10e,48.873529,2.371003,rue
+124 rue Sainte-Catherine,94000,Créteil,48.784506,2.452976,code postal
+74 rue de la Roquette,75008,Paris 8e,48.880817,2.321305,rue
+34 avenue de Clichy,75014,Paris 14e,48.830108,2.323026,code postal
+9 rue Saint-Antoine,75010,Paris 10e,48.876064,2.362272,code postal
+6 avenue Parmentier,75003,Paris 3e,48.862489,2.359316,code postal
+82 rue de la République,92110,Clichy,48.90348,2.305118,code postal
+166 rue des Halles,92800,Puteaux,48.884156,2.237199,code postal
+73 rue du Faubourg Saint-Denis,93300,Aubervilliers,48.92236,2.372072,rue
+44 rue de Paris,75016,Paris 16e,48.857858,2.280049,rue
+171 avenue Foch,75003,Paris 3e,48.862489,2.359316,code postal
+61 rue Carnot,95000,Cergy,49.04227,2.045547,code postal
+75 boulevard Voltaire,75014,Paris 14e,48.830108,2.323026,code postal
+87 avenue Jean Jaurès,78100,Saint-Germain-en-Laye,48.894828,2.083028,rue
+21 boulevard Voltaire,75014,Paris 14e,48.830108,2.323026,code postal
+51 avenue de Clichy,75009,Paris 9e,48.880719,2.328571,rue
+42 avenue de la Gare,92130,Issy-les-Moulineaux,48.821823,2.255342,rue
+50 rue Paul Bert,75002,Paris 2e,48.867669,2.341157,code postal
+24 avenue de la Gare,75019,Paris 19e,48.901453,2.372554,rue
+171 rue Mercière,75005,Paris 5e,48.845277,2.350554,code postal
+117 rue Pasteur,75018,Paris 18e,48.892045,2.348734,code postal
+35 rue Gambetta,75014,Paris 14e,48.830108,2.323026,code postal
+86 rue du Faubourg Saint-Denis,94000,Créteil,48.784506,2.452976,code postal
+5 rue de la Roquette,75011,Paris 11e,48.853883,2.370785,rue
+63 place du Marché,75013,Paris 13e,48.830193,2.365001,code postal
+28 avenue Parmentier,92130,Issy-les-Moulineaux,48.82921,2.28107,rue
+64 boulevard Voltaire,75020,Paris 20e,48.863367,2.397152,code postal
+6 rue de Paris,75013,Paris 13e,48.828736,2.371911,rue
+78 avenue Parmentier,75018,Paris 18e,48.892045,2.348734,code postal
+51 rue Sainte-Catherine,92800,Puteaux,48.884156,2.237199,code postal
+19 rue Paul Bert,75015,Paris 15e,48.839066,2.305174,rue
+125 rue des Écoles,75004,Paris 4e,48.856807,2.358593,rue
+127 rue des Halles,75019,Paris 19e,48.887252,2.387708,code postal
+23 avenue Foch,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+9 rue de la Roquette,75018,Paris 18e,48.892045,2.348734,code postal
+145 rue du Général Leclerc,75001,Paris 1er,48.859,2.347,code postal
+83 rue Carnot,92400,Courbevoie,48.894314,2.24607,rue
+40 rue du Faubourg Saint-Denis,95100,Argenteuil,48.948465,2.248202,code postal
+108 rue de Paris,75015,Paris 15e,48.845713,2.312612,rue
+138 rue Oberkampf,75009,Paris 9e,48.877008,2.337887,code postal
+41 rue des Écoles,92600,Asnières-sur-Seine,48.913237,2.28242,rue
+115 rue des Écoles,75015,Paris 15e,48.84162,2.295289,code postal
+139 rue Paul Bert,75014,Paris 14e,48.823812,2.329272,rue
+127 rue Victor Hugo,93500,Pantin,48.894241,2.406703,rue
+168 rue Gambetta,93000,Bobigny,48.900038,2.440358,rue
+10 rue de la République,75004,Paris 4e,48.854042,2.356841,code postal
+43 rue Sainte-Catherine,75020,Paris 20e,48.863367,2.397152,code postal
+118 rue Saint-Antoine,75009,Paris 9e,48.877008,2.337887,code postal
+168 rue de Vaugirard,75002,Paris 2e,48.867669,2.341157,code postal
+41 avenue Jean Jaurès,92000,Nanterre,48.890418,2.18913,rue
+78 avenue Jean Jaurès,93100,Montreuil,48.862489,2.442318,rue
+106 avenue Foch,75005,Paris 5e,48.845277,2.350554,code postal
+153 rue Pasteur,75018,Paris 18e,48.892045,2.348734,code postal
+44 rue du Faubourg Saint-Denis,78000,Versailles,48.802928,2.121128,code postal
+28 avenue de Clichy,75018,Paris 18e,48.8854,2.326729,rue
+33 rue Mercière,92100,Boulogne-Billancourt,48.824669,2.243646,rue
+134 rue Gambetta,75015,Paris 15e,48.84162,2.295289,code postal
+162 rue de Belleville,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+35 rue du Général Leclerc,93100,Montreuil,48.863728,2.449364,code postal
+55 cours Lafayette,75010,Paris 10e,48.876064,2.362272,code postal
+176 avenue Jean Jaurès,94000,Créteil,48.793575,2.455288,rue
+178 rue de Belleville,75007,Paris 7e,48.857944,2.306839,rue
+164 boulevard Voltaire,95100,Argenteuil,48.948465,2.248202,code postal
+143 rue de la Roquette,95100,Argenteuil,48.956472,2.261597,rue
+3 rue de Belleville,75004,Paris 4e,48.854042,2.356841,code postal
+49 rue Saint-Antoine,75009,Paris 9e,48.877008,2.337887,code postal
+75 rue des Écoles,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+156 cours Lafayette,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+8 rue des Halles,75011,Paris 11e,48.853394,2.385263,rue
+73 avenue Berthelot,75006,Paris 6e,48.849268,2.330883,code postal
+137 cours Lafayette,75015,Paris 15e,48.84162,2.295289,code postal
+136 rue Carnot,92400,Courbevoie,48.894314,2.24607,rue
+153 rue Victor Hugo,75001,Paris 1er,48.859,2.347,code postal
+102 rue Oberkampf,75009,Paris 9e,48.877008,2.337887,code postal
+86 cours Lafayette,93500,Pantin,48.900267,2.409457,code postal
+4 rue du Général Leclerc,75001,Paris 1er,48.859,2.347,code postal
+24 avenue de la Gare,93300,Aubervilliers,48.902095,2.372476,rue
+83 rue des Écoles,75017,Paris 17e,48.891672,2.321839,rue
+175 cours Lafayette,94300,Vincennes,48.847279,2.437785,code postal
+177 rue Sainte-Catherine,92230,Gennevilliers,48.93113,2.294231,code postal
+112 rue des Halles,75001,Paris 1er,48.85976,2.346704,rue
+120 rue de Belleville,75020,Paris 20e,48.874646,2.388266,rue
+46 avenue de Clichy,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+35 rue Carnot,75014,Paris 14e,48.832488,2.320676,rue
+134 rue Carnot,93200,Saint-Denis,48.937483,2.361503,code postal
+161 rue Paul Bert,75010,Paris 10e,48.876064,2.362272,code postal
+65 rue Pasteur,93100,Montreuil,48.866311,2.436038,rue
+43 quai des Célestins,75007,Paris 7e,48.853954,2.312864,code postal
+161 rue du Général Leclerc,93200,Saint-Denis,48.937483,2.361503,code postal
+31 cours Lafayette,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+36 rue de la Roquette,75001,Paris 1er,48.859,2.347,code postal
+10 cours Lafayette,75013,Paris 13e,48.830193,2.365001,code postal
+12 quai des Célestins,92300,Levallois-Perret,48.894215,2.286846,code postal
+57 rue de Vaugirard,75018,Paris 18e,48.885553,2.361155,rue
+180 rue de Vaugirard,75002,Paris 2e,48.867669,2.341157,code postal
+92 rue Garibaldi,75005,Paris 5e,48.845277,2.350554,code postal
+104 rue Pasteur,92110,Clichy,48.903072,2.301115,rue
+71 rue Lecourbe,78000,Versailles,48.802928,2.121128,code postal
+34 rue de Belleville,75004,Paris 4e,48.854042,2.356841,code postal
+139 avenue Jean Jaurès,75015,Paris 15e,48.84162,2.295289,code postal
+1 rue des Halles,75002,Paris 2e,48.867669,2.341157,code postal
+139 avenue Jean Jaurès,75011,Paris 11e,48.860162,2.381844,code postal
+1 rue Victor Hugo,75013,Paris 13e,48.830193,2.365001,code postal
+162 quai des Célestins,75014,Paris 14e,48.830108,2.323026,code postal
+147 avenue Jean Jaurès,92800,Puteaux,48.880252,2.237252,rue
+117 rue de Belleville,93000,Bobigny,48.914049,2.443463,rue
+13 rue Mercière,75019,Paris 19e,48.887252,2.387708,code postal
+156 rue du Général Leclerc,75004,Paris 4e,48.854042,2.356841,code postal
+50 rue Paul Bert,75013,Paris 13e,48.825554,2.372142,rue
+56 place du Marché,94000,Créteil,48.784506,2.452976,code postal
+145 rue Victor Hugo,75015,Paris 15e,48.84162,2.295289,code postal
+10 rue de Vaugirard,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+55 rue Victor Hugo,92600,Asnières-sur-Seine,48.924182,2.280007,rue
+101 rue Gambetta,93400,Saint-Ouen-sur-Seine,48.904745,2.33499,rue
+57 rue des Martyrs,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+156 avenue Foch,78000,Versailles,48.802928,2.121128,code postal
+63 rue Pasteur,95100,Argenteuil,48.953524,2.266387,rue
+100 rue Mercière,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+158 rue Oberkampf,95100,Argenteuil,48.948465,2.248202,code postal
+31 rue des Martyrs,75010,Paris 10e,48.876064,2.362272,code postal
+9 rue Gambetta,93100,Montreuil,48.853983,2.430248,rue
+172 rue des Halles,94000,Créteil,48.784506,2.452976,code postal
+7 avenue Parmentier,75016,Paris 16e,48.856305,2.267032,code postal
+43 rue du Général Leclerc,92120,Montrouge,48.817301,2.31885,rue
+145 rue Mercière,75014,Paris 14e,48.830108,2.323026,code postal
+161 rue Lecourbe,75007,Paris 7e,48.853954,2.312864,code postal
+83 rue Pasteur,94200,Ivry-sur-Seine,48.817115,2.383584,rue
+127 boulevard Voltaire,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+92 avenue Berthelot,75004,Paris 4e,48.854042,2.356841,code postal
+46 rue Pasteur,95000,Cergy,49.04227,2.045547,code postal
+124 avenue Foch,75007,Paris 7e,48.853954,2.312864,code postal
+28 quai des Célestins,75009,Paris 9e,48.877008,2.337887,code postal
+139 rue Garibaldi,94300,Vincennes,48.847279,2.437785,code postal
+141 rue de la Roquette,75006,Paris 6e,48.849268,2.330883,code postal
+158 rue des Martyrs,75013,Paris 13e,48.830193,2.365001,code postal
+122 avenue Foch,75018,Paris 18e,48.892045,2.348734,code postal
+101 rue Oberkampf,75012,Paris 12e,48.833494,2.415411,code postal
+62 rue de Vaugirard,75006,Paris 6e,48.848547,2.331861,rue
+131 cours Lafayette,75001,Paris 1er,48.859,2.347,code postal
+161 rue Oberkampf,75003,Paris 3e,48.862489,2.359316,code postal
+25 rue Carnot,93100,Montreuil,48.856635,2.441318,rue
+126 avenue de la Gare,75005,Paris 5e,48.845277,2.350554,code postal
+12 rue Mercière,92700,Colombes,48.922451,2.247799,code postal
+168 rue Garibaldi,75001,Paris 1er,48.859,2.347,code postal
+123 rue de Vaugirard,75016,Paris 16e,48.856305,2.267032,code postal
+135 rue de Paris,92000,Nanterre,48.898095,2.202314,code postal
+112 rue de Vaugirard,93300,Aubervilliers,48.912878,2.386167,code postal
+61 rue Oberkampf,75012,Paris 12e,48.833494,2.415411,code postal
+175 boulevard Voltaire,75012,Paris 12e,48.833494,2.415411,code postal
+137 quai des Célestins,92300,Levallois-Perret,48.894215,2.286846,code postal
+84 rue Garibaldi,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+123 cours Lafayette,92120,Montrouge,48.815929,2.316207,code postal
+11 rue des Halles,92000,Nanterre,48.879944,2.210545,rue
+93 rue de la République,75020,Paris 20e,48.863367,2.397152,code postal
+22 rue Garibaldi,75001,Paris 1er,48.859,2.347,code postal
+164 avenue de Clichy,75017,Paris 17e,48.891765,2.318406,rue
+84 rue Carnot,75020,Paris 20e,48.863367,2.397152,code postal
+10 rue Gambetta,92110,Clichy,48.90348,2.305118,code postal
+110 rue du Général Leclerc,92500,Rueil-Malmaison,48.881427,2.186716,rue
+116 rue du Général Leclerc,94150,Rungis,48.749989,2.351473,code postal
+150 avenue Jean Jaurès,75011,Paris 11e,48.860162,2.381844,code postal
+6 rue Sainte-Catherine,78100,Saint-Germain-en-Laye,48.893331,2.082254,rue
+159 place du Marché,91300,Massy,48.728133,2.269556,code postal
+82 rue des Martyrs,75009,Paris 9e,48.879163,2.339856,rue
+89 avenue de la Gare,92400,Courbevoie,48.901246,2.238497,rue
+37 avenue Berthelot,94200,Ivry-sur-Seine,48.813036,2.379174,rue
+137 rue Victor Hugo,78000,Versailles,48.794876,2.153568,rue
+2 rue Gambetta,75018,Paris 18e,48.892045,2.348734,code postal
+134 rue des Martyrs,94000,Créteil,48.784506,2.452976,code postal
+30 rue Oberkampf,75016,Paris 16e,48.856305,2.267032,code postal
+108 avenue de Clichy,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+168 avenue Berthelot,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+99 rue de Paris,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+38 rue Mercière,75005,Paris 5e,48.845277,2.350554,code postal
+167 rue Garibaldi,92700,Colombes,48.922451,2.247799,code postal
+108 rue Saint-Antoine,75020,Paris 20e,48.863367,2.397152,code postal
+121 rue Victor Hugo,75012,Paris 12e,48.833494,2.415411,code postal
+123 avenue Parmentier,93000,Bobigny,48.907365,2.443342,code postal
+84 rue de la République,75002,Paris 2e,48.867669,2.341157,code postal
+94 place du Marché,75001,Paris 1er,48.859,2.347,code postal
+8 avenue Berthelot,94150,Rungis,48.749989,2.351473,code postal
+75 rue Oberkampf,93200,Saint-Denis,48.937483,2.361503,code postal
+115 rue de la Roquette,92400,Courbevoie,48.897974,2.257057,code postal
+166 avenue Foch,95100,Argenteuil,48.948465,2.248202,code postal
+40 rue Mercière,95100,Argenteuil,48.948465,2.248202,code postal
+32 quai des Célestins,75001,Paris 1er,48.859,2.347,code postal
+139 avenue Jean Jaurès,75002,Paris 2e,48.867669,2.341157,code postal
+21 rue Garibaldi,92400,Courbevoie,48.897974,2.257057,code postal
+146 rue Gambetta,93100,Montreuil,48.852678,2.429894,rue
+167 boulevard Voltaire,75013,Paris 13e,48.830193,2.365001,code postal
+77 avenue Berthelot,94000,Créteil,48.784506,2.452976,code postal
+143 avenue Berthelot,92800,Puteaux,48.884156,2.237199,code postal
+60 boulevard Voltaire,92230,Gennevilliers,48.93113,2.294231,code postal
+43 rue de Vaugirard,75004,Paris 4e,48.854042,2.356841,code postal
+84 quai des Célestins,75014,Paris 14e,48.830108,2.323026,code postal
+58 rue Sainte-Catherine,93500,Pantin,48.900267,2.409457,code postal
+89 rue des Halles,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+85 rue de Vaugirard,75016,Paris 16e,48.856305,2.267032,code postal
+132 rue de la Roquette,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+18 quai des Célestins,75009,Paris 9e,48.877008,2.337887,code postal
+106 avenue Foch,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+9 cours Lafayette,94300,Vincennes,48.847279,2.437785,code postal
+106 avenue Berthelot,75009,Paris 9e,48.877008,2.337887,code postal
+43 rue de Paris,75015,Paris 15e,48.845682,2.282184,rue
+31 rue Victor Hugo,92500,Rueil-Malmaison,48.883919,2.178674,rue
+102 rue Pasteur,92000,Nanterre,48.884897,2.218975,rue
+59 rue Sainte-Catherine,75016,Paris 16e,48.856305,2.267032,code postal
+115 rue Carnot,92600,Asnières-sur-Seine,48.909682,2.28987,rue
+92 avenue Berthelot,75005,Paris 5e,48.845277,2.350554,code postal
+80 avenue de Clichy,75012,Paris 12e,48.833494,2.415411,code postal
+139 rue de la Roquette,75003,Paris 3e,48.862489,2.359316,code postal
+7 rue des Martyrs,75012,Paris 12e,48.842668,2.407725,rue
+107 avenue Foch,75002,Paris 2e,48.867669,2.341157,code postal
+131 rue de la République,78100,Saint-Germain-en-Laye,48.899058,2.090549,rue
+46 rue du Général Leclerc,75013,Paris 13e,48.830193,2.365001,code postal
+7 rue Saint-Antoine,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+74 rue des Écoles,93300,Aubervilliers,48.905696,2.385816,rue
+159 quai des Célestins,75002,Paris 2e,48.867669,2.341157,code postal
+103 rue de Paris,94300,Vincennes,48.845501,2.429128,rue
+3 avenue Foch,92800,Puteaux,48.884156,2.237199,code postal
+25 rue Paul Bert,93200,Saint-Denis,48.937483,2.361503,code postal
+113 rue Garibaldi,75003,Paris 3e,48.862489,2.359316,code postal
+76 rue Saint-Antoine,75007,Paris 7e,48.853954,2.312864,code postal
+165 rue de Belleville,75014,Paris 14e,48.830108,2.323026,code postal
+44 rue Paul Bert,75016,Paris 16e,48.856305,2.267032,code postal
+73 cours Lafayette,75016,Paris 16e,48.856305,2.267032,code postal
+101 rue Saint-Antoine,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+130 rue de Belleville,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+134 rue du Faubourg Saint-Denis,75019,Paris 19e,48.887252,2.387708,code postal
+109 place du Marché,75017,Paris 17e,48.887702,2.304844,code postal
+94 rue Garibaldi,75011,Paris 11e,48.860162,2.381844,code postal
+157 cours Lafayette,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+111 rue Victor Hugo,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+175 rue Lecourbe,75019,Paris 19e,48.887252,2.387708,code postal
+120 place du Marché,75004,Paris 4e,48.854042,2.356841,code postal
+134 rue Carnot,75019,Paris 19e,48.887252,2.387708,code postal
+4 rue Lecourbe,75009,Paris 9e,48.877008,2.337887,code postal
+11 avenue Foch,92000,Nanterre,48.898095,2.202314,code postal
+2 rue Mercière,75012,Paris 12e,48.833494,2.415411,code postal
+76 rue de la République,75001,Paris 1er,48.859,2.347,code postal
+106 avenue de Clichy,75019,Paris 19e,48.887252,2.387708,code postal
+177 rue Gambetta,75017,Paris 17e,48.887702,2.304844,code postal
+78 rue Saint-Antoine,75015,Paris 15e,48.84162,2.295289,code postal
+131 rue Carnot,75007,Paris 7e,48.853954,2.312864,code postal
+133 rue Carnot,75006,Paris 6e,48.849268,2.330883,code postal
+123 place du Marché,92200,Neuilly-sur-Seine,48.880557,2.275719,rue
+118 rue Pasteur,91000,Évry-Courcouronnes,48.628841,2.447259,rue
+92 rue Oberkampf,75019,Paris 19e,48.887252,2.387708,code postal
+155 rue des Écoles,93500,Pantin,48.900267,2.409457,code postal
+96 rue Gambetta,92230,Gennevilliers,48.93113,2.294231,code postal
+114 rue Oberkampf,91300,Massy,48.728133,2.269556,code postal
+47 rue Carnot,78100,Saint-Germain-en-Laye,48.902462,2.074935,rue
+91 place du Marché,75013,Paris 13e,48.830193,2.365001,code postal
+18 rue Carnot,75011,Paris 11e,48.851895,2.392112,rue
+71 rue du Faubourg Saint-Denis,75010,Paris 10e,48.872728,2.354203,rue
+101 rue Victor Hugo,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+101 rue Mercière,75014,Paris 14e,48.830108,2.323026,code postal
+74 rue du Général Leclerc,75018,Paris 18e,48.892045,2.348734,code postal
+6 rue Victor Hugo,75011,Paris 11e,48.864531,2.382969,rue
+30 rue Garibaldi,75009,Paris 9e,48.877008,2.337887,code postal
+179 rue de Paris,92000,Nanterre,48.898095,2.202314,code postal
+57 rue de Vaugirard,75006,Paris 6e,48.847391,2.328367,rue
+135 boulevard Voltaire,75006,Paris 6e,48.849268,2.330883,code postal
+16 rue Victor Hugo,75004,Paris 4e,48.854042,2.356841,code postal
+139 rue Carnot,75011,Paris 11e,48.864746,2.366502,rue
+150 rue de Vaugirard,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+69 rue de la République,75003,Paris 3e,48.867022,2.363415,rue
+140 rue Saint-Antoine,75004,Paris 4e,48.854281,2.363827,rue
+37 rue du Général Leclerc,75019,Paris 19e,48.881519,2.392109,rue
+122 rue de Vaugirard,75009,Paris 9e,48.877008,2.337887,code postal
+154 boulevard Voltaire,75004,Paris 4e,48.854042,2.356841,code postal
+146 rue des Écoles,93000,Bobigny,48.907365,2.443342,code postal
+173 quai des Célestins,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+126 rue de la République,75002,Paris 2e,48.867669,2.341157,code postal
+37 rue Garibaldi,75019,Paris 19e,48.887252,2.387708,code postal
+156 rue Lecourbe,75018,Paris 18e,48.892045,2.348734,code postal
+152 avenue de la Gare,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+74 rue des Martyrs,92500,Rueil-Malmaison,48.870063,2.207795,rue
+19 avenue de la Gare,92000,Nanterre,48.895905,2.198799,rue
+169 rue de la République,78100,Saint-Germain-en-Laye,48.899058,2.090549,rue
+56 cours Lafayette,95000,Cergy,49.04227,2.045547,code postal
+147 cours Lafayette,75001,Paris 1er,48.859,2.347,code postal
+170 rue de Paris,75013,Paris 13e,48.828549,2.371681,rue
+39 rue des Écoles,93100,Montreuil,48.874263,2.453767,rue
+25 rue Nationale,92230,Gennevilliers,48.93113,2.294231,code postal
+178 avenue Foch,94150,Rungis,48.749989,2.351473,code postal
+10 rue de Vaugirard,75020,Paris 20e,48.863367,2.397152,code postal
+50 rue Oberkampf,75013,Paris 13e,48.830193,2.365001,code postal
+38 rue des Martyrs,75006,Paris 6e,48.849268,2.330883,code postal
+142 place du Marché,75009,Paris 9e,48.877008,2.337887,code postal
+49 rue Saint-Antoine,75016,Paris 16e,48.856305,2.267032,code postal
+79 rue de Vaugirard,91300,Massy,48.728133,2.269556,code postal
+160 rue Saint-Antoine,75017,Paris 17e,48.887702,2.304844,code postal
+93 rue des Écoles,92700,Colombes,48.926865,2.267236,rue
+133 rue de Vaugirard,95100,Argenteuil,48.949809,2.240891,rue
+112 rue de Paris,95000,Cergy,49.04227,2.045547,code postal
+54 rue de Vaugirard,94000,Créteil,48.784506,2.452976,code postal
+52 rue de Paris,75001,Paris 1er,48.862954,2.335402,rue
+117 rue Carnot,75011,Paris 11e,48.862429,2.367282,rue
+56 rue Paul Bert,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+109 rue de Vaugirard,75011,Paris 11e,48.860162,2.381844,code postal
+173 rue Oberkampf,75007,Paris 7e,48.853954,2.312864,code postal
+85 avenue Berthelot,93100,Montreuil,48.863728,2.449364,code postal
+138 rue Nationale,93200,Saint-Denis,48.937483,2.361503,code postal
+43 rue Sainte-Catherine,75015,Paris 15e,48.84162,2.295289,code postal
+16 rue du Général Leclerc,92800,Puteaux,48.886919,2.243188,rue
+3 rue du Faubourg Saint-Denis,92300,Levallois-Perret,48.894215,2.286846,code postal
+47 avenue Jean Jaurès,75003,Paris 3e,48.862489,2.359316,code postal
+158 rue de Belleville,92100,Boulogne-Billancourt,48.835698,2.230926,rue
+175 rue Lecourbe,75016,Paris 16e,48.856305,2.267032,code postal
+46 rue des Écoles,75016,Paris 16e,48.856305,2.267032,code postal
+152 rue Lecourbe,75016,Paris 16e,48.856305,2.267032,code postal
+21 rue Oberkampf,75008,Paris 8e,48.873707,2.3116,code postal
+110 avenue Parmentier,92700,Colombes,48.918792,2.236195,rue
+180 avenue de Clichy,75006,Paris 6e,48.849268,2.330883,code postal
+37 rue Garibaldi,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+106 rue Mercière,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+54 rue du Général Leclerc,75012,Paris 12e,48.833494,2.415411,code postal
+170 rue de la Roquette,94300,Vincennes,48.847279,2.437785,code postal
+79 place du Marché,75020,Paris 20e,48.863367,2.397152,code postal
+163 rue des Martyrs,75017,Paris 17e,48.887702,2.304844,code postal
+72 rue Oberkampf,93200,Saint-Denis,48.937483,2.361503,code postal
+55 rue des Écoles,94150,Rungis,48.749507,2.358145,rue
+177 rue Lecourbe,75006,Paris 6e,48.849268,2.330883,code postal
+88 boulevard Voltaire,75016,Paris 16e,48.856305,2.267032,code postal
+57 rue du Général Leclerc,75009,Paris 9e,48.877008,2.337887,code postal
+82 avenue de Clichy,75004,Paris 4e,48.854042,2.356841,code postal
+88 avenue de la Gare,92600,Asnières-sur-Seine,48.90985,2.287783,rue
+34 rue du Faubourg Saint-Denis,75015,Paris 15e,48.84162,2.295289,code postal
+110 rue Lecourbe,75012,Paris 12e,48.833494,2.415411,code postal
+85 rue Mercière,75012,Paris 12e,48.833494,2.415411,code postal
+104 rue Nationale,75013,Paris 13e,48.82847,2.365706,rue
+113 avenue Parmentier,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+165 rue de Belleville,75010,Paris 10e,48.876064,2.362272,code postal
+70 rue des Écoles,92100,Boulogne-Billancourt,48.843724,2.23973,rue
+45 rue de la Roquette,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+36 avenue Parmentier,75014,Paris 14e,48.830108,2.323026,code postal
+128 avenue Berthelot,91300,Massy,48.728133,2.269556,code postal
+150 rue Nationale,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+112 rue des Halles,75016,Paris 16e,48.856305,2.267032,code postal
+79 rue Sainte-Catherine,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+2 rue du Général Leclerc,75008,Paris 8e,48.876873,2.319092,rue
+49 rue Saint-Antoine,92500,Rueil-Malmaison,48.856483,2.192885,rue
+28 rue Nationale,95000,Cergy,49.036923,2.062063,rue
+14 rue Paul Bert,91300,Massy,48.728133,2.269556,code postal
+86 rue Lecourbe,94000,Créteil,48.784506,2.452976,code postal
+174 rue Pasteur,75010,Paris 10e,48.876064,2.362272,code postal
+73 avenue Berthelot,92700,Colombes,48.922451,2.247799,code postal
+16 avenue Berthelot,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+115 avenue de la Gare,75007,Paris 7e,48.853954,2.312864,code postal
+58 rue des Écoles,93400,Saint-Ouen-sur-Seine,48.91104,2.33484,rue
+105 rue des Halles,75004,Paris 4e,48.854042,2.356841,code postal
+97 avenue Jean Jaurès,92600,Asnières-sur-Seine,48.921503,2.28013,rue
+153 rue des Écoles,75016,Paris 16e,48.856305,2.267032,code postal
+149 rue du Général Leclerc,75010,Paris 10e,48.876064,2.362272,code postal
+37 rue Saint-Antoine,75009,Paris 9e,48.877008,2.337887,code postal
+50 avenue Parmentier,75002,Paris 2e,48.867669,2.341157,code postal
+52 rue de Belleville,75008,Paris 8e,48.873707,2.3116,code postal
+47 rue de la République,94150,Rungis,48.751073,2.353076,rue
+23 rue Victor Hugo,75003,Paris 3e,48.862489,2.359316,code postal
+52 avenue Berthelot,92500,Rueil-Malmaison,48.881737,2.168528,rue
+82 rue des Halles,95100,Argenteuil,48.948465,2.248202,code postal
+14 rue Gambetta,75016,Paris 16e,48.856305,2.267032,code postal
+157 rue des Écoles,93100,Montreuil,48.863728,2.449364,code postal
+104 rue du Faubourg Saint-Denis,93100,Montreuil,48.873517,2.45338,rue
+139 place du Marché,75008,Paris 8e,48.873707,2.3116,code postal
+19 rue Oberkampf,95000,Cergy,49.04227,2.045547,code postal
+147 rue du Général Leclerc,75020,Paris 20e,48.863367,2.397152,code postal
+33 rue Sainte-Catherine,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+169 rue Paul Bert,75004,Paris 4e,48.854042,2.356841,code postal
+104 avenue Berthelot,92800,Puteaux,48.884156,2.237199,code postal
+13 rue du Faubourg Saint-Denis,75016,Paris 16e,48.856305,2.267032,code postal
+79 rue de la République,93200,Saint-Denis,48.936757,2.351989,rue
+97 rue Carnot,75002,Paris 2e,48.867669,2.341157,code postal
+75 rue de Belleville,75004,Paris 4e,48.854042,2.356841,code postal
+70 rue des Écoles,93400,Saint-Ouen-sur-Seine,48.91104,2.33484,rue
+29 place du Marché,92400,Courbevoie,48.897974,2.257057,code postal
+87 avenue Parmentier,75012,Paris 12e,48.833494,2.415411,code postal
+167 rue de la République,75005,Paris 5e,48.845277,2.350554,code postal
+104 boulevard Voltaire,75016,Paris 16e,48.856305,2.267032,code postal
+24 avenue de la Gare,93100,Montreuil,48.863728,2.449364,code postal
+70 rue des Écoles,75017,Paris 17e,48.883481,2.31978,rue
+88 rue Carnot,93200,Saint-Denis,48.937483,2.361503,code postal
+24 rue Mercière,75013,Paris 13e,48.830193,2.365001,code postal
+137 rue de Paris,95000,Cergy,49.04227,2.045547,code postal
+175 place du Marché,75020,Paris 20e,48.863367,2.397152,code postal
+88 cours Lafayette,75004,Paris 4e,48.854042,2.356841,code postal
+168 rue de la République,78100,Saint-Germain-en-Laye,48.899058,2.090549,rue
+150 rue Gambetta,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+156 cours Lafayette,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+140 rue de Belleville,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+33 avenue de la Gare,75005,Paris 5e,48.845277,2.350554,code postal
+83 avenue de la Gare,75018,Paris 18e,48.892045,2.348734,code postal
+89 rue de Belleville,75012,Paris 12e,48.833494,2.415411,code postal
+147 avenue Berthelot,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+152 avenue Parmentier,75012,Paris 12e,48.833494,2.415411,code postal
+72 quai des Célestins,75001,Paris 1er,48.859,2.347,code postal
+117 avenue Jean Jaurès,75018,Paris 18e,48.892045,2.348734,code postal
+93 rue de Paris,78100,Saint-Germain-en-Laye,48.895559,2.093345,rue
+81 boulevard Voltaire,92600,Asnières-sur-Seine,48.91542,2.292555,rue
+78 rue Saint-Antoine,95000,Cergy,49.04227,2.045547,code postal
+116 rue de Belleville,93300,Aubervilliers,48.912878,2.386167,code postal
+85 rue de Belleville,92230,Gennevilliers,48.93113,2.294231,code postal
+56 rue Saint-Antoine,75010,Paris 10e,48.876064,2.362272,code postal
+150 rue de Vaugirard,75002,Paris 2e,48.867669,2.341157,code postal
+6 avenue de la Gare,94300,Vincennes,48.846547,2.429304,rue
+162 avenue Berthelot,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+149 rue Paul Bert,75002,Paris 2e,48.867669,2.341157,code postal
+173 rue du Faubourg Saint-Denis,94150,Rungis,48.749989,2.351473,code postal
+9 place du Marché,75010,Paris 10e,48.876064,2.362272,code postal
+2 rue de Belleville,75004,Paris 4e,48.854042,2.356841,code postal
+62 rue des Halles,75010,Paris 10e,48.876064,2.362272,code postal
+89 rue Oberkampf,75011,Paris 11e,48.865291,2.375457,rue
+115 place du Marché,94150,Rungis,48.744519,2.349489,rue
+89 rue Oberkampf,75015,Paris 15e,48.84162,2.295289,code postal
+137 cours Lafayette,92300,Levallois-Perret,48.894215,2.286846,code postal
+178 avenue Berthelot,93000,Bobigny,48.907365,2.443342,code postal
+67 rue des Halles,75013,Paris 13e,48.830193,2.365001,code postal
+177 rue Nationale,75015,Paris 15e,48.84162,2.295289,code postal
+144 cours Lafayette,75010,Paris 10e,48.876064,2.362272,code postal
+39 avenue Berthelot,75006,Paris 6e,48.849268,2.330883,code postal
+113 rue de Belleville,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+161 rue de la République,94150,Rungis,48.751073,2.353076,rue
+98 rue de la Roquette,75006,Paris 6e,48.849268,2.330883,code postal
+122 rue des Écoles,75008,Paris 8e,48.873707,2.3116,code postal
+130 rue des Martyrs,75008,Paris 8e,48.873707,2.3116,code postal
+147 rue des Halles,75018,Paris 18e,48.892045,2.348734,code postal
+157 place du Marché,75014,Paris 14e,48.830108,2.323026,code postal
+77 rue des Halles,75007,Paris 7e,48.853954,2.312864,code postal
+67 rue des Écoles,75008,Paris 8e,48.873707,2.3116,code postal
+145 rue Carnot,92800,Puteaux,48.885959,2.236409,rue
+136 rue Gambetta,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+159 rue Garibaldi,92700,Colombes,48.922451,2.247799,code postal
+178 rue Paul Bert,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+116 rue de Vaugirard,93500,Pantin,48.900267,2.409457,code postal
+51 quai des Célestins,93500,Pantin,48.900267,2.409457,code postal
+47 avenue Jean Jaurès,75012,Paris 12e,48.833494,2.415411,code postal
+116 avenue de Clichy,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+33 rue des Écoles,75013,Paris 13e,48.830193,2.365001,code postal
+35 rue Sainte-Catherine,75004,Paris 4e,48.854042,2.356841,code postal
+156 rue Garibaldi,75010,Paris 10e,48.876064,2.362272,code postal
+139 rue Lecourbe,75018,Paris 18e,48.892045,2.348734,code postal
+2 rue de Belleville,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+4 rue des Écoles,94300,Vincennes,48.847279,2.437785,code postal
+142 avenue de la Gare,75005,Paris 5e,48.845277,2.350554,code postal
+164 quai des Célestins,75008,Paris 8e,48.873707,2.3116,code postal
+147 rue du Faubourg Saint-Denis,93200,Saint-Denis,48.940391,2.374552,rue
+72 avenue de la Gare,94000,Créteil,48.797517,2.462684,rue
+146 avenue de Clichy,75008,Paris 8e,48.873707,2.3116,code postal
+28 rue Carnot,75012,Paris 12e,48.833494,2.415411,code postal
+161 quai des Célestins,75006,Paris 6e,48.849268,2.330883,code postal
+89 rue Nationale,93500,Pantin,48.900267,2.409457,code postal
+146 avenue Parmentier,95100,Argenteuil,48.941962,2.224538,rue
+70 rue Nationale,75015,Paris 15e,48.84162,2.295289,code postal
+69 rue Gambetta,75016,Paris 16e,48.856305,2.267032,code postal
+128 rue Pasteur,92120,Montrouge,48.820337,2.315087,rue
+154 rue Pasteur,95000,Cergy,49.04227,2.045547,code postal
+68 avenue Foch,92120,Montrouge,48.815929,2.316207,code postal
+52 rue Gambetta,75005,Paris 5e,48.845277,2.350554,code postal
+58 rue des Martyrs,75007,Paris 7e,48.853954,2.312864,code postal
+66 rue Carnot,75001,Paris 1er,48.859,2.347,code postal
+129 rue des Martyrs,75011,Paris 11e,48.860162,2.381844,code postal
+134 rue Garibaldi,92100,Boulogne-Billancourt,48.83634,2.237219,rue
+122 rue Sainte-Catherine,75002,Paris 2e,48.867669,2.341157,code postal
+69 rue Mercière,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+31 rue Nationale,75020,Paris 20e,48.863367,2.397152,code postal
+163 rue de Vaugirard,92120,Montrouge,48.815929,2.316207,code postal
+104 rue de la République,75002,Paris 2e,48.867669,2.341157,code postal
+16 rue du Général Leclerc,93100,Montreuil,48.863728,2.449364,code postal
+143 rue de Vaugirard,75017,Paris 17e,48.887702,2.304844,code postal
+51 avenue Parmentier,75017,Paris 17e,48.887702,2.304844,code postal
+36 rue des Martyrs,78100,Saint-Germain-en-Laye,48.89399,2.082811,rue
+172 rue Paul Bert,75015,Paris 15e,48.84162,2.295289,code postal
+98 avenue de Clichy,75007,Paris 7e,48.853954,2.312864,code postal
+29 rue Saint-Antoine,75005,Paris 5e,48.845277,2.350554,code postal
+120 avenue Parmentier,75004,Paris 4e,48.854042,2.356841,code postal
+110 rue Pasteur,94400,Vitry-sur-Seine,48.801512,2.4055,rue
+28 rue Paul Bert,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+109 avenue Jean Jaurès,75018,Paris 18e,48.892045,2.348734,code postal
+49 rue Oberkampf,75016,Paris 16e,48.856305,2.267032,code postal
+49 rue Paul Bert,75015,Paris 15e,48.84162,2.295289,code postal
+28 rue de la Roquette,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+9 rue de Vaugirard,75020,Paris 20e,48.863367,2.397152,code postal
+120 rue de Vaugirard,75020,Paris 20e,48.863367,2.397152,code postal
+159 rue Oberkampf,78000,Versailles,48.802928,2.121128,code postal
+130 avenue Parmentier,92500,Rueil-Malmaison,48.880933,2.183091,rue
+15 rue de la République,75009,Paris 9e,48.877008,2.337887,code postal
+167 avenue Foch,75003,Paris 3e,48.862489,2.359316,code postal
+125 rue de Vaugirard,75015,Paris 15e,48.844554,2.318509,rue
+115 avenue Jean Jaurès,75013,Paris 13e,48.830193,2.365001,code postal
+12 rue de Vaugirard,75003,Paris 3e,48.862489,2.359316,code postal
+46 rue Paul Bert,75015,Paris 15e,48.84162,2.295289,code postal
+42 avenue Foch,75008,Paris 8e,48.873707,2.3116,code postal
+77 rue du Faubourg Saint-Denis,75012,Paris 12e,48.850506,2.38138,rue
+55 rue des Martyrs,75014,Paris 14e,48.830108,2.323026,code postal
+122 rue Oberkampf,75019,Paris 19e,48.887252,2.387708,code postal
+72 rue des Martyrs,92500,Rueil-Malmaison,48.870092,2.207705,rue
+111 rue Pasteur,92500,Rueil-Malmaison,48.863294,2.18474,rue
+98 rue Carnot,75017,Paris 17e,48.875937,2.293144,rue
+150 rue de la République,75018,Paris 18e,48.892045,2.348734,code postal
+164 avenue de la Gare,92120,Montrouge,48.810305,2.314487,rue
+124 rue du Faubourg Saint-Denis,92800,Puteaux,48.884156,2.237199,code postal
+35 rue Paul Bert,94000,Créteil,48.784506,2.452976,code postal
+170 rue Oberkampf,75008,Paris 8e,48.873707,2.3116,code postal
+40 avenue Berthelot,92800,Puteaux,48.884156,2.237199,code postal
+118 rue de Vaugirard,75012,Paris 12e,48.833494,2.415411,code postal
+139 rue du Faubourg Saint-Denis,75010,Paris 10e,48.877784,2.356231,rue
+166 avenue Parmentier,75011,Paris 11e,48.864171,2.375455,rue
+147 rue Pasteur,75009,Paris 9e,48.877008,2.337887,code postal
+39 avenue Foch,94300,Vincennes,48.84593,2.444331,rue
+128 avenue Berthelot,75002,Paris 2e,48.867669,2.341157,code postal
+2 rue de la République,75011,Paris 11e,48.866762,2.365868,rue
+135 rue Paul Bert,75005,Paris 5e,48.845277,2.350554,code postal
+32 avenue Foch,75006,Paris 6e,48.849268,2.330883,code postal
+82 avenue Berthelot,75018,Paris 18e,48.892045,2.348734,code postal
+126 rue des Écoles,92120,Montrouge,48.815929,2.316207,code postal
+43 rue des Écoles,75007,Paris 7e,48.853954,2.312864,code postal
+147 rue des Écoles,92500,Rueil-Malmaison,48.870862,2.193951,rue
+24 rue Lecourbe,75018,Paris 18e,48.892045,2.348734,code postal
+64 rue Pasteur,92600,Asnières-sur-Seine,48.905587,2.284886,rue
+68 rue des Halles,93000,Bobigny,48.907365,2.443342,code postal
+134 rue des Écoles,75006,Paris 6e,48.849268,2.330883,code postal
+96 rue de la République,75015,Paris 15e,48.84162,2.295289,code postal
+169 rue de Vaugirard,75010,Paris 10e,48.876064,2.362272,code postal
+104 rue Nationale,92700,Colombes,48.922451,2.247799,code postal
+179 rue des Écoles,75016,Paris 16e,48.856305,2.267032,code postal
+110 rue Pasteur,92100,Boulogne-Billancourt,48.841706,2.241985,rue
+108 avenue Foch,92000,Nanterre,48.898095,2.202314,code postal
+80 avenue Foch,75005,Paris 5e,48.845277,2.350554,code postal
+103 rue Victor Hugo,75020,Paris 20e,48.863367,2.397152,code postal
+103 rue Oberkampf,75018,Paris 18e,48.892045,2.348734,code postal
+67 avenue de Clichy,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+158 avenue de Clichy,92800,Puteaux,48.884156,2.237199,code postal
+96 rue de la République,92700,Colombes,48.922382,2.254412,rue
+179 quai des Célestins,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+86 rue du Général Leclerc,91300,Massy,48.728133,2.269556,code postal
+82 avenue de Clichy,75017,Paris 17e,48.88844,2.324177,rue
+72 rue Gambetta,92100,Boulogne-Billancourt,48.845806,2.241027,rue
+47 rue de Vaugirard,92300,Levallois-Perret,48.894215,2.286846,code postal
+9 rue Saint-Antoine,75013,Paris 13e,48.830193,2.365001,code postal
+129 rue Lecourbe,75006,Paris 6e,48.849268,2.330883,code postal
+161 rue Sainte-Catherine,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+109 quai des Célestins,92120,Montrouge,48.815929,2.316207,code postal
+100 avenue Parmentier,75014,Paris 14e,48.830108,2.323026,code postal
+76 rue du Faubourg Saint-Denis,75002,Paris 2e,48.867669,2.341157,code postal
+157 rue Paul Bert,75004,Paris 4e,48.854042,2.356841,code postal
+115 rue Pasteur,75013,Paris 13e,48.830193,2.365001,code postal
+48 rue des Martyrs,75013,Paris 13e,48.830193,2.365001,code postal
+174 rue de la Roquette,75009,Paris 9e,48.877008,2.337887,code postal
+39 avenue Parmentier,94300,Vincennes,48.847279,2.437785,code postal
+37 rue Lecourbe,95100,Argenteuil,48.948465,2.248202,code postal
+112 rue Mercière,75012,Paris 12e,48.833494,2.415411,code postal
+81 rue de la Roquette,75015,Paris 15e,48.84162,2.295289,code postal
+7 rue des Martyrs,75017,Paris 17e,48.887706,2.318196,rue
+46 rue du Faubourg Saint-Denis,75018,Paris 18e,48.892045,2.348734,code postal
+60 rue Gambetta,92100,Boulogne-Billancourt,48.845806,2.241027,rue
+61 rue de Paris,93200,Saint-Denis,48.937483,2.361503,code postal
+32 rue Sainte-Catherine,75010,Paris 10e,48.874035,2.372645,rue
+66 rue Oberkampf,95100,Argenteuil,48.948465,2.248202,code postal
+129 rue Gambetta,92000,Nanterre,48.888645,2.198987,rue
+39 rue des Écoles,92130,Issy-les-Moulineaux,48.822385,2.265387,rue
+20 rue Gambetta,75020,Paris 20e,48.868814,2.400104,rue
+96 avenue Berthelot,92400,Courbevoie,48.897487,2.239474,rue
+33 rue de Vaugirard,92700,Colombes,48.922451,2.247799,code postal
+92 quai des Célestins,75009,Paris 9e,48.877008,2.337887,code postal
+100 rue de la République,75012,Paris 12e,48.833494,2.415411,code postal
+34 rue Gambetta,75014,Paris 14e,48.830108,2.323026,code postal
+88 rue du Faubourg Saint-Denis,75016,Paris 16e,48.856305,2.267032,code postal
+124 rue Victor Hugo,75013,Paris 13e,48.830193,2.365001,code postal
+79 rue Garibaldi,78000,Versailles,48.802928,2.121128,code postal
+107 rue Carnot,94300,Vincennes,48.841464,2.43341,rue
+163 boulevard Voltaire,92700,Colombes,48.922451,2.247799,code postal
+140 avenue de la Gare,75019,Paris 19e,48.901453,2.372554,rue
+140 rue Sainte-Catherine,75017,Paris 17e,48.887702,2.304844,code postal
+158 rue Sainte-Catherine,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+147 rue du Faubourg Saint-Denis,75010,Paris 10e,48.878263,2.356417,rue
+145 rue du Faubourg Saint-Denis,75010,Paris 10e,48.878196,2.356387,rue
+166 avenue Parmentier,94300,Vincennes,48.847279,2.437785,code postal
+112 rue du Faubourg Saint-Denis,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+158 avenue de Clichy,75015,Paris 15e,48.84162,2.295289,code postal
+126 rue Oberkampf,75019,Paris 19e,48.887252,2.387708,code postal
+117 rue Lecourbe,75020,Paris 20e,48.863367,2.397152,code postal
+147 rue Saint-Antoine,92120,Montrouge,48.815929,2.316207,code postal
+78 rue Gambetta,75020,Paris 20e,48.869136,2.402321,rue
+176 avenue Berthelot,75006,Paris 6e,48.849268,2.330883,code postal
+10 rue de Paris,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+8 rue Pasteur,75001,Paris 1er,48.859,2.347,code postal
+105 avenue de la Gare,92230,Gennevilliers,48.934244,2.298781,rue
+131 avenue Foch,94300,Vincennes,48.845908,2.443794,rue
+110 rue de la République,75019,Paris 19e,48.887252,2.387708,code postal
+8 rue Sainte-Catherine,75013,Paris 13e,48.83003,2.343047,rue
+154 rue des Écoles,92110,Clichy,48.90348,2.305118,code postal
+63 rue Victor Hugo,75018,Paris 18e,48.892045,2.348734,code postal
+76 rue Nationale,75008,Paris 8e,48.873707,2.3116,code postal
+173 rue des Martyrs,75020,Paris 20e,48.860149,2.40084,rue
+176 rue Carnot,75010,Paris 10e,48.876064,2.362272,code postal
+48 cours Lafayette,92110,Clichy,48.90348,2.305118,code postal
+26 rue Pasteur,92600,Asnières-sur-Seine,48.905587,2.284886,rue
+62 rue de la Roquette,75011,Paris 11e,48.855333,2.374148,rue
+95 rue Nationale,75018,Paris 18e,48.892045,2.348734,code postal
+54 quai des Célestins,75014,Paris 14e,48.830108,2.323026,code postal
+133 rue Victor Hugo,75016,Paris 16e,48.856305,2.267032,code postal
+19 rue du Général Leclerc,75016,Paris 16e,48.836818,2.26141,rue
+148 avenue de Clichy,94300,Vincennes,48.847279,2.437785,code postal
+105 place du Marché,75002,Paris 2e,48.867669,2.341157,code postal
+122 cours Lafayette,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+113 avenue de Clichy,75015,Paris 15e,48.84162,2.295289,code postal
+83 rue des Halles,75003,Paris 3e,48.862489,2.359316,code postal
+147 rue Victor Hugo,92800,Puteaux,48.881883,2.233993,rue
+138 rue Nationale,75015,Paris 15e,48.84162,2.295289,code postal
+177 rue Victor Hugo,92600,Asnières-sur-Seine,48.923981,2.279784,rue
+93 rue Carnot,75008,Paris 8e,48.873707,2.3116,code postal
+73 rue Oberkampf,95000,Cergy,49.04227,2.045547,code postal
+40 rue Garibaldi,75018,Paris 18e,48.892045,2.348734,code postal
+76 rue de Vaugirard,93500,Pantin,48.900267,2.409457,code postal
+105 rue Pasteur,75013,Paris 13e,48.830193,2.365001,code postal
+10 rue Nationale,93300,Aubervilliers,48.912878,2.386167,code postal
+29 rue Lecourbe,75010,Paris 10e,48.876064,2.362272,code postal
+147 rue Carnot,92300,Levallois-Perret,48.891051,2.287327,rue
+13 rue Gambetta,92500,Rueil-Malmaison,48.879998,2.195552,rue
+121 rue du Faubourg Saint-Denis,93200,Saint-Denis,48.940391,2.374552,rue
+41 place du Marché,75015,Paris 15e,48.84162,2.295289,code postal
+45 rue Oberkampf,75016,Paris 16e,48.856305,2.267032,code postal
+4 rue des Martyrs,75012,Paris 12e,48.833169,2.399197,rue
+98 rue Saint-Antoine,75020,Paris 20e,48.863367,2.397152,code postal
+178 rue Saint-Antoine,75008,Paris 8e,48.873707,2.3116,code postal
+115 boulevard Voltaire,92110,Clichy,48.90348,2.305118,code postal
+72 quai des Célestins,75020,Paris 20e,48.863367,2.397152,code postal
+101 rue Nationale,75018,Paris 18e,48.892045,2.348734,code postal
+14 rue Garibaldi,94300,Vincennes,48.847279,2.437785,code postal
+38 avenue Foch,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+81 rue du Général Leclerc,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+21 rue Carnot,92600,Asnières-sur-Seine,48.909682,2.28987,rue
+57 rue Oberkampf,75007,Paris 7e,48.853954,2.312864,code postal
+114 rue Garibaldi,75005,Paris 5e,48.845277,2.350554,code postal
+38 rue des Halles,78000,Versailles,48.802928,2.121128,code postal
+42 rue du Général Leclerc,92110,Clichy,48.901917,2.31466,rue
+127 rue de la République,94400,Vitry-sur-Seine,48.800586,2.399614,rue
+123 avenue de la Gare,75001,Paris 1er,48.859,2.347,code postal
+51 place du Marché,95100,Argenteuil,48.948465,2.248202,code postal
+179 rue Saint-Antoine,75002,Paris 2e,48.867669,2.341157,code postal
+78 rue de la Roquette,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+141 rue Sainte-Catherine,75016,Paris 16e,48.856305,2.267032,code postal
+4 avenue Jean Jaurès,75015,Paris 15e,48.84162,2.295289,code postal
+79 rue Nationale,92230,Gennevilliers,48.93113,2.294231,code postal
+127 avenue de Clichy,75008,Paris 8e,48.873707,2.3116,code postal
+125 rue Paul Bert,75002,Paris 2e,48.867669,2.341157,code postal
+68 avenue Jean Jaurès,75006,Paris 6e,48.849268,2.330883,code postal
+153 quai des Célestins,92700,Colombes,48.922451,2.247799,code postal
+55 rue de la Roquette,75019,Paris 19e,48.878162,2.387997,rue
+147 boulevard Voltaire,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+153 avenue de la Gare,75017,Paris 17e,48.876188,2.28858,rue
+101 avenue Parmentier,75018,Paris 18e,48.892045,2.348734,code postal
+1 rue Lecourbe,92700,Colombes,48.922451,2.247799,code postal
+169 rue Paul Bert,75015,Paris 15e,48.84162,2.295289,code postal
+63 avenue de la Gare,92110,Clichy,48.90348,2.305118,code postal
+24 rue du Général Leclerc,75013,Paris 13e,48.830193,2.365001,code postal
+41 rue Garibaldi,75020,Paris 20e,48.863367,2.397152,code postal
+154 place du Marché,75011,Paris 11e,48.860162,2.381844,code postal
+88 rue Mercière,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+103 rue Victor Hugo,93100,Montreuil,48.860869,2.439612,rue
+28 rue Mercière,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+32 rue des Écoles,75014,Paris 14e,48.83248,2.31411,rue
+28 rue Saint-Antoine,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+147 rue Pasteur,75012,Paris 12e,48.833494,2.415411,code postal
+29 rue Pasteur,75009,Paris 9e,48.877008,2.337887,code postal
+102 rue Mercière,75004,Paris 4e,48.854042,2.356841,code postal
+47 avenue de la Gare,92110,Clichy,48.90348,2.305118,code postal
+127 rue Victor Hugo,75017,Paris 17e,48.887702,2.304844,code postal
+82 rue de Paris,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+145 rue Mercière,75017,Paris 17e,48.887702,2.304844,code postal
+86 avenue Jean Jaurès,75017,Paris 17e,48.887702,2.304844,code postal
+95 avenue Parmentier,75009,Paris 9e,48.877008,2.337887,code postal
+125 rue Sainte-Catherine,75004,Paris 4e,48.854042,2.356841,code postal
+178 rue du Faubourg Saint-Denis,75015,Paris 15e,48.84162,2.295289,code postal
+179 rue Nationale,78000,Versailles,48.802928,2.121128,code postal
+24 place du Marché,75010,Paris 10e,48.876064,2.362272,code postal
+121 rue de la République,75016,Paris 16e,48.856305,2.267032,code postal
+94 rue de Belleville,93300,Aubervilliers,48.912878,2.386167,code postal
+146 rue Nationale,75008,Paris 8e,48.873707,2.3116,code postal
+86 rue Saint-Antoine,75009,Paris 9e,48.877008,2.337887,code postal
+105 rue Victor Hugo,75010,Paris 10e,48.876064,2.362272,code postal
+96 boulevard Voltaire,75015,Paris 15e,48.84162,2.295289,code postal
+142 rue Oberkampf,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+165 rue de Paris,78100,Saint-Germain-en-Laye,48.895559,2.093345,rue
+115 rue du Général Leclerc,75004,Paris 4e,48.854042,2.356841,code postal
+72 rue de Vaugirard,92230,Gennevilliers,48.93113,2.294231,code postal
+127 quai des Célestins,75020,Paris 20e,48.863367,2.397152,code postal
+62 rue Garibaldi,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+120 rue de la République,92400,Courbevoie,48.902851,2.255493,rue
+146 rue de Belleville,75005,Paris 5e,48.845277,2.350554,code postal
+84 rue de la République,75015,Paris 15e,48.84162,2.295289,code postal
+55 rue Nationale,75009,Paris 9e,48.877008,2.337887,code postal
+30 rue Victor Hugo,94300,Vincennes,48.848383,2.426838,rue
+69 rue du Faubourg Saint-Denis,75015,Paris 15e,48.84162,2.295289,code postal
+148 rue de Belleville,91300,Massy,48.728133,2.269556,code postal
+164 avenue Foch,75018,Paris 18e,48.892045,2.348734,code postal
+177 avenue de la Gare,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+136 boulevard Voltaire,95100,Argenteuil,48.948465,2.248202,code postal
+11 rue Carnot,93000,Bobigny,48.90664,2.451903,rue
+107 avenue de Clichy,75017,Paris 17e,48.889444,2.321916,rue
+115 avenue Foch,93500,Pantin,48.900267,2.409457,code postal
+10 rue Oberkampf,92000,Nanterre,48.898095,2.202314,code postal
+103 avenue Jean Jaurès,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+96 rue des Martyrs,75006,Paris 6e,48.849268,2.330883,code postal
+19 rue des Martyrs,75019,Paris 19e,48.887252,2.387708,code postal
+164 rue du Général Leclerc,92400,Courbevoie,48.897974,2.257057,code postal
+20 avenue Berthelot,93100,Montreuil,48.863728,2.449364,code postal
+57 rue de Belleville,75003,Paris 3e,48.862489,2.359316,code postal
+48 rue Oberkampf,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+86 rue Sainte-Catherine,94000,Créteil,48.784506,2.452976,code postal
+9 avenue de la Gare,75001,Paris 1er,48.859,2.347,code postal
+137 avenue Foch,93300,Aubervilliers,48.912878,2.386167,code postal
+132 avenue Foch,92120,Montrouge,48.815929,2.316207,code postal
+69 avenue de Clichy,75006,Paris 6e,48.849268,2.330883,code postal
+82 rue du Faubourg Saint-Denis,75004,Paris 4e,48.854042,2.356841,code postal
+168 rue de Belleville,75005,Paris 5e,48.845277,2.350554,code postal
+73 rue Garibaldi,93100,Montreuil,48.855531,2.427359,rue
+71 avenue Jean Jaurès,75004,Paris 4e,48.854042,2.356841,code postal
+88 avenue Parmentier,92300,Levallois-Perret,48.894215,2.286846,code postal
+94 rue Paul Bert,75002,Paris 2e,48.867669,2.341157,code postal
+164 place du Marché,93300,Aubervilliers,48.912878,2.386167,code postal
+82 rue des Écoles,75002,Paris 2e,48.867669,2.341157,code postal
+152 quai des Célestins,75004,Paris 4e,48.852418,2.360431,rue
+130 rue des Martyrs,92300,Levallois-Perret,48.894215,2.286846,code postal
+60 rue des Halles,75013,Paris 13e,48.830193,2.365001,code postal
+32 rue de Belleville,75007,Paris 7e,48.858326,2.330567,rue
+150 rue Carnot,92600,Asnières-sur-Seine,48.909682,2.28987,rue
+57 rue Gambetta,75018,Paris 18e,48.892045,2.348734,code postal
+25 rue de Belleville,92120,Montrouge,48.815929,2.316207,code postal
+59 rue Nationale,75017,Paris 17e,48.887702,2.304844,code postal
+9 rue de la Roquette,78000,Versailles,48.802928,2.121128,code postal
+31 rue Sainte-Catherine,75014,Paris 14e,48.830108,2.323026,code postal
+75 avenue Berthelot,75009,Paris 9e,48.877008,2.337887,code postal
+114 rue Mercière,92300,Levallois-Perret,48.894215,2.286846,code postal
+147 rue Garibaldi,92300,Levallois-Perret,48.894215,2.286846,code postal
+50 rue du Faubourg Saint-Denis,75004,Paris 4e,48.854042,2.356841,code postal
+41 cours Lafayette,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+19 rue Paul Bert,75013,Paris 13e,48.817587,2.357294,rue
+139 rue du Général Leclerc,75014,Paris 14e,48.828472,2.328017,rue
+91 rue de Vaugirard,93300,Aubervilliers,48.912878,2.386167,code postal
+170 rue Carnot,93100,Montreuil,48.855422,2.441271,rue
+169 rue Oberkampf,92230,Gennevilliers,48.93113,2.294231,code postal
+170 rue Nationale,94000,Créteil,48.784506,2.452976,code postal
+136 rue Paul Bert,75003,Paris 3e,48.862489,2.359316,code postal
+84 rue des Martyrs,75015,Paris 15e,48.84162,2.295289,code postal
+110 rue du Faubourg Saint-Denis,75020,Paris 20e,48.863367,2.397152,code postal
+129 rue Lecourbe,75016,Paris 16e,48.856305,2.267032,code postal
+130 rue Sainte-Catherine,78000,Versailles,48.802928,2.121128,code postal
+98 rue Paul Bert,75013,Paris 13e,48.830193,2.365001,code postal
+153 boulevard Voltaire,75013,Paris 13e,48.830193,2.365001,code postal
+150 avenue Jean Jaurès,75012,Paris 12e,48.833494,2.415411,code postal
+62 place du Marché,92800,Puteaux,48.884156,2.237199,code postal
+96 rue Paul Bert,75012,Paris 12e,48.833494,2.415411,code postal
+112 rue des Halles,75011,Paris 11e,48.860162,2.381844,code postal
+29 rue de Belleville,75009,Paris 9e,48.877008,2.337887,code postal
+126 rue de Vaugirard,75018,Paris 18e,48.892045,2.348734,code postal
+155 rue Gambetta,92600,Asnières-sur-Seine,48.909666,2.292981,rue
+169 rue de Vaugirard,94150,Rungis,48.749989,2.351473,code postal
+126 avenue Parmentier,94400,Vitry-sur-Seine,48.801487,2.404154,rue
+28 avenue Berthelot,75008,Paris 8e,48.873707,2.3116,code postal
+30 rue Nationale,92120,Montrouge,48.815929,2.316207,code postal
+17 rue Oberkampf,78000,Versailles,48.802928,2.121128,code postal
+104 rue Pasteur,75014,Paris 14e,48.830108,2.323026,code postal
+99 avenue de Clichy,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+174 rue Garibaldi,75006,Paris 6e,48.849268,2.330883,code postal
+126 quai des Célestins,75006,Paris 6e,48.849268,2.330883,code postal
+59 rue Pasteur,75016,Paris 16e,48.856305,2.267032,code postal
+20 rue Sainte-Catherine,75001,Paris 1er,48.859,2.347,code postal
+176 rue Garibaldi,75001,Paris 1er,48.859,2.347,code postal
+173 avenue de la Gare,75010,Paris 10e,48.876064,2.362272,code postal
+22 rue du Général Leclerc,75007,Paris 7e,48.8471,2.31354,rue
+50 rue Mercière,95000,Cergy,49.04227,2.045547,code postal
+155 rue de Vaugirard,75014,Paris 14e,48.830108,2.323026,code postal
+110 avenue Jean Jaurès,92110,Clichy,48.90348,2.305118,code postal
+21 avenue de la Gare,75014,Paris 14e,48.825493,2.338377,rue
+50 rue de la République,75007,Paris 7e,48.853954,2.312864,code postal
+96 rue de la République,75011,Paris 11e,48.863719,2.381909,rue
+96 avenue de Clichy,92120,Montrouge,48.815929,2.316207,code postal
+40 boulevard Voltaire,75004,Paris 4e,48.854042,2.356841,code postal
+110 rue du Général Leclerc,75010,Paris 10e,48.876064,2.362272,code postal
+102 rue Lecourbe,78000,Versailles,48.802928,2.121128,code postal
+179 rue du Général Leclerc,75013,Paris 13e,48.830193,2.365001,code postal
+93 rue Sainte-Catherine,94150,Rungis,48.749989,2.351473,code postal
+103 rue de Belleville,92800,Puteaux,48.884156,2.237199,code postal
+86 rue des Écoles,92600,Asnières-sur-Seine,48.914809,2.278664,rue
+124 rue Paul Bert,75013,Paris 13e,48.830193,2.365001,code postal
+98 rue de Vaugirard,75013,Paris 13e,48.830193,2.365001,code postal
+160 rue Nationale,75004,Paris 4e,48.854042,2.356841,code postal
+75 avenue Jean Jaurès,92000,Nanterre,48.890418,2.18913,rue
+169 rue Carnot,75019,Paris 19e,48.887252,2.387708,code postal
+112 rue des Martyrs,75010,Paris 10e,48.876064,2.362272,code postal
+167 rue du Faubourg Saint-Denis,75015,Paris 15e,48.84162,2.295289,code postal
+23 rue Sainte-Catherine,75019,Paris 19e,48.887252,2.387708,code postal
+105 avenue de Clichy,75013,Paris 13e,48.825035,2.360629,rue
+34 cours Lafayette,93500,Pantin,48.900267,2.409457,code postal
+149 avenue Berthelot,75009,Paris 9e,48.877008,2.337887,code postal
+20 rue Pasteur,93000,Bobigny,48.900469,2.438611,rue
+52 rue Gambetta,92800,Puteaux,48.885996,2.238249,rue
+163 rue Garibaldi,93200,Saint-Denis,48.937483,2.361503,code postal
+166 rue Saint-Antoine,75016,Paris 16e,48.856305,2.267032,code postal
+13 avenue Foch,75018,Paris 18e,48.892045,2.348734,code postal
+160 rue Lecourbe,75016,Paris 16e,48.856305,2.267032,code postal
+170 rue des Halles,94150,Rungis,48.757251,2.347934,rue
+96 rue Pasteur,95100,Argenteuil,48.95355,2.269295,rue
+168 place du Marché,92110,Clichy,48.902811,2.303348,rue
+79 rue Nationale,75008,Paris 8e,48.873707,2.3116,code postal
+145 place du Marché,75014,Paris 14e,48.830108,2.323026,code postal
+66 rue Carnot,75015,Paris 15e,48.838151,2.308167,rue
+170 rue Sainte-Catherine,75002,Paris 2e,48.867669,2.341157,code postal
+98 cours Lafayette,93500,Pantin,48.900267,2.409457,code postal
+68 rue du Général Leclerc,75004,Paris 4e,48.854042,2.356841,code postal
+102 rue Carnot,93500,Pantin,48.897088,2.401856,rue
+52 cours Lafayette,75001,Paris 1er,48.859,2.347,code postal
+18 rue Sainte-Catherine,75009,Paris 9e,48.877008,2.337887,code postal
+78 rue de Vaugirard,75020,Paris 20e,48.863367,2.397152,code postal
+127 avenue Parmentier,75007,Paris 7e,48.853954,2.312864,code postal
+81 avenue Parmentier,75019,Paris 19e,48.887252,2.387708,code postal
+138 rue Gambetta,75005,Paris 5e,48.845277,2.350554,code postal
+143 rue Carnot,75018,Paris 18e,48.892045,2.348734,code postal
+119 rue Victor Hugo,95100,Argenteuil,48.951605,2.263515,rue
+52 rue des Écoles,93300,Aubervilliers,48.905881,2.385273,rue
+51 avenue de la Gare,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+160 quai des Célestins,75011,Paris 11e,48.860162,2.381844,code postal
+44 rue des Écoles,75005,Paris 5e,48.849411,2.345948,rue
+1 avenue Jean Jaurès,78000,Versailles,48.818954,2.139645,rue
+26 avenue de Clichy,75011,Paris 11e,48.860162,2.381844,code postal
+176 rue Nationale,75017,Paris 17e,48.887702,2.304844,code postal
+6 avenue de la Gare,75018,Paris 18e,48.892045,2.348734,code postal
+128 rue Sainte-Catherine,94300,Vincennes,48.847279,2.437785,code postal
+137 rue Gambetta,95000,Cergy,49.04227,2.045547,code postal
+24 place du Marché,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+2 rue Gambetta,75012,Paris 12e,48.833494,2.415411,code postal
+170 avenue Parmentier,95000,Cergy,49.04227,2.045547,code postal
+40 rue des Martyrs,75019,Paris 19e,48.87854,2.400397,rue
+45 rue Oberkampf,93200,Saint-Denis,48.937483,2.361503,code postal
+168 rue des Écoles,92130,Issy-les-Moulineaux,48.822385,2.265387,rue
+137 rue Paul Bert,75007,Paris 7e,48.853954,2.312864,code postal
+177 rue Mercière,93100,Montreuil,48.863728,2.449364,code postal
+177 rue du Général Leclerc,75001,Paris 1er,48.859,2.347,code postal
+157 boulevard Voltaire,75018,Paris 18e,48.892045,2.348734,code postal
+95 rue des Martyrs,75018,Paris 18e,48.884412,2.33967,rue
+116 avenue de Clichy,75020,Paris 20e,48.863367,2.397152,code postal
+153 avenue Parmentier,75008,Paris 8e,48.873707,2.3116,code postal
+78 rue Victor Hugo,92110,Clichy,48.90348,2.305118,code postal
+143 cours Lafayette,94000,Créteil,48.784506,2.452976,code postal
+81 boulevard Voltaire,93300,Aubervilliers,48.912878,2.386167,code postal
+133 rue de la Roquette,93200,Saint-Denis,48.937483,2.361503,code postal
+129 rue de Vaugirard,75001,Paris 1er,48.859,2.347,code postal
+78 avenue Jean Jaurès,75012,Paris 12e,48.833494,2.415411,code postal
+126 avenue Foch,75008,Paris 8e,48.873707,2.3116,code postal
+65 rue Saint-Antoine,75004,Paris 4e,48.854281,2.363827,rue
+112 rue Sainte-Catherine,75012,Paris 12e,48.833494,2.415411,code postal
+92 avenue de la Gare,93500,Pantin,48.897622,2.400451,rue
+106 rue des Martyrs,92230,Gennevilliers,48.93113,2.294231,code postal
+121 rue Sainte-Catherine,93100,Montreuil,48.863728,2.449364,code postal
+159 avenue Jean Jaurès,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+117 avenue Foch,92800,Puteaux,48.884156,2.237199,code postal
+171 rue Lecourbe,75003,Paris 3e,48.862489,2.359316,code postal
+75 rue des Écoles,92400,Courbevoie,48.901511,2.236459,rue
+107 avenue Parmentier,94150,Rungis,48.749989,2.351473,code postal
+138 rue Mercière,92000,Nanterre,48.898095,2.202314,code postal
+11 rue de la Roquette,75005,Paris 5e,48.852857,2.346026,rue
+51 rue Saint-Antoine,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+154 rue de la République,75011,Paris 11e,48.864841,2.376682,rue
+102 avenue Foch,75007,Paris 7e,48.853954,2.312864,code postal
+147 rue Garibaldi,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+68 avenue Jean Jaurès,92600,Asnières-sur-Seine,48.921503,2.28013,rue
+2 rue Paul Bert,75005,Paris 5e,48.845277,2.350554,code postal
+51 avenue de la Gare,94200,Ivry-sur-Seine,48.815092,2.392485,rue
+19 rue Gambetta,92800,Puteaux,48.885244,2.236687,rue
+105 rue des Écoles,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+112 avenue Jean Jaurès,75009,Paris 9e,48.877008,2.337887,code postal
+106 avenue de la Gare,75002,Paris 2e,48.867669,2.341157,code postal
+66 rue de la Roquette,75006,Paris 6e,48.849268,2.330883,code postal
+50 rue de Vaugirard,75007,Paris 7e,48.853954,2.312864,code postal
+147 rue de la République,92120,Montrouge,48.81126,2.315218,rue
+140 rue Sainte-Catherine,75008,Paris 8e,48.873707,2.3116,code postal
+71 quai des Célestins,75007,Paris 7e,48.853954,2.312864,code postal
+171 avenue Berthelot,75001,Paris 1er,48.859,2.347,code postal
+136 rue Oberkampf,95000,Cergy,49.04227,2.045547,code postal
+127 rue des Écoles,75008,Paris 8e,48.873707,2.3116,code postal
+172 rue Oberkampf,75009,Paris 9e,48.877008,2.337887,code postal
+20 avenue Foch,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+87 rue Paul Bert,92800,Puteaux,48.880847,2.234476,rue
+148 rue Pasteur,92400,Courbevoie,48.903093,2.270024,rue
+43 rue de Belleville,93000,Bobigny,48.914049,2.443463,rue
+159 rue de Vaugirard,75016,Paris 16e,48.856305,2.267032,code postal
+118 rue Sainte-Catherine,75019,Paris 19e,48.887252,2.387708,code postal
+176 rue de la République,75005,Paris 5e,48.845277,2.350554,code postal
+60 rue Garibaldi,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+108 rue des Écoles,92500,Rueil-Malmaison,48.870862,2.193951,rue
+135 rue des Halles,75005,Paris 5e,48.845277,2.350554,code postal
+117 rue des Halles,75003,Paris 3e,48.862489,2.359316,code postal
+140 avenue Foch,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+37 rue des Halles,92500,Rueil-Malmaison,48.873702,2.206477,rue
+97 rue Victor Hugo,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+111 rue de la Roquette,92110,Clichy,48.90348,2.305118,code postal
+117 rue Lecourbe,75002,Paris 2e,48.867669,2.341157,code postal
+97 rue de la Roquette,95100,Argenteuil,48.954239,2.260862,rue
+73 rue du Faubourg Saint-Denis,94300,Vincennes,48.847279,2.437785,code postal
+157 rue Paul Bert,92700,Colombes,48.928048,2.246402,rue
+45 cours Lafayette,75011,Paris 11e,48.860162,2.381844,code postal
+145 rue de Paris,75010,Paris 10e,48.875118,2.351868,rue
+132 rue Garibaldi,93200,Saint-Denis,48.937483,2.361503,code postal
+130 rue de Vaugirard,75017,Paris 17e,48.887702,2.304844,code postal
+164 rue des Écoles,91300,Massy,48.729096,2.254434,rue
+103 rue Paul Bert,75016,Paris 16e,48.856305,2.267032,code postal
+114 rue Sainte-Catherine,75002,Paris 2e,48.867669,2.341157,code postal
+20 rue Oberkampf,92110,Clichy,48.90348,2.305118,code postal
+129 rue de Paris,75011,Paris 11e,48.855024,2.386455,rue
+94 avenue Jean Jaurès,75011,Paris 11e,48.860162,2.381844,code postal
+107 quai des Célestins,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+114 rue Gambetta,93400,Saint-Ouen-sur-Seine,48.904745,2.33499,rue
+52 rue Gambetta,75014,Paris 14e,48.830108,2.323026,code postal
+179 avenue de la Gare,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+3 rue des Écoles,92110,Clichy,48.90348,2.305118,code postal
+33 rue des Martyrs,75006,Paris 6e,48.849268,2.330883,code postal
+57 rue de la République,75015,Paris 15e,48.84162,2.295289,code postal
+14 rue Paul Bert,92800,Puteaux,48.880565,2.234222,rue
+77 rue Sainte-Catherine,75003,Paris 3e,48.862489,2.359316,code postal
+55 rue Paul Bert,75008,Paris 8e,48.873707,2.3116,code postal
+24 avenue Berthelot,75002,Paris 2e,48.867669,2.341157,code postal
+20 rue Pasteur,92130,Issy-les-Moulineaux,48.821021,2.262639,rue
+70 rue de la République,93000,Bobigny,48.906827,2.434717,rue
+79 rue Nationale,75010,Paris 10e,48.876064,2.362272,code postal
+45 avenue de Clichy,92110,Clichy,48.904008,2.301429,rue
+6 avenue de la Gare,92110,Clichy,48.90348,2.305118,code postal
+59 cours Lafayette,93300,Aubervilliers,48.912878,2.386167,code postal
+123 rue de la République,93400,Saint-Ouen-sur-Seine,48.912193,2.333894,rue
+42 rue Paul Bert,92000,Nanterre,48.896096,2.202407,rue
+146 rue de Paris,92120,Montrouge,48.815929,2.316207,code postal
+10 rue des Écoles,75001,Paris 1er,48.859,2.347,code postal
+123 rue Carnot,75005,Paris 5e,48.845277,2.350554,code postal
+130 avenue Jean Jaurès,92700,Colombes,48.933244,2.259388,rue
+14 avenue Berthelot,75010,Paris 10e,48.876064,2.362272,code postal
+154 rue Garibaldi,75007,Paris 7e,48.853954,2.312864,code postal
+70 rue des Écoles,75010,Paris 10e,48.874645,2.361148,rue
+52 avenue de Clichy,75006,Paris 6e,48.849268,2.330883,code postal
+11 cours Lafayette,75013,Paris 13e,48.830193,2.365001,code postal
+177 avenue Berthelot,95000,Cergy,49.04227,2.045547,code postal
+163 rue du Faubourg Saint-Denis,75008,Paris 8e,48.874592,2.306053,rue
+87 rue des Martyrs,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+37 rue Victor Hugo,75014,Paris 14e,48.830108,2.323026,code postal
+29 quai des Célestins,75001,Paris 1er,48.859,2.347,code postal
+55 rue Garibaldi,75014,Paris 14e,48.830108,2.323026,code postal
+16 rue Carnot,75003,Paris 3e,48.861875,2.3615,rue
+46 rue du Général Leclerc,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+152 avenue de Clichy,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+49 quai des Célestins,75019,Paris 19e,48.887252,2.387708,code postal
+71 rue de la Roquette,94300,Vincennes,48.847279,2.437785,code postal
+17 rue des Martyrs,92000,Nanterre,48.898095,2.202314,code postal
+61 place du Marché,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+143 rue de Paris,75003,Paris 3e,48.863803,2.358554,rue
+102 quai des Célestins,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+111 boulevard Voltaire,75010,Paris 10e,48.876064,2.362272,code postal
+173 avenue Parmentier,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+73 rue Saint-Antoine,75014,Paris 14e,48.830108,2.323026,code postal
+25 rue Sainte-Catherine,75005,Paris 5e,48.845277,2.350554,code postal
+45 avenue de la Gare,75015,Paris 15e,48.84162,2.295289,code postal
+4 avenue Berthelot,75003,Paris 3e,48.862489,2.359316,code postal
+179 rue Saint-Antoine,93300,Aubervilliers,48.912878,2.386167,code postal
+140 avenue de Clichy,94150,Rungis,48.749989,2.351473,code postal
+64 rue des Martyrs,92700,Colombes,48.910712,2.239177,rue
+54 rue Sainte-Catherine,94000,Créteil,48.784506,2.452976,code postal
+103 rue des Martyrs,92120,Montrouge,48.815929,2.316207,code postal
+127 boulevard Voltaire,92700,Colombes,48.922451,2.247799,code postal
+155 rue Oberkampf,94300,Vincennes,48.847279,2.437785,code postal
+149 rue du Général Leclerc,93100,Montreuil,48.863728,2.449364,code postal
+48 rue Sainte-Catherine,92400,Courbevoie,48.897974,2.257057,code postal
+109 rue du Faubourg Saint-Denis,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+41 avenue Foch,75017,Paris 17e,48.887702,2.304844,code postal
+12 rue de Paris,75011,Paris 11e,48.850422,2.395383,rue
+6 rue de la République,92000,Nanterre,48.896959,2.197144,rue
+81 rue de Paris,92100,Boulogne-Billancourt,48.840989,2.240584,rue
+133 avenue Foch,92700,Colombes,48.922451,2.247799,code postal
+8 rue Gambetta,75018,Paris 18e,48.892045,2.348734,code postal
+123 avenue Foch,75003,Paris 3e,48.862489,2.359316,code postal
+54 rue Pasteur,75013,Paris 13e,48.834786,2.347802,rue
+150 rue Saint-Antoine,75018,Paris 18e,48.892045,2.348734,code postal
+91 avenue Berthelot,75006,Paris 6e,48.849268,2.330883,code postal
+116 avenue Parmentier,94000,Créteil,48.784506,2.452976,code postal
+169 avenue de la Gare,75008,Paris 8e,48.873707,2.3116,code postal
+166 rue de Vaugirard,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+53 rue Paul Bert,75017,Paris 17e,48.887702,2.304844,code postal
+89 rue de la Roquette,94150,Rungis,48.748636,2.349363,rue
+77 rue Nationale,75014,Paris 14e,48.830108,2.323026,code postal
+25 rue Paul Bert,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+50 rue Oberkampf,91300,Massy,48.728133,2.269556,code postal
+139 rue Oberkampf,92300,Levallois-Perret,48.894215,2.286846,code postal
+148 rue du Général Leclerc,75013,Paris 13e,48.830193,2.365001,code postal
+58 rue Paul Bert,75007,Paris 7e,48.853954,2.312864,code postal
+77 rue Gambetta,75017,Paris 17e,48.887702,2.304844,code postal
+119 rue de Vaugirard,75018,Paris 18e,48.892045,2.348734,code postal
+99 rue Pasteur,95100,Argenteuil,48.953476,2.265434,rue
+136 rue du Faubourg Saint-Denis,92400,Courbevoie,48.897974,2.257057,code postal
+36 place du Marché,75001,Paris 1er,48.867126,2.332443,rue
+157 rue de la Roquette,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+96 avenue de la Gare,75019,Paris 19e,48.901453,2.372554,rue
+6 rue Carnot,75011,Paris 11e,48.851019,2.39241,rue
+12 avenue de Clichy,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+165 rue Pasteur,75006,Paris 6e,48.849268,2.330883,code postal
+60 avenue Foch,75011,Paris 11e,48.860162,2.381844,code postal
+142 rue Gambetta,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+172 rue Lecourbe,75007,Paris 7e,48.853954,2.312864,code postal
+157 rue Gambetta,94150,Rungis,48.749989,2.351473,code postal
+3 rue Nationale,75019,Paris 19e,48.887252,2.387708,code postal
+73 avenue de Clichy,75017,Paris 17e,48.887885,2.324621,rue
+82 quai des Célestins,94300,Vincennes,48.847279,2.437785,code postal
+52 rue Oberkampf,92700,Colombes,48.922451,2.247799,code postal
+126 avenue Berthelot,75015,Paris 15e,48.84162,2.295289,code postal
+2 rue de la Roquette,75007,Paris 7e,48.859683,2.308819,rue
+169 avenue Berthelot,75006,Paris 6e,48.849268,2.330883,code postal
+144 rue de Belleville,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+168 rue Victor Hugo,92130,Issy-les-Moulineaux,48.826554,2.275313,rue
+72 rue de Belleville,75004,Paris 4e,48.854042,2.356841,code postal
+88 avenue Foch,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+48 rue de Belleville,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+13 rue Mercière,75010,Paris 10e,48.876064,2.362272,code postal
+142 rue du Général Leclerc,75006,Paris 6e,48.849268,2.330883,code postal
+92 rue Gambetta,75008,Paris 8e,48.873707,2.3116,code postal
+84 rue du Faubourg Saint-Denis,91300,Massy,48.728133,2.269556,code postal
+141 avenue Berthelot,94200,Ivry-sur-Seine,48.813036,2.379174,rue
+75 rue des Martyrs,92800,Puteaux,48.884156,2.237199,code postal
+152 avenue de Clichy,75015,Paris 15e,48.84162,2.295289,code postal
+81 avenue de Clichy,93400,Saint-Ouen-sur-Seine,48.907404,2.322887,rue
+107 rue des Martyrs,75009,Paris 9e,48.879163,2.339856,rue
+156 avenue de Clichy,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+115 rue du Faubourg Saint-Denis,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+26 rue Paul Bert,75015,Paris 15e,48.838487,2.305186,rue
+20 rue Carnot,75004,Paris 4e,48.854042,2.356841,code postal
+124 rue Oberkampf,75013,Paris 13e,48.830193,2.365001,code postal
+172 rue Mercière,92400,Courbevoie,48.897974,2.257057,code postal
+115 avenue de Clichy,92120,Montrouge,48.815929,2.316207,code postal
+168 rue Victor Hugo,94000,Créteil,48.784506,2.452976,code postal
+104 rue Lecourbe,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+52 rue Carnot,95100,Argenteuil,48.94801,2.249618,rue
+15 rue Oberkampf,91300,Massy,48.728133,2.269556,code postal
+97 cours Lafayette,75013,Paris 13e,48.830193,2.365001,code postal
+61 rue Carnot,78000,Versailles,48.805918,2.128351,rue
+57 rue Paul Bert,92700,Colombes,48.928048,2.246402,rue
+115 rue Mercière,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+147 avenue de Clichy,95100,Argenteuil,48.948465,2.248202,code postal
+169 rue des Écoles,78000,Versailles,48.802928,2.121128,code postal
+171 rue Garibaldi,75020,Paris 20e,48.863367,2.397152,code postal
+112 rue Sainte-Catherine,75018,Paris 18e,48.892045,2.348734,code postal
+143 rue des Martyrs,75012,Paris 12e,48.833494,2.415411,code postal
+117 rue Victor Hugo,95000,Cergy,49.04227,2.045547,code postal
+46 avenue de Clichy,75014,Paris 14e,48.830108,2.323026,code postal
+56 cours Lafayette,75006,Paris 6e,48.849268,2.330883,code postal
+154 avenue Jean Jaurès,75013,Paris 13e,48.830193,2.365001,code postal
+33 avenue Parmentier,93400,Saint-Ouen-sur-Seine,48.908709,2.330758,rue
+59 rue Paul Bert,75013,Paris 13e,48.826256,2.371332,rue
+19 avenue Parmentier,92000,Nanterre,48.898095,2.202314,code postal
+23 rue des Martyrs,78100,Saint-Germain-en-Laye,48.89399,2.082811,rue
+176 rue de la République,75004,Paris 4e,48.854042,2.356841,code postal
+138 rue Pasteur,92130,Issy-les-Moulineaux,48.820927,2.262163,rue
+86 rue Lecourbe,95000,Cergy,49.04227,2.045547,code postal
+30 rue des Écoles,92400,Courbevoie,48.897369,2.252691,rue
+126 cours Lafayette,92700,Colombes,48.922451,2.247799,code postal
+170 quai des Célestins,75004,Paris 4e,48.852418,2.360431,rue
+106 rue Carnot,75001,Paris 1er,48.859,2.347,code postal
+156 rue Gambetta,75014,Paris 14e,48.830108,2.323026,code postal
+94 rue des Halles,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+63 quai des Célestins,75005,Paris 5e,48.845277,2.350554,code postal
+1 quai des Célestins,75003,Paris 3e,48.862489,2.359316,code postal
+40 rue Victor Hugo,92120,Montrouge,48.813977,2.318665,rue
+24 rue Paul Bert,75003,Paris 3e,48.862489,2.359316,code postal
+110 rue Victor Hugo,75018,Paris 18e,48.892045,2.348734,code postal
+95 rue Saint-Antoine,92230,Gennevilliers,48.93113,2.294231,code postal
+9 rue de Belleville,75012,Paris 12e,48.833494,2.415411,code postal
+36 avenue Foch,75001,Paris 1er,48.859,2.347,code postal
+91 rue Oberkampf,75007,Paris 7e,48.853954,2.312864,code postal
+46 rue Gambetta,75015,Paris 15e,48.84162,2.295289,code postal
+44 rue du Général Leclerc,92200,Neuilly-sur-Seine,48.890631,2.261719,rue
+154 boulevard Voltaire,75008,Paris 8e,48.873707,2.3116,code postal
+107 rue des Halles,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+6 rue Saint-Antoine,92000,Nanterre,48.898095,2.202314,code postal
+72 rue du Faubourg Saint-Denis,94150,Rungis,48.749989,2.351473,code postal
+33 place du Marché,75015,Paris 15e,48.84162,2.295289,code postal
+52 avenue de la Gare,75009,Paris 9e,48.877008,2.337887,code postal
+122 place du Marché,75007,Paris 7e,48.853954,2.312864,code postal
+87 rue de la Roquette,94300,Vincennes,48.847279,2.437785,code postal
+132 avenue Parmentier,75015,Paris 15e,48.84162,2.295289,code postal
+51 rue Gambetta,91300,Massy,48.730594,2.275776,rue
+65 rue Nationale,75007,Paris 7e,48.853954,2.312864,code postal
+162 place du Marché,75008,Paris 8e,48.873707,2.3116,code postal
+122 rue Sainte-Catherine,93300,Aubervilliers,48.912878,2.386167,code postal
+118 rue de Vaugirard,75008,Paris 8e,48.873707,2.3116,code postal
+91 rue Gambetta,94300,Vincennes,48.847279,2.437785,code postal
+159 avenue Jean Jaurès,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+41 rue des Écoles,75005,Paris 5e,48.848899,2.347058,rue
+69 rue des Halles,92110,Clichy,48.90348,2.305118,code postal
+43 rue Oberkampf,92700,Colombes,48.922451,2.247799,code postal
+14 rue des Écoles,75020,Paris 20e,48.866044,2.395239,rue
+16 rue de la République,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+39 avenue Berthelot,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+150 rue Lecourbe,92300,Levallois-Perret,48.894215,2.286846,code postal
+108 cours Lafayette,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+11 cours Lafayette,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+135 rue de Belleville,75017,Paris 17e,48.887702,2.304844,code postal
+36 rue de Vaugirard,75016,Paris 16e,48.856305,2.267032,code postal
+101 avenue Jean Jaurès,92700,Colombes,48.933244,2.259388,rue
+12 quai des Célestins,75006,Paris 6e,48.849268,2.330883,code postal
+139 boulevard Voltaire,75005,Paris 5e,48.845277,2.350554,code postal
+38 rue Nationale,75009,Paris 9e,48.877008,2.337887,code postal
+126 avenue Foch,75003,Paris 3e,48.862489,2.359316,code postal
+133 rue Oberkampf,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+70 rue du Général Leclerc,92700,Colombes,48.922555,2.252612,rue
+98 rue Oberkampf,75019,Paris 19e,48.887252,2.387708,code postal
+68 rue du Faubourg Saint-Denis,75002,Paris 2e,48.867669,2.341157,code postal
+145 rue Paul Bert,75018,Paris 18e,48.892045,2.348734,code postal
+9 rue Pasteur,75007,Paris 7e,48.853954,2.312864,code postal
+54 boulevard Voltaire,92000,Nanterre,48.898095,2.202314,code postal
+15 rue Oberkampf,75011,Paris 11e,48.863304,2.368779,rue
+10 rue Lecourbe,91300,Massy,48.728133,2.269556,code postal
+91 avenue Berthelot,75019,Paris 19e,48.887252,2.387708,code postal
+99 rue des Martyrs,92000,Nanterre,48.898095,2.202314,code postal
+156 avenue de la Gare,92110,Clichy,48.90348,2.305118,code postal
+118 rue Saint-Antoine,75004,Paris 4e,48.854281,2.363827,rue
+93 rue de Vaugirard,75005,Paris 5e,48.845277,2.350554,code postal
+51 rue des Écoles,75015,Paris 15e,48.843068,2.279589,rue
+114 boulevard Voltaire,75005,Paris 5e,48.845277,2.350554,code postal
+96 avenue Berthelot,75005,Paris 5e,48.845277,2.350554,code postal
+76 rue de Paris,75007,Paris 7e,48.847556,2.318368,rue
+11 rue des Halles,75004,Paris 4e,48.854268,2.367231,rue
+152 rue Saint-Antoine,75007,Paris 7e,48.853954,2.312864,code postal
+39 rue Carnot,94300,Vincennes,48.841464,2.43341,rue
+137 avenue Parmentier,92120,Montrouge,48.815929,2.316207,code postal
+8 place du Marché,75005,Paris 5e,48.845277,2.350554,code postal
+60 rue de Vaugirard,94000,Créteil,48.784506,2.452976,code postal
+21 avenue Foch,75001,Paris 1er,48.859,2.347,code postal
+3 rue Garibaldi,75009,Paris 9e,48.877008,2.337887,code postal
+138 rue des Écoles,92300,Levallois-Perret,48.894215,2.286846,code postal
+137 rue des Écoles,92400,Courbevoie,48.900661,2.232142,rue
+123 quai des Célestins,75003,Paris 3e,48.862489,2.359316,code postal
+3 rue du Faubourg Saint-Denis,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+43 rue de Belleville,75006,Paris 6e,48.849268,2.330883,code postal
+45 avenue Foch,75014,Paris 14e,48.830108,2.323026,code postal
+66 rue des Halles,75005,Paris 5e,48.845277,2.350554,code postal
+119 rue des Écoles,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+107 rue du Faubourg Saint-Denis,75013,Paris 13e,48.830193,2.365001,code postal
+3 rue de Vaugirard,75008,Paris 8e,48.873707,2.3116,code postal
+38 rue Gambetta,75016,Paris 16e,48.856305,2.267032,code postal
+139 rue du Faubourg Saint-Denis,75020,Paris 20e,48.863367,2.397152,code postal
+39 rue Oberkampf,75003,Paris 3e,48.862489,2.359316,code postal
+178 rue Saint-Antoine,75011,Paris 11e,48.852893,2.376364,rue
+76 avenue de la Gare,92400,Courbevoie,48.901885,2.252568,rue
+87 rue Gambetta,75010,Paris 10e,48.876064,2.362272,code postal
+86 rue Paul Bert,75001,Paris 1er,48.859,2.347,code postal
+105 rue Lecourbe,75006,Paris 6e,48.849268,2.330883,code postal
+139 rue de Vaugirard,75002,Paris 2e,48.867669,2.341157,code postal
+134 avenue Foch,95000,Cergy,49.04227,2.045547,code postal
+24 rue Carnot,92230,Gennevilliers,48.930388,2.29443,rue
+14 rue Sainte-Catherine,92110,Clichy,48.90348,2.305118,code postal
+65 rue Pasteur,75011,Paris 11e,48.862203,2.375484,rue
+169 rue de la République,75007,Paris 7e,48.853954,2.312864,code postal
+178 rue Garibaldi,92800,Puteaux,48.884156,2.237199,code postal
+171 quai des Célestins,93100,Montreuil,48.863728,2.449364,code postal
+15 rue de la Roquette,75014,Paris 14e,48.840175,2.324086,rue
+165 avenue Berthelot,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+144 boulevard Voltaire,75015,Paris 15e,48.84162,2.295289,code postal
+23 rue Carnot,92230,Gennevilliers,48.930388,2.29443,rue
+176 rue du Faubourg Saint-Denis,92110,Clichy,48.90348,2.305118,code postal
+40 rue Gambetta,75020,Paris 20e,48.86484,2.397598,rue
+124 avenue Jean Jaurès,75002,Paris 2e,48.867669,2.341157,code postal
+174 rue du Général Leclerc,94300,Vincennes,48.847279,2.437785,code postal
+11 avenue Berthelot,75003,Paris 3e,48.862489,2.359316,code postal
+173 cours Lafayette,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+56 rue Gambetta,75016,Paris 16e,48.856305,2.267032,code postal
+97 avenue Berthelot,94000,Créteil,48.784506,2.452976,code postal
+178 rue des Écoles,75012,Paris 12e,48.833494,2.415411,code postal
+10 avenue de Clichy,93400,Saint-Ouen-sur-Seine,48.907404,2.322887,rue
+46 quai des Célestins,75004,Paris 4e,48.853386,2.358188,rue
+162 avenue de la Gare,75005,Paris 5e,48.845277,2.350554,code postal
+90 cours Lafayette,75003,Paris 3e,48.862489,2.359316,code postal
+84 rue du Général Leclerc,75007,Paris 7e,48.853954,2.312864,code postal
+48 rue Carnot,93400,Saint-Ouen-sur-Seine,48.901921,2.331574,rue
+54 rue de la République,75001,Paris 1er,48.859,2.347,code postal
+122 rue de Vaugirard,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+109 rue des Écoles,75019,Paris 19e,48.887252,2.387708,code postal
+42 rue des Martyrs,93200,Saint-Denis,48.937483,2.361503,code postal
+3 rue des Martyrs,75004,Paris 4e,48.854042,2.356841,code postal
+39 rue Carnot,92700,Colombes,48.917787,2.254381,rue
+29 rue Lecourbe,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+31 avenue Berthelot,75016,Paris 16e,48.856305,2.267032,code postal
+134 avenue de Clichy,75002,Paris 2e,48.867669,2.341157,code postal
+26 boulevard Voltaire,75007,Paris 7e,48.853954,2.312864,code postal
+17 rue Saint-Antoine,75018,Paris 18e,48.883681,2.337844,rue
+20 rue Nationale,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+96 avenue Jean Jaurès,92500,Rueil-Malmaison,48.877852,2.178657,rue
+48 rue Paul Bert,92120,Montrouge,48.817042,2.310298,rue
+101 rue Sainte-Catherine,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+165 rue Saint-Antoine,75017,Paris 17e,48.887702,2.304844,code postal
+74 rue Mercière,75014,Paris 14e,48.830108,2.323026,code postal
+61 avenue Foch,75020,Paris 20e,48.863367,2.397152,code postal
+145 rue du Général Leclerc,92110,Clichy,48.904089,2.312439,rue
+115 rue Garibaldi,75006,Paris 6e,48.849268,2.330883,code postal
+6 cours Lafayette,75002,Paris 2e,48.867669,2.341157,code postal
+139 quai des Célestins,92120,Montrouge,48.815929,2.316207,code postal
+171 rue de Paris,75016,Paris 16e,48.848808,2.274783,rue
+44 rue Lecourbe,93000,Bobigny,48.907365,2.443342,code postal
+96 rue de Vaugirard,75005,Paris 5e,48.845277,2.350554,code postal
+159 rue de Belleville,75019,Paris 19e,48.875529,2.391129,rue
+169 rue des Martyrs,75001,Paris 1er,48.859,2.347,code postal
+39 place du Marché,75009,Paris 9e,48.877008,2.337887,code postal
+171 rue Pasteur,75014,Paris 14e,48.830108,2.323026,code postal
+163 rue Saint-Antoine,75015,Paris 15e,48.84162,2.295289,code postal
+25 rue Garibaldi,95000,Cergy,49.04227,2.045547,code postal
+88 rue Gambetta,93300,Aubervilliers,48.912878,2.386167,code postal
+113 rue du Faubourg Saint-Denis,75009,Paris 9e,48.877008,2.337887,code postal
+103 rue Paul Bert,75017,Paris 17e,48.887702,2.304844,code postal
+153 rue Paul Bert,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+9 rue du Général Leclerc,75005,Paris 5e,48.845277,2.350554,code postal
+85 avenue Parmentier,75017,Paris 17e,48.887702,2.304844,code postal
+140 quai des Célestins,75007,Paris 7e,48.853954,2.312864,code postal
+41 rue du Faubourg Saint-Denis,75019,Paris 19e,48.887252,2.387708,code postal
+52 rue de la Roquette,92120,Montrouge,48.815929,2.316207,code postal
+123 avenue Jean Jaurès,93000,Bobigny,48.905094,2.438934,rue
+33 rue Sainte-Catherine,75014,Paris 14e,48.830108,2.323026,code postal
+45 rue de Vaugirard,93000,Bobigny,48.907365,2.443342,code postal
+137 rue Paul Bert,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+138 quai des Célestins,75005,Paris 5e,48.845277,2.350554,code postal
+143 rue des Martyrs,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+96 rue des Halles,75017,Paris 17e,48.882878,2.317506,rue
+97 rue Carnot,75005,Paris 5e,48.845277,2.350554,code postal
+49 rue de Paris,75020,Paris 20e,48.853789,2.402177,rue
+163 avenue de Clichy,75016,Paris 16e,48.856305,2.267032,code postal
+104 place du Marché,75018,Paris 18e,48.892045,2.348734,code postal
+5 rue Pasteur,75003,Paris 3e,48.861849,2.361034,rue
+131 avenue Parmentier,75006,Paris 6e,48.849268,2.330883,code postal
+1 rue Pasteur,75010,Paris 10e,48.876064,2.362272,code postal
+174 rue de Belleville,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+119 rue Oberkampf,75010,Paris 10e,48.876064,2.362272,code postal
+85 avenue Foch,75018,Paris 18e,48.892045,2.348734,code postal
+19 rue du Faubourg Saint-Denis,75010,Paris 10e,48.870447,2.3529,rue
+180 rue Saint-Antoine,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+120 rue Paul Bert,75015,Paris 15e,48.84162,2.295289,code postal
+133 rue Oberkampf,75001,Paris 1er,48.859,2.347,code postal
+46 avenue de Clichy,75015,Paris 15e,48.84162,2.295289,code postal
+70 quai des Célestins,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+35 rue de la Roquette,75018,Paris 18e,48.892045,2.348734,code postal
+7 rue de Paris,93200,Saint-Denis,48.937483,2.361503,code postal
+30 avenue Parmentier,91300,Massy,48.728133,2.269556,code postal
+66 rue du Général Leclerc,94200,Ivry-sur-Seine,48.811807,2.380293,rue
+158 rue Garibaldi,75012,Paris 12e,48.833494,2.415411,code postal
+88 rue Mercière,75015,Paris 15e,48.84162,2.295289,code postal
+66 avenue Berthelot,75011,Paris 11e,48.860162,2.381844,code postal
+157 rue Nationale,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+105 rue des Martyrs,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+16 rue de la Roquette,75002,Paris 2e,48.867854,2.341007,rue
+160 avenue Berthelot,92700,Colombes,48.922451,2.247799,code postal
+130 rue Paul Bert,75012,Paris 12e,48.833494,2.415411,code postal
+65 rue des Halles,75004,Paris 4e,48.854042,2.356841,code postal
+84 quai des Célestins,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+19 rue de Vaugirard,78000,Versailles,48.802928,2.121128,code postal
+145 rue de la République,75004,Paris 4e,48.854042,2.356841,code postal
+134 rue de la Roquette,92800,Puteaux,48.884156,2.237199,code postal
+79 cours Lafayette,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+120 quai des Célestins,75012,Paris 12e,48.833494,2.415411,code postal
+41 rue du Faubourg Saint-Denis,75005,Paris 5e,48.845277,2.350554,code postal
+129 rue Sainte-Catherine,92230,Gennevilliers,48.93113,2.294231,code postal
+128 avenue Foch,75013,Paris 13e,48.830193,2.365001,code postal
+79 rue Carnot,92400,Courbevoie,48.894314,2.24607,rue
+68 rue Gambetta,75009,Paris 9e,48.877008,2.337887,code postal
+140 place du Marché,92300,Levallois-Perret,48.894215,2.286846,code postal
+56 rue Saint-Antoine,75015,Paris 15e,48.84162,2.295289,code postal
+35 rue de la Roquette,78100,Saint-Germain-en-Laye,48.899661,2.08895,rue
+171 avenue de Clichy,75017,Paris 17e,48.892474,2.316661,rue
+92 cours Lafayette,75006,Paris 6e,48.849268,2.330883,code postal
+171 rue Sainte-Catherine,75019,Paris 19e,48.887252,2.387708,code postal
+94 rue du Faubourg Saint-Denis,75016,Paris 16e,48.856305,2.267032,code postal
+152 avenue de Clichy,75016,Paris 16e,48.856305,2.267032,code postal
+94 rue Lecourbe,92230,Gennevilliers,48.93113,2.294231,code postal
+132 rue Sainte-Catherine,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+165 rue de la Roquette,75018,Paris 18e,48.892045,2.348734,code postal
+119 rue de Belleville,94000,Créteil,48.784506,2.452976,code postal
+18 rue des Halles,75009,Paris 9e,48.877008,2.337887,code postal
+29 place du Marché,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+86 rue Gambetta,75020,Paris 20e,48.869808,2.402906,rue
+133 rue Carnot,75014,Paris 14e,48.826641,2.313606,rue
+140 rue Saint-Antoine,92800,Puteaux,48.884156,2.237199,code postal
+121 rue Paul Bert,75002,Paris 2e,48.867669,2.341157,code postal
+95 rue Oberkampf,78000,Versailles,48.802928,2.121128,code postal
+122 cours Lafayette,93000,Bobigny,48.907365,2.443342,code postal
+123 rue des Martyrs,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+146 rue Nationale,75001,Paris 1er,48.859,2.347,code postal
+43 rue de Belleville,92110,Clichy,48.90348,2.305118,code postal
+92 rue de Paris,95100,Argenteuil,48.948465,2.248202,code postal
+41 rue des Écoles,75010,Paris 10e,48.874645,2.361148,rue
+134 rue des Écoles,75002,Paris 2e,48.867669,2.341157,code postal
+140 rue Mercière,75001,Paris 1er,48.859,2.347,code postal
+107 rue Garibaldi,93400,Saint-Ouen-sur-Seine,48.904726,2.330426,rue
+22 avenue de Clichy,75007,Paris 7e,48.853954,2.312864,code postal
+116 rue Sainte-Catherine,75006,Paris 6e,48.849268,2.330883,code postal
+106 rue Gambetta,75019,Paris 19e,48.887252,2.387708,code postal
+36 rue des Martyrs,92800,Puteaux,48.884156,2.237199,code postal
+113 rue des Martyrs,75007,Paris 7e,48.853954,2.312864,code postal
+40 rue de la Roquette,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+95 rue Garibaldi,92000,Nanterre,48.898095,2.202314,code postal
+173 rue de la Roquette,75004,Paris 4e,48.854042,2.356841,code postal
+4 avenue Parmentier,94400,Vitry-sur-Seine,48.80156,2.405401,rue
+173 rue de la Roquette,75008,Paris 8e,48.873707,2.3116,code postal
+79 rue Carnot,75001,Paris 1er,48.859,2.347,code postal
+119 avenue Foch,75015,Paris 15e,48.84162,2.295289,code postal
+105 rue du Faubourg Saint-Denis,75004,Paris 4e,48.854042,2.356841,code postal
+173 rue Mercière,75012,Paris 12e,48.833494,2.415411,code postal
+51 boulevard Voltaire,92230,Gennevilliers,48.93113,2.294231,code postal
+156 avenue de la Gare,92800,Puteaux,48.884156,2.237199,code postal
+74 rue Saint-Antoine,75007,Paris 7e,48.853954,2.312864,code postal
+24 rue Mercière,92300,Levallois-Perret,48.894215,2.286846,code postal
+156 rue Oberkampf,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+55 rue Saint-Antoine,75008,Paris 8e,48.873707,2.3116,code postal
+143 rue Sainte-Catherine,75013,Paris 13e,48.830193,2.365001,code postal
+44 rue Victor Hugo,93500,Pantin,48.894241,2.406703,rue
+94 rue de la République,75003,Paris 3e,48.867022,2.363415,rue
+38 rue Garibaldi,75019,Paris 19e,48.887252,2.387708,code postal
+153 boulevard Voltaire,75011,Paris 11e,48.855295,2.384653,rue
+154 avenue Parmentier,75015,Paris 15e,48.84162,2.295289,code postal
+105 rue Victor Hugo,75015,Paris 15e,48.84162,2.295289,code postal
+180 rue de Vaugirard,78000,Versailles,48.802928,2.121128,code postal
+123 rue Pasteur,94150,Rungis,48.747739,2.344932,rue
+95 cours Lafayette,75007,Paris 7e,48.853954,2.312864,code postal
+138 rue Saint-Antoine,75005,Paris 5e,48.845277,2.350554,code postal
+35 rue de la République,75008,Paris 8e,48.873707,2.3116,code postal
+155 rue Lecourbe,94000,Créteil,48.784506,2.452976,code postal
+135 avenue de la Gare,75017,Paris 17e,48.876188,2.28858,rue
+173 rue des Écoles,93500,Pantin,48.900267,2.409457,code postal
+87 avenue Jean Jaurès,75016,Paris 16e,48.856305,2.267032,code postal
+12 rue Paul Bert,95100,Argenteuil,48.949154,2.244006,rue
+120 rue de la République,93000,Bobigny,48.906777,2.433319,rue
+40 rue des Halles,75004,Paris 4e,48.855664,2.367376,rue
+135 avenue Foch,93300,Aubervilliers,48.912878,2.386167,code postal
+76 rue Paul Bert,92800,Puteaux,48.880847,2.234476,rue
+109 rue Saint-Antoine,75016,Paris 16e,48.856305,2.267032,code postal
+142 rue Sainte-Catherine,92000,Nanterre,48.898095,2.202314,code postal
+138 rue Mercière,92230,Gennevilliers,48.93113,2.294231,code postal
+56 cours Lafayette,75014,Paris 14e,48.830108,2.323026,code postal
+28 rue des Halles,75019,Paris 19e,48.887252,2.387708,code postal
+156 rue des Écoles,92110,Clichy,48.90348,2.305118,code postal
+115 rue Pasteur,92130,Issy-les-Moulineaux,48.820927,2.262163,rue
+171 rue Sainte-Catherine,75002,Paris 2e,48.867669,2.341157,code postal
+164 rue Garibaldi,75007,Paris 7e,48.853954,2.312864,code postal
+10 avenue Berthelot,92400,Courbevoie,48.897351,2.239628,rue
+99 avenue Jean Jaurès,75014,Paris 14e,48.830108,2.323026,code postal
+150 rue Paul Bert,75010,Paris 10e,48.876064,2.362272,code postal
+28 place du Marché,93300,Aubervilliers,48.912878,2.386167,code postal
+3 avenue de Clichy,75015,Paris 15e,48.84162,2.295289,code postal
+167 rue Oberkampf,75003,Paris 3e,48.862489,2.359316,code postal
+177 rue de Vaugirard,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+2 cours Lafayette,92400,Courbevoie,48.897974,2.257057,code postal
+148 avenue Foch,75006,Paris 6e,48.849268,2.330883,code postal
+112 rue Pasteur,92600,Asnières-sur-Seine,48.905587,2.284886,rue
+129 rue de la République,91000,Évry-Courcouronnes,48.632715,2.446891,rue
+141 rue Lecourbe,92400,Courbevoie,48.897974,2.257057,code postal
+85 rue Nationale,75006,Paris 6e,48.849268,2.330883,code postal
+164 avenue de la Gare,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+147 rue de Vaugirard,75012,Paris 12e,48.833494,2.415411,code postal
+56 avenue Berthelot,75002,Paris 2e,48.867669,2.341157,code postal
+117 rue de Vaugirard,92300,Levallois-Perret,48.894215,2.286846,code postal
+92 avenue de Clichy,75016,Paris 16e,48.856305,2.267032,code postal
+98 rue Saint-Antoine,92110,Clichy,48.90348,2.305118,code postal
+176 rue de la Roquette,75017,Paris 17e,48.887702,2.304844,code postal
+51 avenue de Clichy,93100,Montreuil,48.863728,2.449364,code postal
+35 avenue Jean Jaurès,93000,Bobigny,48.907247,2.438449,rue
+32 rue Saint-Antoine,75020,Paris 20e,48.863367,2.397152,code postal
+111 avenue de la Gare,75002,Paris 2e,48.867669,2.341157,code postal
+72 rue Saint-Antoine,75013,Paris 13e,48.830193,2.365001,code postal
+107 rue de Vaugirard,93000,Bobigny,48.907365,2.443342,code postal
+111 rue Mercière,93200,Saint-Denis,48.937483,2.361503,code postal
+175 rue de la République,75020,Paris 20e,48.863367,2.397152,code postal
+171 rue de Paris,75002,Paris 2e,48.865416,2.350374,rue
+134 quai des Célestins,75005,Paris 5e,48.845277,2.350554,code postal
+160 rue Nationale,75016,Paris 16e,48.856305,2.267032,code postal
+143 rue Nationale,94150,Rungis,48.749989,2.351473,code postal
+23 quai des Célestins,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+169 rue Mercière,75020,Paris 20e,48.863367,2.397152,code postal
+32 avenue de la Gare,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+124 rue Oberkampf,75002,Paris 2e,48.867669,2.341157,code postal
+95 avenue Jean Jaurès,75008,Paris 8e,48.873707,2.3116,code postal
+136 avenue Berthelot,75003,Paris 3e,48.862489,2.359316,code postal
+174 rue Pasteur,75009,Paris 9e,48.877008,2.337887,code postal
+24 avenue Foch,75009,Paris 9e,48.877008,2.337887,code postal
+120 rue des Écoles,94300,Vincennes,48.847279,2.437785,code postal
+32 rue Victor Hugo,92110,Clichy,48.90348,2.305118,code postal
+84 rue de Belleville,75008,Paris 8e,48.873707,2.3116,code postal
+83 rue de Paris,75015,Paris 15e,48.84455,2.28464,rue
+97 rue Lecourbe,92230,Gennevilliers,48.93113,2.294231,code postal
+70 rue du Faubourg Saint-Denis,75012,Paris 12e,48.851748,2.373868,rue
+93 rue des Écoles,91300,Massy,48.729096,2.254434,rue
+128 rue Garibaldi,75008,Paris 8e,48.873707,2.3116,code postal
+50 place du Marché,75007,Paris 7e,48.853954,2.312864,code postal
+143 rue de Belleville,75009,Paris 9e,48.877008,2.337887,code postal
+135 rue Mercière,75020,Paris 20e,48.863367,2.397152,code postal
+47 rue de Belleville,75016,Paris 16e,48.856305,2.267032,code postal
+43 rue de Vaugirard,94150,Rungis,48.749989,2.351473,code postal
+99 avenue Berthelot,75010,Paris 10e,48.876064,2.362272,code postal
+44 rue du Faubourg Saint-Denis,75001,Paris 1er,48.860587,2.34862,rue
+10 cours Lafayette,92700,Colombes,48.914033,2.231463,rue
+57 rue Garibaldi,75016,Paris 16e,48.856305,2.267032,code postal
+51 boulevard Voltaire,75002,Paris 2e,48.867669,2.341157,code postal
+179 rue de la République,75012,Paris 12e,48.833494,2.415411,code postal
+35 rue Pasteur,75003,Paris 3e,48.863087,2.358733,rue
+77 avenue de la Gare,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+167 avenue Berthelot,75004,Paris 4e,48.854042,2.356841,code postal
+96 rue Saint-Antoine,75001,Paris 1er,48.866106,2.33545,rue
+22 boulevard Voltaire,75003,Paris 3e,48.862489,2.359316,code postal
+106 rue du Faubourg Saint-Denis,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+51 rue Nationale,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+74 rue Garibaldi,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+36 quai des Célestins,92110,Clichy,48.90348,2.305118,code postal
+116 avenue de Clichy,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+99 rue Gambetta,75003,Paris 3e,48.862489,2.359316,code postal
+159 rue Sainte-Catherine,92400,Courbevoie,48.897974,2.257057,code postal
+89 rue de la Roquette,75015,Paris 15e,48.84162,2.295289,code postal
+47 rue Nationale,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+131 rue Paul Bert,92130,Issy-les-Moulineaux,48.820499,2.256402,rue
+15 avenue Jean Jaurès,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+141 rue Gambetta,75011,Paris 11e,48.860162,2.381844,code postal
+50 rue de Paris,75001,Paris 1er,48.86599,2.339342,rue
+128 avenue de la Gare,78000,Versailles,48.802928,2.121128,code postal
+111 rue Oberkampf,75016,Paris 16e,48.856305,2.267032,code postal
+59 rue Saint-Antoine,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+51 rue Pasteur,75003,Paris 3e,48.862489,2.359316,code postal
+3 rue de Vaugirard,75010,Paris 10e,48.876064,2.362272,code postal
+180 rue Paul Bert,93200,Saint-Denis,48.937483,2.361503,code postal
+178 rue de Paris,75010,Paris 10e,48.875118,2.351868,rue
+29 rue Mercière,75009,Paris 9e,48.877008,2.337887,code postal
+147 rue Nationale,75002,Paris 2e,48.867669,2.341157,code postal
+158 rue Garibaldi,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+81 avenue Foch,92120,Montrouge,48.815929,2.316207,code postal
+1 avenue Foch,91300,Massy,48.728133,2.269556,code postal
+63 boulevard Voltaire,92800,Puteaux,48.884156,2.237199,code postal
+95 rue Lecourbe,75007,Paris 7e,48.853954,2.312864,code postal
+11 avenue Jean Jaurès,93400,Saint-Ouen-sur-Seine,48.911813,2.335181,rue
+102 avenue Parmentier,75008,Paris 8e,48.873707,2.3116,code postal
+157 rue Garibaldi,75006,Paris 6e,48.849268,2.330883,code postal
+104 rue des Écoles,75018,Paris 18e,48.892045,2.348734,code postal
+121 avenue Parmentier,95100,Argenteuil,48.941962,2.224538,rue
+82 rue Gambetta,75008,Paris 8e,48.873707,2.3116,code postal
+8 rue Sainte-Catherine,92700,Colombes,48.922451,2.247799,code postal
+168 avenue de la Gare,75009,Paris 9e,48.877008,2.337887,code postal
+146 rue de la Roquette,92400,Courbevoie,48.897974,2.257057,code postal
+120 avenue de la Gare,95000,Cergy,49.035458,2.080115,rue
+82 rue Victor Hugo,75005,Paris 5e,48.845277,2.350554,code postal
+143 rue des Martyrs,75009,Paris 9e,48.879163,2.339856,rue
+43 avenue de la Gare,92400,Courbevoie,48.896453,2.237979,rue
+37 boulevard Voltaire,75013,Paris 13e,48.830193,2.365001,code postal
+105 rue des Halles,94150,Rungis,48.757251,2.347934,rue
+166 rue Gambetta,92400,Courbevoie,48.893583,2.247373,rue
+53 avenue Berthelot,75003,Paris 3e,48.862489,2.359316,code postal
+56 rue Garibaldi,75010,Paris 10e,48.876064,2.362272,code postal
+11 avenue Jean Jaurès,93100,Montreuil,48.862489,2.442318,rue
+149 rue Carnot,75011,Paris 11e,48.865337,2.366259,rue
+124 rue Lecourbe,75011,Paris 11e,48.860162,2.381844,code postal
+142 rue des Martyrs,75003,Paris 3e,48.862489,2.359316,code postal
+158 avenue Jean Jaurès,75012,Paris 12e,48.833494,2.415411,code postal
+176 rue de Paris,75014,Paris 14e,48.832696,2.314519,rue
+46 rue des Martyrs,75001,Paris 1er,48.859,2.347,code postal
+136 rue du Faubourg Saint-Denis,75012,Paris 12e,48.850506,2.38138,rue
+78 avenue Foch,75002,Paris 2e,48.867669,2.341157,code postal
+148 rue des Écoles,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+160 rue de Vaugirard,92700,Colombes,48.922451,2.247799,code postal
+10 quai des Célestins,92800,Puteaux,48.884156,2.237199,code postal
+4 rue Victor Hugo,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+164 rue de Paris,75019,Paris 19e,48.88954,2.378193,rue
+137 rue Lecourbe,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+157 rue de la République,75014,Paris 14e,48.830108,2.323026,code postal
+69 rue de Belleville,75011,Paris 11e,48.870564,2.37826,rue
+34 rue de Vaugirard,92700,Colombes,48.922451,2.247799,code postal
+136 avenue Parmentier,78000,Versailles,48.802928,2.121128,code postal
+40 rue des Écoles,92130,Issy-les-Moulineaux,48.822385,2.265387,rue
+4 rue des Halles,75006,Paris 6e,48.849268,2.330883,code postal
+21 avenue de la Gare,75011,Paris 11e,48.866127,2.370791,rue
+75 rue Victor Hugo,75012,Paris 12e,48.833494,2.415411,code postal
+124 quai des Célestins,75006,Paris 6e,48.849268,2.330883,code postal
+27 rue de Belleville,75020,Paris 20e,48.874663,2.391208,rue
+13 avenue de Clichy,91300,Massy,48.728133,2.269556,code postal
+158 avenue Berthelot,93100,Montreuil,48.863728,2.449364,code postal
+151 rue de la Roquette,92230,Gennevilliers,48.93113,2.294231,code postal
+162 place du Marché,78000,Versailles,48.802928,2.121128,code postal
+8 rue du Général Leclerc,92300,Levallois-Perret,48.892459,2.285244,rue
+95 avenue de la Gare,75008,Paris 8e,48.873707,2.3116,code postal
+178 rue Victor Hugo,92400,Courbevoie,48.894648,2.258542,rue
+117 avenue de Clichy,75014,Paris 14e,48.830108,2.323026,code postal
+99 rue de Vaugirard,75003,Paris 3e,48.862489,2.359316,code postal
+58 rue Nationale,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+173 avenue de Clichy,75006,Paris 6e,48.849268,2.330883,code postal
+51 avenue de Clichy,75014,Paris 14e,48.830108,2.323026,code postal
+135 rue Carnot,93200,Saint-Denis,48.937483,2.361503,code postal
+40 boulevard Voltaire,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+79 rue de Vaugirard,93100,Montreuil,48.863728,2.449364,code postal
+167 rue de la Roquette,75015,Paris 15e,48.84162,2.295289,code postal
+93 quai des Célestins,93000,Bobigny,48.907365,2.443342,code postal
+88 avenue Parmentier,75002,Paris 2e,48.867669,2.341157,code postal
+81 rue Oberkampf,95000,Cergy,49.04227,2.045547,code postal
+99 avenue Parmentier,75013,Paris 13e,48.830193,2.365001,code postal
+124 rue de Vaugirard,75012,Paris 12e,48.833494,2.415411,code postal
+38 rue Garibaldi,75013,Paris 13e,48.830193,2.365001,code postal
+27 avenue Foch,78000,Versailles,48.802928,2.121128,code postal
+109 rue Carnot,94300,Vincennes,48.841464,2.43341,rue
+172 rue Nationale,95100,Argenteuil,48.948465,2.248202,code postal
+54 avenue Jean Jaurès,95100,Argenteuil,48.939852,2.233944,rue
+72 avenue Berthelot,75009,Paris 9e,48.877008,2.337887,code postal
+166 rue du Faubourg Saint-Denis,75017,Paris 17e,48.887702,2.304844,code postal
+132 rue de Vaugirard,75002,Paris 2e,48.867669,2.341157,code postal
+119 avenue Berthelot,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+2 rue Gambetta,93500,Pantin,48.888279,2.411402,rue
+102 rue du Faubourg Saint-Denis,75006,Paris 6e,48.849268,2.330883,code postal
+32 rue des Martyrs,75017,Paris 17e,48.88904,2.319699,rue
+156 rue Garibaldi,75011,Paris 11e,48.860162,2.381844,code postal
+57 rue des Halles,75020,Paris 20e,48.854125,2.402654,rue
+6 rue de Belleville,92000,Nanterre,48.898095,2.202314,code postal
+176 rue Lecourbe,75001,Paris 1er,48.859,2.347,code postal
+160 rue Saint-Antoine,75011,Paris 11e,48.852893,2.376364,rue
+38 avenue Foch,75006,Paris 6e,48.849268,2.330883,code postal
+172 avenue Parmentier,92130,Issy-les-Moulineaux,48.82921,2.28107,rue
+172 rue Lecourbe,92120,Montrouge,48.815929,2.316207,code postal
+69 cours Lafayette,75016,Paris 16e,48.856305,2.267032,code postal
+160 rue Saint-Antoine,92300,Levallois-Perret,48.894215,2.286846,code postal
+177 quai des Célestins,92400,Courbevoie,48.897974,2.257057,code postal
+50 rue de Paris,75008,Paris 8e,48.878971,2.322289,rue
+140 rue des Halles,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+30 rue Mercière,75018,Paris 18e,48.892045,2.348734,code postal
+16 avenue Parmentier,78000,Versailles,48.802928,2.121128,code postal
+169 rue de Belleville,75008,Paris 8e,48.873707,2.3116,code postal
+9 rue Garibaldi,75014,Paris 14e,48.830108,2.323026,code postal
+63 rue Garibaldi,93300,Aubervilliers,48.912878,2.386167,code postal
+45 avenue de la Gare,75005,Paris 5e,48.845277,2.350554,code postal
+154 rue Paul Bert,75016,Paris 16e,48.856305,2.267032,code postal
+1 rue de Paris,75010,Paris 10e,48.874358,2.355111,rue
+145 rue Oberkampf,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+28 place du Marché,92000,Nanterre,48.889872,2.194993,rue
+29 avenue Jean Jaurès,75001,Paris 1er,48.859,2.347,code postal
+178 avenue de Clichy,92230,Gennevilliers,48.93113,2.294231,code postal
+169 rue Gambetta,93300,Aubervilliers,48.912878,2.386167,code postal
+9 rue de Paris,75009,Paris 9e,48.882336,2.331103,rue
+136 rue de Paris,75005,Paris 5e,48.845277,2.350554,code postal
+31 boulevard Voltaire,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+13 rue des Écoles,94150,Rungis,48.751839,2.355765,rue
+174 rue du Général Leclerc,94000,Créteil,48.787464,2.468233,rue
+177 quai des Célestins,75013,Paris 13e,48.830193,2.365001,code postal
+170 rue de Paris,75003,Paris 3e,48.866457,2.361764,rue
+15 rue Mercière,75004,Paris 4e,48.854042,2.356841,code postal
+18 rue Gambetta,75006,Paris 6e,48.849268,2.330883,code postal
+166 avenue Parmentier,92200,Neuilly-sur-Seine,48.884018,2.281607,rue
+89 rue de Vaugirard,93100,Montreuil,48.863728,2.449364,code postal
+10 rue Carnot,75017,Paris 17e,48.875589,2.293743,rue
+69 rue du Faubourg Saint-Denis,93000,Bobigny,48.907365,2.443342,code postal
+153 rue Gambetta,75002,Paris 2e,48.867669,2.341157,code postal
+139 rue de Paris,91300,Massy,48.723223,2.264073,rue
+132 rue de Paris,93200,Saint-Denis,48.937483,2.361503,code postal
+64 avenue Berthelot,75019,Paris 19e,48.887252,2.387708,code postal
+175 rue Victor Hugo,92110,Clichy,48.90348,2.305118,code postal
+19 rue de Paris,75008,Paris 8e,48.879637,2.319494,rue
+135 rue de Belleville,92300,Levallois-Perret,48.894215,2.286846,code postal
+158 rue du Général Leclerc,75006,Paris 6e,48.849268,2.330883,code postal
+87 place du Marché,75005,Paris 5e,48.845277,2.350554,code postal
+109 rue de la République,75002,Paris 2e,48.867669,2.341157,code postal
+46 rue de Paris,75006,Paris 6e,48.848741,2.328502,rue
+161 avenue de la Gare,94200,Ivry-sur-Seine,48.815092,2.392485,rue
+93 avenue de Clichy,75006,Paris 6e,48.849268,2.330883,code postal
+136 place du Marché,92120,Montrouge,48.815929,2.316207,code postal
+157 rue Garibaldi,75003,Paris 3e,48.862489,2.359316,code postal
+89 avenue Parmentier,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+14 rue des Halles,92400,Courbevoie,48.897185,2.251486,rue
+83 rue Garibaldi,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+89 rue de Paris,75007,Paris 7e,48.860204,2.323832,rue
+138 place du Marché,93500,Pantin,48.900267,2.409457,code postal
+31 rue des Martyrs,75004,Paris 4e,48.854042,2.356841,code postal
+109 rue de Paris,75015,Paris 15e,48.843698,2.286743,rue
+67 avenue Foch,75007,Paris 7e,48.853954,2.312864,code postal
+82 rue de la République,75015,Paris 15e,48.84162,2.295289,code postal
+168 rue Paul Bert,92120,Montrouge,48.817042,2.310298,rue
+92 rue des Halles,92500,Rueil-Malmaison,48.871569,2.208915,rue
+123 cours Lafayette,93500,Pantin,48.900267,2.409457,code postal
+147 rue de Vaugirard,91300,Massy,48.728133,2.269556,code postal
+154 rue de la Roquette,75008,Paris 8e,48.873707,2.3116,code postal
+118 avenue Jean Jaurès,75013,Paris 13e,48.830193,2.365001,code postal
+179 rue du Faubourg Saint-Denis,75009,Paris 9e,48.877008,2.337887,code postal
+123 rue Oberkampf,92000,Nanterre,48.898095,2.202314,code postal
+9 rue Saint-Antoine,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+28 rue de Belleville,75014,Paris 14e,48.830108,2.323026,code postal
+56 rue de Paris,93200,Saint-Denis,48.937483,2.361503,code postal
+54 avenue Jean Jaurès,75001,Paris 1er,48.859,2.347,code postal
+50 rue Gambetta,75002,Paris 2e,48.865486,2.348161,rue
+78 rue Gambetta,94400,Vitry-sur-Seine,48.798837,2.402329,rue
+32 rue de la Roquette,75011,Paris 11e,48.854251,2.37141,rue
+34 rue du Faubourg Saint-Denis,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+92 rue Saint-Antoine,75010,Paris 10e,48.876064,2.362272,code postal
+45 rue Gambetta,75001,Paris 1er,48.859,2.347,code postal
+103 avenue Parmentier,94300,Vincennes,48.847279,2.437785,code postal
+64 boulevard Voltaire,75010,Paris 10e,48.876064,2.362272,code postal
+112 rue des Martyrs,75011,Paris 11e,48.860162,2.381844,code postal
+62 quai des Célestins,75018,Paris 18e,48.892045,2.348734,code postal
+176 rue de Belleville,75016,Paris 16e,48.856305,2.267032,code postal
+44 rue de la République,94200,Ivry-sur-Seine,48.804489,2.394911,rue
+74 rue Mercière,94000,Créteil,48.784506,2.452976,code postal
+50 rue Gambetta,75016,Paris 16e,48.856305,2.267032,code postal
+171 rue Carnot,91300,Massy,48.725968,2.262616,rue
+60 rue des Martyrs,95100,Argenteuil,48.948465,2.248202,code postal
+53 avenue de la Gare,75012,Paris 12e,48.833494,2.415411,code postal
+164 rue de la Roquette,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+176 rue Garibaldi,75015,Paris 15e,48.84162,2.295289,code postal
+143 boulevard Voltaire,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+32 rue Paul Bert,75005,Paris 5e,48.845277,2.350554,code postal
+51 rue Carnot,92130,Issy-les-Moulineaux,48.821059,2.279677,rue
+142 avenue Foch,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+46 rue de Vaugirard,75010,Paris 10e,48.876064,2.362272,code postal
+108 rue Paul Bert,75018,Paris 18e,48.892045,2.348734,code postal
+139 rue de la République,92400,Courbevoie,48.903033,2.255714,rue
+168 rue Saint-Antoine,75004,Paris 4e,48.854281,2.363827,rue
+5 rue de la République,75020,Paris 20e,48.869402,2.388452,rue
+63 rue Saint-Antoine,92000,Nanterre,48.898095,2.202314,code postal
+36 rue du Général Leclerc,75012,Paris 12e,48.833494,2.415411,code postal
+132 rue de Vaugirard,93300,Aubervilliers,48.912878,2.386167,code postal
+22 rue de Vaugirard,95000,Cergy,49.04227,2.045547,code postal
+20 rue du Général Leclerc,78100,Saint-Germain-en-Laye,48.890479,2.098021,rue
+64 rue Gambetta,75019,Paris 19e,48.887252,2.387708,code postal
+114 rue de la Roquette,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+16 rue de la Roquette,75013,Paris 13e,48.830193,2.365001,code postal
+157 rue Paul Bert,94200,Ivry-sur-Seine,48.818088,2.371562,rue
+148 avenue Foch,92300,Levallois-Perret,48.894215,2.286846,code postal
+51 rue des Écoles,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+66 rue Lecourbe,92400,Courbevoie,48.897974,2.257057,code postal
+28 rue Pasteur,93500,Pantin,48.900117,2.392647,rue
+122 place du Marché,75015,Paris 15e,48.84162,2.295289,code postal
+41 rue des Écoles,75015,Paris 15e,48.843218,2.279228,rue
+72 rue du Général Leclerc,75006,Paris 6e,48.849268,2.330883,code postal
+109 rue Paul Bert,75003,Paris 3e,48.862489,2.359316,code postal
+32 avenue de la Gare,75003,Paris 3e,48.862489,2.359316,code postal
+106 rue Lecourbe,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+108 rue du Général Leclerc,92120,Montrouge,48.817301,2.31885,rue
+74 rue Garibaldi,75007,Paris 7e,48.853954,2.312864,code postal
+77 avenue Parmentier,93000,Bobigny,48.907365,2.443342,code postal
+30 avenue Berthelot,92800,Puteaux,48.884156,2.237199,code postal
+18 rue Sainte-Catherine,75015,Paris 15e,48.84162,2.295289,code postal
+118 rue Paul Bert,75006,Paris 6e,48.849268,2.330883,code postal
+77 rue de Paris,75020,Paris 20e,48.849102,2.408361,rue
+57 quai des Célestins,75014,Paris 14e,48.830108,2.323026,code postal
+119 rue de Paris,75002,Paris 2e,48.867669,2.341157,code postal
+125 rue Saint-Antoine,75007,Paris 7e,48.853954,2.312864,code postal
+84 quai des Célestins,75018,Paris 18e,48.892045,2.348734,code postal
+39 rue Paul Bert,92300,Levallois-Perret,48.894215,2.286846,code postal
+101 rue Saint-Antoine,92120,Montrouge,48.815929,2.316207,code postal
+51 rue Pasteur,91300,Massy,48.732165,2.2807,rue
+22 rue du Général Leclerc,75004,Paris 4e,48.854042,2.356841,code postal
+133 rue Pasteur,92800,Puteaux,48.882516,2.226318,rue
+1 rue du Faubourg Saint-Denis,75004,Paris 4e,48.854042,2.356841,code postal
+20 rue Lecourbe,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+159 cours Lafayette,93100,Montreuil,48.863728,2.449364,code postal
+80 rue Sainte-Catherine,75013,Paris 13e,48.830193,2.365001,code postal
+146 avenue Parmentier,75001,Paris 1er,48.859,2.347,code postal
+13 boulevard Voltaire,75003,Paris 3e,48.862489,2.359316,code postal
+57 avenue Foch,75001,Paris 1er,48.859,2.347,code postal
+96 avenue de la Gare,75008,Paris 8e,48.873707,2.3116,code postal
+145 rue Saint-Antoine,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+168 rue de Vaugirard,75008,Paris 8e,48.873707,2.3116,code postal
+23 rue Victor Hugo,75005,Paris 5e,48.845277,2.350554,code postal
+118 rue Pasteur,92130,Issy-les-Moulineaux,48.820927,2.262163,rue
+161 rue des Halles,93000,Bobigny,48.907365,2.443342,code postal
+89 rue Sainte-Catherine,75001,Paris 1er,48.859,2.347,code postal
+79 cours Lafayette,75007,Paris 7e,48.853954,2.312864,code postal
+95 rue Victor Hugo,75005,Paris 5e,48.845277,2.350554,code postal
+93 rue Saint-Antoine,75019,Paris 19e,48.887252,2.387708,code postal
+85 rue Mercière,75005,Paris 5e,48.845277,2.350554,code postal
+87 rue Oberkampf,75009,Paris 9e,48.877008,2.337887,code postal
+168 rue du Faubourg Saint-Denis,75010,Paris 10e,48.879739,2.357442,rue
+50 place du Marché,75014,Paris 14e,48.830108,2.323026,code postal
+159 rue du Général Leclerc,75017,Paris 17e,48.887702,2.304844,code postal
+141 rue de Paris,92230,Gennevilliers,48.93113,2.294231,code postal
+96 avenue Parmentier,91300,Massy,48.728133,2.269556,code postal
+55 cours Lafayette,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+100 quai des Célestins,75005,Paris 5e,48.845277,2.350554,code postal
+149 rue des Écoles,94000,Créteil,48.789817,2.467343,rue
+140 avenue Jean Jaurès,75010,Paris 10e,48.876064,2.362272,code postal
+46 place du Marché,93500,Pantin,48.900267,2.409457,code postal
+128 rue Garibaldi,92230,Gennevilliers,48.93113,2.294231,code postal
+17 rue Oberkampf,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+123 quai des Célestins,92700,Colombes,48.922451,2.247799,code postal
+91 rue Saint-Antoine,75020,Paris 20e,48.863367,2.397152,code postal
+9 quai des Célestins,95000,Cergy,49.04227,2.045547,code postal
+107 place du Marché,75001,Paris 1er,48.859,2.347,code postal
+159 rue Pasteur,75003,Paris 3e,48.862489,2.359316,code postal
+4 avenue Berthelot,92230,Gennevilliers,48.93113,2.294231,code postal
+10 rue Sainte-Catherine,75018,Paris 18e,48.892045,2.348734,code postal
+13 rue Paul Bert,75001,Paris 1er,48.859,2.347,code postal
+35 rue Nationale,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+146 rue Saint-Antoine,75004,Paris 4e,48.854281,2.363827,rue
+20 boulevard Voltaire,75005,Paris 5e,48.845277,2.350554,code postal
+126 boulevard Voltaire,75018,Paris 18e,48.898057,2.340562,rue
+169 rue du Général Leclerc,75009,Paris 9e,48.877008,2.337887,code postal
+123 rue des Martyrs,75003,Paris 3e,48.862489,2.359316,code postal
+161 rue Sainte-Catherine,94150,Rungis,48.749989,2.351473,code postal
+67 avenue Parmentier,75014,Paris 14e,48.830108,2.323026,code postal
+93 rue des Halles,92110,Clichy,48.90348,2.305118,code postal
+25 rue Paul Bert,75016,Paris 16e,48.856305,2.267032,code postal
+70 rue Saint-Antoine,75001,Paris 1er,48.866106,2.33545,rue
+149 avenue Foch,75012,Paris 12e,48.833494,2.415411,code postal
+119 rue Oberkampf,94000,Créteil,48.784506,2.452976,code postal
+41 rue Mercière,75007,Paris 7e,48.853954,2.312864,code postal
+45 rue de la République,75016,Paris 16e,48.856305,2.267032,code postal
+41 rue Garibaldi,93200,Saint-Denis,48.937483,2.361503,code postal
+130 rue Carnot,92400,Courbevoie,48.894314,2.24607,rue
+107 rue Saint-Antoine,75010,Paris 10e,48.876064,2.362272,code postal
+35 quai des Célestins,91300,Massy,48.728133,2.269556,code postal
+110 rue Pasteur,75020,Paris 20e,48.863367,2.397152,code postal
+145 place du Marché,92110,Clichy,48.902811,2.303348,rue
+146 rue Garibaldi,75012,Paris 12e,48.833494,2.415411,code postal
+1 rue Paul Bert,75017,Paris 17e,48.887702,2.304844,code postal
+16 rue Lecourbe,75020,Paris 20e,48.863367,2.397152,code postal
+49 rue du Général Leclerc,75020,Paris 20e,48.863367,2.397152,code postal
+98 rue Garibaldi,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+151 rue de la République,75013,Paris 13e,48.830193,2.365001,code postal
+115 rue Carnot,75014,Paris 14e,48.827814,2.315394,rue
+88 avenue Berthelot,78000,Versailles,48.794534,2.158597,rue
+35 rue Lecourbe,75003,Paris 3e,48.862489,2.359316,code postal
+2 rue Gambetta,75016,Paris 16e,48.856305,2.267032,code postal
+132 rue de la République,75016,Paris 16e,48.856305,2.267032,code postal
+120 place du Marché,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+1 rue du Général Leclerc,75013,Paris 13e,48.830193,2.365001,code postal
+99 avenue de Clichy,94300,Vincennes,48.847279,2.437785,code postal
+102 rue Sainte-Catherine,75012,Paris 12e,48.833494,2.415411,code postal
+55 rue Oberkampf,75012,Paris 12e,48.833494,2.415411,code postal
+151 rue de la République,94000,Créteil,48.792086,2.466737,rue
+62 rue Gambetta,75012,Paris 12e,48.833494,2.415411,code postal
+76 quai des Célestins,75016,Paris 16e,48.856305,2.267032,code postal
+125 avenue de Clichy,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+97 rue Gambetta,75006,Paris 6e,48.849268,2.330883,code postal
+108 avenue de Clichy,75006,Paris 6e,48.849268,2.330883,code postal
+141 rue des Écoles,92500,Rueil-Malmaison,48.870862,2.193951,rue
+18 rue des Martyrs,75012,Paris 12e,48.84316,2.408106,rue
+103 rue des Écoles,94150,Rungis,48.741917,2.353044,rue
+17 cours Lafayette,75004,Paris 4e,48.854042,2.356841,code postal
+18 rue de Vaugirard,75010,Paris 10e,48.876064,2.362272,code postal
+36 avenue Parmentier,91300,Massy,48.728133,2.269556,code postal
+65 quai des Célestins,93200,Saint-Denis,48.937483,2.361503,code postal
+117 rue Paul Bert,92230,Gennevilliers,48.93113,2.294231,code postal
+76 rue Pasteur,91300,Massy,48.732165,2.2807,rue
+27 rue Carnot,92130,Issy-les-Moulineaux,48.821338,2.28062,rue
+23 rue Oberkampf,92000,Nanterre,48.898095,2.202314,code postal
+149 rue Saint-Antoine,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+162 avenue de la Gare,78000,Versailles,48.802928,2.121128,code postal
+145 rue Mercière,75007,Paris 7e,48.853954,2.312864,code postal
+58 rue du Général Leclerc,75001,Paris 1er,48.859,2.347,code postal
+10 avenue Berthelot,75014,Paris 14e,48.830108,2.323026,code postal
+34 cours Lafayette,92400,Courbevoie,48.897974,2.257057,code postal
+75 rue Saint-Antoine,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+37 rue de Paris,75009,Paris 9e,48.8828,2.331862,rue
+50 rue Nationale,75019,Paris 19e,48.887252,2.387708,code postal
+17 rue Carnot,75020,Paris 20e,48.863367,2.397152,code postal
+2 rue des Martyrs,75005,Paris 5e,48.847229,2.348347,rue
+129 rue Lecourbe,75002,Paris 2e,48.867669,2.341157,code postal
+19 rue de la République,75008,Paris 8e,48.873707,2.3116,code postal
+85 rue Oberkampf,93500,Pantin,48.900267,2.409457,code postal
+105 rue Nationale,75007,Paris 7e,48.853954,2.312864,code postal
+178 rue Saint-Antoine,75001,Paris 1er,48.859,2.347,code postal
+70 rue des Martyrs,93500,Pantin,48.900267,2.409457,code postal
+63 rue Nationale,75011,Paris 11e,48.860162,2.381844,code postal
+4 rue de Vaugirard,75006,Paris 6e,48.849013,2.34008,rue
+90 place du Marché,75015,Paris 15e,48.84162,2.295289,code postal
+100 rue Oberkampf,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+70 rue du Faubourg Saint-Denis,75005,Paris 5e,48.845277,2.350554,code postal
+72 rue des Halles,75017,Paris 17e,48.883443,2.319634,rue
+71 rue Victor Hugo,93200,Saint-Denis,48.935787,2.358074,rue
+158 rue Saint-Antoine,75009,Paris 9e,48.877008,2.337887,code postal
+18 rue Mercière,75018,Paris 18e,48.892045,2.348734,code postal
+104 rue Paul Bert,92600,Asnières-sur-Seine,48.910322,2.27343,rue
+30 rue de la Roquette,75007,Paris 7e,48.853954,2.312864,code postal
+130 rue de la Roquette,75003,Paris 3e,48.862489,2.359316,code postal
+130 rue des Halles,95100,Argenteuil,48.948465,2.248202,code postal
+12 rue Sainte-Catherine,92300,Levallois-Perret,48.894215,2.286846,code postal
+107 quai des Célestins,75020,Paris 20e,48.863367,2.397152,code postal
+85 rue des Martyrs,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+166 avenue de Clichy,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+48 rue des Halles,92230,Gennevilliers,48.928401,2.29036,rue
+63 rue de Belleville,75013,Paris 13e,48.830193,2.365001,code postal
+122 rue Victor Hugo,93300,Aubervilliers,48.911486,2.379659,rue
+115 avenue Parmentier,75006,Paris 6e,48.849268,2.330883,code postal
+149 avenue Foch,75009,Paris 9e,48.877008,2.337887,code postal
+62 rue de la Roquette,75002,Paris 2e,48.867669,2.341157,code postal
+109 avenue Foch,75006,Paris 6e,48.849268,2.330883,code postal
+155 avenue Foch,75012,Paris 12e,48.833494,2.415411,code postal
+116 rue Pasteur,93000,Bobigny,48.900238,2.438483,rue
+130 rue Sainte-Catherine,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+86 avenue Jean Jaurès,94200,Ivry-sur-Seine,48.808552,2.403929,rue
+130 place du Marché,92230,Gennevilliers,48.93113,2.294231,code postal
+101 rue Lecourbe,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+61 rue des Halles,75008,Paris 8e,48.873707,2.3116,code postal
+68 avenue Foch,75015,Paris 15e,48.84162,2.295289,code postal
+21 avenue Jean Jaurès,94200,Ivry-sur-Seine,48.810118,2.403426,rue
+9 avenue de Clichy,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+71 rue des Halles,93300,Aubervilliers,48.912878,2.386167,code postal
+87 rue Saint-Antoine,75015,Paris 15e,48.84162,2.295289,code postal
+122 avenue Parmentier,75006,Paris 6e,48.849268,2.330883,code postal
+2 cours Lafayette,91300,Massy,48.728133,2.269556,code postal
+73 avenue Parmentier,75014,Paris 14e,48.830108,2.323026,code postal
+113 rue Saint-Antoine,92230,Gennevilliers,48.93113,2.294231,code postal
+123 rue du Général Leclerc,93300,Aubervilliers,48.912878,2.386167,code postal
+16 avenue de la Gare,91300,Massy,48.733614,2.273165,rue
+15 place du Marché,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+36 rue Pasteur,78100,Saint-Germain-en-Laye,48.899912,2.070459,rue
+120 rue Saint-Antoine,91300,Massy,48.728133,2.269556,code postal
+33 rue du Général Leclerc,92100,Boulogne-Billancourt,48.831858,2.238383,rue
+7 rue de la République,93400,Saint-Ouen-sur-Seine,48.91253,2.333008,rue
+144 rue de la République,78000,Versailles,48.802928,2.121128,code postal
+123 rue Paul Bert,93400,Saint-Ouen-sur-Seine,48.902228,2.33908,rue
+121 rue de Belleville,75007,Paris 7e,48.861396,2.319795,rue
+64 avenue de la Gare,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+23 avenue Berthelot,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+5 rue de la République,93300,Aubervilliers,48.908477,2.387292,rue
+75 rue Nationale,94300,Vincennes,48.847279,2.437785,code postal
+125 rue Gambetta,92110,Clichy,48.90348,2.305118,code postal
+106 rue de Belleville,92700,Colombes,48.919508,2.236595,rue
+48 place du Marché,75019,Paris 19e,48.887252,2.387708,code postal
+104 cours Lafayette,75012,Paris 12e,48.833494,2.415411,code postal
+129 rue des Martyrs,92300,Levallois-Perret,48.894215,2.286846,code postal
+102 rue Pasteur,75008,Paris 8e,48.873707,2.3116,code postal
+112 rue de la République,75020,Paris 20e,48.863367,2.397152,code postal
+165 rue de la République,75012,Paris 12e,48.833494,2.415411,code postal
+47 rue Victor Hugo,94300,Vincennes,48.847279,2.437785,code postal
+180 rue de Paris,92300,Levallois-Perret,48.894215,2.286846,code postal
+20 rue des Écoles,75019,Paris 19e,48.878179,2.398082,rue
+55 rue de Belleville,94000,Créteil,48.783092,2.474095,rue
+41 rue du Général Leclerc,92230,Gennevilliers,48.93113,2.294231,code postal
+77 rue Carnot,91300,Massy,48.725968,2.262616,rue
+100 rue de Paris,92400,Courbevoie,48.897974,2.257057,code postal
+125 rue Carnot,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+180 quai des Célestins,92800,Puteaux,48.884156,2.237199,code postal
+89 rue Gambetta,75009,Paris 9e,48.877008,2.337887,code postal
+18 rue de Belleville,95100,Argenteuil,48.951277,2.271796,rue
+147 cours Lafayette,75014,Paris 14e,48.830108,2.323026,code postal
+86 rue Sainte-Catherine,75010,Paris 10e,48.876064,2.362272,code postal
+89 rue des Écoles,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+82 rue de Belleville,92400,Courbevoie,48.897974,2.257057,code postal
+88 avenue Jean Jaurès,75010,Paris 10e,48.876064,2.362272,code postal
+63 rue de la République,75016,Paris 16e,48.856305,2.267032,code postal
+74 rue Mercière,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+23 avenue Berthelot,75003,Paris 3e,48.862489,2.359316,code postal
+171 boulevard Voltaire,75005,Paris 5e,48.845277,2.350554,code postal
+156 place du Marché,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+71 boulevard Voltaire,75011,Paris 11e,48.861339,2.374506,rue
+27 avenue de la Gare,75001,Paris 1er,48.866849,2.333713,rue
+74 cours Lafayette,75006,Paris 6e,48.849268,2.330883,code postal
+18 avenue de Clichy,75008,Paris 8e,48.873707,2.3116,code postal
+151 avenue Parmentier,78000,Versailles,48.802928,2.121128,code postal
+116 rue de la République,75013,Paris 13e,48.830193,2.365001,code postal
+80 quai des Célestins,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+156 rue de la Roquette,93400,Saint-Ouen-sur-Seine,48.911705,2.3334,code postal
+49 rue de Paris,92130,Issy-les-Moulineaux,48.823903,2.262887,code postal
+2 rue du Général Leclerc,92000,Nanterre,48.897034,2.195732,rue
+25 quai des Célestins,75006,Paris 6e,48.849268,2.330883,code postal
+55 avenue de Clichy,75007,Paris 7e,48.853954,2.312864,code postal
+103 rue de Vaugirard,75010,Paris 10e,48.876064,2.362272,code postal
+156 avenue Foch,92800,Puteaux,48.884156,2.237199,code postal
+60 rue du Faubourg Saint-Denis,75009,Paris 9e,48.877008,2.337887,code postal
+16 quai des Célestins,75014,Paris 14e,48.830108,2.323026,code postal
+17 avenue Berthelot,75006,Paris 6e,48.849268,2.330883,code postal
+175 cours Lafayette,92700,Colombes,48.922451,2.247799,code postal
+147 avenue Berthelot,75004,Paris 4e,48.854042,2.356841,code postal
+146 cours Lafayette,75019,Paris 19e,48.887252,2.387708,code postal
+36 avenue de la Gare,93100,Montreuil,48.860028,2.437264,rue
+101 rue Garibaldi,75015,Paris 15e,48.84162,2.295289,code postal
+35 quai des Célestins,75016,Paris 16e,48.856305,2.267032,code postal
+125 rue Saint-Antoine,92700,Colombes,48.922451,2.247799,code postal
+34 avenue Foch,75017,Paris 17e,48.887702,2.304844,code postal
+177 rue des Écoles,75018,Paris 18e,48.892045,2.348734,code postal
+134 rue Victor Hugo,75018,Paris 18e,48.892045,2.348734,code postal
+70 rue Lecourbe,75013,Paris 13e,48.830193,2.365001,code postal
+21 cours Lafayette,93300,Aubervilliers,48.912878,2.386167,code postal
+37 rue du Général Leclerc,91300,Massy,48.728133,2.269556,code postal
+123 avenue Foch,95000,Cergy,49.04227,2.045547,code postal
+21 avenue Berthelot,92110,Clichy,48.90348,2.305118,code postal
+82 rue des Halles,93200,Saint-Denis,48.937483,2.361503,code postal
+31 rue de Paris,75004,Paris 4e,48.857432,2.35119,rue
+18 rue Gambetta,78100,Saint-Germain-en-Laye,48.896654,2.098481,rue
+162 rue Pasteur,75012,Paris 12e,48.833494,2.415411,code postal
+92 rue Victor Hugo,75018,Paris 18e,48.892045,2.348734,code postal
+110 rue Pasteur,93500,Pantin,48.900117,2.392647,rue
+131 rue de la Roquette,75020,Paris 20e,48.863367,2.397152,code postal
+176 rue des Halles,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+133 avenue Parmentier,92700,Colombes,48.918792,2.236195,rue
+162 avenue de la Gare,75013,Paris 13e,48.830193,2.365001,code postal
+172 avenue de Clichy,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+154 rue Sainte-Catherine,92700,Colombes,48.922451,2.247799,code postal
+68 rue Paul Bert,92700,Colombes,48.928048,2.246402,rue
+32 avenue de la Gare,75010,Paris 10e,48.876064,2.362272,code postal
+149 rue Oberkampf,75004,Paris 4e,48.854042,2.356841,code postal
+57 rue Oberkampf,92230,Gennevilliers,48.93113,2.294231,code postal
+92 rue de la Roquette,92600,Asnières-sur-Seine,48.918167,2.292385,code postal
+107 avenue de la Gare,93500,Pantin,48.897622,2.400451,rue
+163 rue Victor Hugo,75004,Paris 4e,48.854042,2.356841,code postal
+48 rue Saint-Antoine,75019,Paris 19e,48.887252,2.387708,code postal
+114 avenue de la Gare,94200,Ivry-sur-Seine,48.815092,2.392485,rue
+92 rue de Belleville,78000,Versailles,48.802928,2.121128,code postal
+99 rue Sainte-Catherine,75016,Paris 16e,48.856305,2.267032,code postal
+22 boulevard Voltaire,92800,Puteaux,48.884156,2.237199,code postal
+173 rue Oberkampf,75019,Paris 19e,48.887252,2.387708,code postal
+99 cours Lafayette,95100,Argenteuil,48.948465,2.248202,code postal
+165 avenue de Clichy,75013,Paris 13e,48.828324,2.358016,rue
+35 rue de la République,93000,Bobigny,48.906777,2.433319,rue
+29 rue Sainte-Catherine,75009,Paris 9e,48.877008,2.337887,code postal
+117 rue Saint-Antoine,75018,Paris 18e,48.892045,2.348734,code postal
+147 rue Garibaldi,75005,Paris 5e,48.845277,2.350554,code postal
+134 rue des Martyrs,75020,Paris 20e,48.858767,2.402779,rue
+20 rue Paul Bert,94200,Ivry-sur-Seine,48.818088,2.371562,rue
+151 avenue de la Gare,92500,Rueil-Malmaison,48.874531,2.180455,code postal
+92 rue de Vaugirard,75017,Paris 17e,48.887702,2.304844,code postal
+151 rue Pasteur,75010,Paris 10e,48.876064,2.362272,code postal
+170 rue Pasteur,75018,Paris 18e,48.892045,2.348734,code postal
+167 rue Saint-Antoine,75013,Paris 13e,48.830193,2.365001,code postal
+176 place du Marché,75012,Paris 12e,48.833494,2.415411,code postal
+170 avenue de la Gare,93300,Aubervilliers,48.902095,2.372476,rue
+177 rue de la Roquette,75009,Paris 9e,48.877008,2.337887,code postal
+89 avenue de la Gare,75015,Paris 15e,48.84162,2.295289,code postal
+102 rue de Vaugirard,75018,Paris 18e,48.892045,2.348734,code postal
+9 rue Victor Hugo,75017,Paris 17e,48.887702,2.304844,code postal
+167 avenue de la Gare,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+139 rue Nationale,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+143 cours Lafayette,94200,Ivry-sur-Seine,48.812752,2.386427,code postal
+18 avenue Parmentier,92700,Colombes,48.918792,2.236195,rue
+27 rue Oberkampf,75013,Paris 13e,48.830193,2.365001,code postal
+122 cours Lafayette,92400,Courbevoie,48.897974,2.257057,code postal
+118 avenue de Clichy,91300,Massy,48.728133,2.269556,code postal
+77 rue Nationale,75007,Paris 7e,48.853954,2.312864,code postal
+91 rue de Belleville,75004,Paris 4e,48.854042,2.356841,code postal
+60 quai des Célestins,93100,Montreuil,48.863728,2.449364,code postal
+6 rue de Paris,94150,Rungis,48.752542,2.344365,rue
+125 avenue de la Gare,75004,Paris 4e,48.854042,2.356841,code postal
+141 place du Marché,95100,Argenteuil,48.948465,2.248202,code postal
+174 rue Oberkampf,75007,Paris 7e,48.853954,2.312864,code postal
+158 avenue Berthelot,92500,Rueil-Malmaison,48.881737,2.168528,rue
+25 rue Lecourbe,75006,Paris 6e,48.849268,2.330883,code postal
+100 rue Carnot,93100,Montreuil,48.853467,2.440995,rue
+139 rue de la République,94150,Rungis,48.751073,2.353076,rue
+71 rue Victor Hugo,75004,Paris 4e,48.854042,2.356841,code postal
+114 place du Marché,93300,Aubervilliers,48.912878,2.386167,code postal
+122 rue de Vaugirard,75003,Paris 3e,48.862489,2.359316,code postal
+21 avenue Jean Jaurès,92500,Rueil-Malmaison,48.877728,2.179199,rue
+11 rue Victor Hugo,92800,Puteaux,48.88017,2.231924,rue
+44 cours Lafayette,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+115 rue Pasteur,75018,Paris 18e,48.892045,2.348734,code postal
+162 avenue de la Gare,75015,Paris 15e,48.84162,2.295289,code postal
+180 rue du Faubourg Saint-Denis,75007,Paris 7e,48.853954,2.312864,code postal
+167 rue Carnot,75014,Paris 14e,48.830108,2.323026,code postal
+40 rue des Halles,94400,Vitry-sur-Seine,48.799863,2.396363,rue
+51 rue des Martyrs,95000,Cergy,49.04227,2.045547,code postal
+86 rue du Général Leclerc,95100,Argenteuil,48.944195,2.233514,rue
+96 rue de Vaugirard,75006,Paris 6e,48.846508,2.324814,rue
+92 avenue de Clichy,75018,Paris 18e,48.885517,2.326686,rue
+125 rue de Paris,95000,Cergy,49.04227,2.045547,code postal
+91 rue du Faubourg Saint-Denis,93100,Montreuil,48.863728,2.449364,code postal
+153 avenue Foch,75007,Paris 7e,48.853954,2.312864,code postal
+127 rue de la Roquette,95000,Cergy,49.04227,2.045547,code postal
+72 rue de Belleville,75009,Paris 9e,48.877008,2.337887,code postal
+48 cours Lafayette,75009,Paris 9e,48.877008,2.337887,code postal
+31 avenue Parmentier,94400,Vitry-sur-Seine,48.801409,2.403106,rue
+127 rue du Faubourg Saint-Denis,75003,Paris 3e,48.862489,2.359316,code postal
+38 rue Paul Bert,75010,Paris 10e,48.876064,2.362272,code postal
+104 rue du Faubourg Saint-Denis,93300,Aubervilliers,48.912878,2.386167,code postal
+31 avenue de la Gare,75018,Paris 18e,48.892045,2.348734,code postal
+150 rue de la République,92200,Neuilly-sur-Seine,48.886191,2.265869,code postal
+139 rue Victor Hugo,75008,Paris 8e,48.873707,2.3116,code postal
+48 rue Sainte-Catherine,75005,Paris 5e,48.845277,2.350554,code postal
+75 rue Carnot,78000,Versailles,48.805918,2.128351,rue
+113 rue Garibaldi,75017,Paris 17e,48.887702,2.304844,code postal
+147 rue Gambetta,75011,Paris 11e,48.860162,2.381844,code postal
+49 rue de la République,75008,Paris 8e,48.873707,2.3116,code postal
+130 avenue Berthelot,75015,Paris 15e,48.84162,2.295289,code postal
+115 rue Pasteur,92600,Asnières-sur-Seine,48.905587,2.284886,rue
+110 rue des Écoles,75020,Paris 20e,48.866044,2.395239,rue
+4 rue Nationale,75016,Paris 16e,48.856305,2.267032,code postal
+47 rue du Général Leclerc,75013,Paris 13e,48.830193,2.365001,code postal
+48 rue Sainte-Catherine,75009,Paris 9e,48.877008,2.337887,code postal
+123 avenue Foch,93000,Bobigny,48.907365,2.443342,code postal
+12 rue de Vaugirard,92100,Boulogne-Billancourt,48.836976,2.242716,code postal
+134 avenue Jean Jaurès,75007,Paris 7e,48.853954,2.312864,code postal
+76 rue de la Roquette,75008,Paris 8e,48.880912,2.321254,rue
+109 rue de la Roquette,75018,Paris 18e,48.892045,2.348734,code postal
+88 rue Lecourbe,95100,Argenteuil,48.948465,2.248202,code postal
+143 rue des Écoles,75011,Paris 11e,48.860162,2.381844,code postal
+105 rue de Vaugirard,94300,Vincennes,48.847279,2.437785,code postal
+177 avenue Parmentier,92200,Neuilly-sur-Seine,48.884018,2.281607,rue
+84 avenue Parmentier,93500,Pantin,48.891346,2.4195,rue
+74 rue Lecourbe,75017,Paris 17e,48.887702,2.304844,code postal
+48 rue de la Roquette,75011,Paris 11e,48.854774,2.372959,rue
+123 rue Paul Bert,75015,Paris 15e,48.84162,2.295289,code postal
+93 rue des Écoles,95000,Cergy,49.02012,2.000546,rue
+101 rue de la Roquette,75009,Paris 9e,48.877008,2.337887,code postal
+53 rue des Écoles,75010,Paris 10e,48.874645,2.361148,rue
+177 rue Oberkampf,94400,Vitry-sur-Seine,48.789458,2.395685,code postal
+80 rue de la République,75012,Paris 12e,48.833494,2.415411,code postal
+20 rue des Écoles,75003,Paris 3e,48.862489,2.359316,code postal
+149 rue du Général Leclerc,75009,Paris 9e,48.877008,2.337887,code postal
+28 rue des Écoles,75011,Paris 11e,48.851033,2.390147,rue
+84 rue de Paris,78000,Versailles,48.797774,2.145285,rue
+145 rue Carnot,94300,Vincennes,48.841464,2.43341,rue
+30 rue Lecourbe,92400,Courbevoie,48.897974,2.257057,code postal
+124 rue de la Roquette,78000,Versailles,48.802928,2.121128,code postal
+128 rue des Martyrs,75009,Paris 9e,48.879163,2.339856,rue
+83 avenue Berthelot,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+166 rue du Faubourg Saint-Denis,75012,Paris 12e,48.850271,2.381602,rue
+163 rue du Général Leclerc,92500,Rueil-Malmaison,48.881427,2.186716,rue
+114 rue Saint-Antoine,75017,Paris 17e,48.887702,2.304844,code postal
+25 rue Gambetta,95000,Cergy,49.04227,2.045547,code postal
+73 rue des Halles,75017,Paris 17e,48.88348,2.320217,rue
+62 avenue Foch,78100,Saint-Germain-en-Laye,48.923869,2.111227,code postal
+157 rue des Écoles,92110,Clichy,48.90348,2.305118,code postal
+113 rue Oberkampf,75020,Paris 20e,48.863367,2.397152,code postal
+27 rue Garibaldi,75005,Paris 5e,48.845277,2.350554,code postal
+101 rue des Écoles,93400,Saint-Ouen-sur-Seine,48.91104,2.33484,rue
+154 rue Pasteur,75017,Paris 17e,48.887702,2.304844,code postal
+168 avenue Berthelot,75009,Paris 9e,48.877008,2.337887,code postal
+168 rue Victor Hugo,75016,Paris 16e,48.856305,2.267032,code postal
+119 rue Mercière,91000,Évry-Courcouronnes,48.62729,2.43251,code postal
+8 rue des Écoles,93200,Saint-Denis,48.936808,2.373904,rue
+89 rue Paul Bert,75018,Paris 18e,48.892045,2.348734,code postal
+153 avenue de Clichy,75010,Paris 10e,48.876064,2.362272,code postal

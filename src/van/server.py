@@ -5,7 +5,8 @@ Un seul process : l'API, le brain (une seule instance DuckDB) et la surveillance
     uv run uvicorn van.server:app --port 8000          # en local
     VAN_WORKER=0 ...                                    # sans surveillance de la boîte
 
-Pages : `/` (fil en direct, carte avant / après), `/qr` (QR code du mail de démo), `/tech/...` (Thomas, via son routeur).
+Pages : `/` (fil en direct, carte avant / après), `/qr` (QR code du mail de démo), `/tech/...` (Thomas, via son routeur),
+`/replay` (journées réelles rejouées : historique contre affectation automatique, `web/replay.json` fait par `van.replay`).
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from pathlib import Path
 import segno
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
 from hackkit.ai import llm
@@ -177,8 +178,20 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 def _page(title: str, body: str, head: str = "") -> str:
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)} · Brévane</title><style>{CSS}</style>{head}</head><body>
-<div class="banner"><span id="banner">{html.escape(banner())}</span><span>Données Brévane (synthétiques) · <a style="color:#fff" href="/">fil en direct</a> · <a style="color:#fff" href="/qr">QR code</a></span></div>
+<div class="banner"><span id="banner">{html.escape(banner())}</span><span>Données Brévane (synthétiques) · <a style="color:#fff" href="/">fil en direct</a> · <a style="color:#fff" href="/qr">QR code</a> · <a style="color:#fff" href="/replay">journées rejouées</a></span></div>
 <main>{body}</main></body></html>"""
+
+
+@app.get("/replay", response_class=HTMLResponse)
+def replay_page() -> str:
+    return (WEB / "replay.html").read_text(encoding="utf-8")
+
+
+@app.get("/replay.json")
+def replay_data() -> FileResponse:
+    if not (WEB / "replay.json").exists():
+        raise HTTPException(404, "web/replay.json absent : lancer `uv run python -m van.replay`")
+    return FileResponse(WEB / "replay.json", media_type="application/json")
 
 
 @app.get("/", response_class=HTMLResponse)
