@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Journée rejouée · Brévane</title>
+<title>Journées rejouées · Brévane</title>
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/alvea/alvea.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -28,7 +28,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.best{color:var(--o
 .feed{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font-size:14px}.feed li{padding:5px 0;border-bottom:1px solid var(--line)}
 .feed li.future{opacity:.35}
 .legend{font-size:13px;color:var(--muted)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin:0 4px 0 10px}
-#chart svg{width:100%;height:auto;display:block}
+#chart svg{width:100%;height:auto;display:block}#chart rect.bar:hover{opacity:.75}
+.seg td,.seg th{text-align:right;font-variant-numeric:tabular-nums}.seg td:first-child,.seg th:first-child{text-align:left}
+.seg .gain{color:var(--ok);font-weight:700}.seg .loss{color:var(--bad);font-weight:700}.note{font-size:13px;color:var(--muted);margin:8px 0 0}
 ul.method{margin:0;padding-left:18px}ul.method li{margin:4px 0}
 @keyframes pulse{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}.pulse{animation:pulse 1s infinite}
 </style>
@@ -38,24 +40,31 @@ ul.method{margin:0;padding-left:18px}ul.method li{margin:4px 0}
 <div class="meta"><span>Paris (IDF) · journées réelles rejouées</span><br><span id="demo-nav"></span></div></div><script src="/nav.js" defer></script>
 <main>
 <div class="card">
-  <h1>Si l'affectation automatique avait organisé ces journées</h1>
-  <p class="muted" style="margin:0 0 12px">Les mêmes visites, les mêmes techniciens présents, les mêmes durées sur site réelles, le même modèle de trajet.
-  Seule la façon d'affecter les visites change. Une demande arrivée dans la journée n'est connue qu'à son heure d'arrivée. À ce moment-là, le moteur réorganise toutes les visites pas encore commencées.</p>
+  <h1>Même équipe, mieux organisée</h1>
+  <p class="muted" style="margin:0 0 12px">Les mêmes visites, les mêmes techniciens présents (personne ne reste au dépôt), les mêmes durées sur site réelles, le même modèle de trajet.
+  Seules l'affectation et l'ordre des visites changent. On compare à la règle actuelle du planificateur, « qui est le plus proche », appliquée sans erreur,
+  sur <b id="ndays">chaque jour ouvré</b> de septembre à novembre 2026 à Paris (IDF). Une demande arrivée dans la journée n'est connue qu'à son heure d'arrivée.</p>
   <div class="kpis" id="headline"></div>
   <p class="muted" id="robust" style="margin:10px 0 0"></p>
 </div>
 
 <div class="card">
+  <h2>Où se fait le gain</h2>
+  <table class="seg" id="segments"></table>
+  <p class="note">Le lundi concentre les demandes du week-end (deux fois plus de visites) et l'essentiel des heures sup : c'est là que réorganiser rapporte le plus.</p>
+</div>
+
+<div class="card">
   <div class="ctrl">
     <label>Journée <select id="day"></select></label>
-    <label>Carte de gauche <select id="left"><option value="history">Historique (ce qui s'est passé)</option><option value="nearest">Règle « le plus proche »</option></select></label>
+    <label>Carte de gauche <select id="left"><option value="nearest">Règle « le plus proche » (référence)</option><option value="history">Affectation historique des données</option></select></label>
     <button class="play" id="play">▶ Rejouer</button>
     <span class="clock" id="clock">08:00</span>
     <input type="range" id="t" min="480" max="1170" step="5" value="480" aria-label="Heure">
   </div>
   <div class="legend">Une couleur par technicien · <span class="dot" style="background:#dc2626"></span>P1 · cercle vide = visite pas encore faite · plein = commencée ou faite · trait = trajet déjà roulé · ◆ dépôt de Gennevilliers</div>
   <div class="maps" style="margin-top:10px">
-    <div><div class="head"><h3 id="lt">Historique</h3><span class="muted" id="lsub"></span></div><div id="mapL" class="map"></div><div class="live" id="liveL"></div></div>
+    <div><div class="head"><h3 id="lt">Règle « le plus proche »</h3><span class="muted" id="lsub"></span></div><div id="mapL" class="map"></div><div class="live" id="liveL"></div></div>
     <div><div class="head"><h3>Affectation automatique (optimisée)</h3><span class="muted" id="rsub"></span></div><div id="mapR" class="map"></div><div class="live" id="liveR"></div></div>
   </div>
 </div>
@@ -67,8 +76,14 @@ ul.method{margin:0;padding-left:18px}ul.method li{margin:4px 0}
 
 <div class="card">
   <h2>Chaque jour ouvré de septembre à novembre 2026</h2>
-  <p class="muted" style="margin:0 0 8px">Baisse du temps de trajet de l'optimisé, jour par jour. Barre bleu nuit : contre l'historique. Barre miel : contre la règle « le plus proche ». Le gain ne dépend pas du jour choisi.</p>
+  <p class="muted" style="margin:0 0 8px">Baisse du temps de trajet de l'optimisé contre la règle « le plus proche », jour par jour, même équipe.
+  <span class="dot" style="background:#141C25;margin-left:0"></span>lundi <span class="dot" style="background:#F5A900"></span>mardi à vendredi. Survoler une barre pour le détail.</p>
   <div id="chart"></div>
+</div>
+
+<div class="card">
+  <h2>Pourquoi on ne compare pas à l'historique</h2>
+  <ul class="method" id="control"></ul>
 </div>
 
 <div class="card">
@@ -82,7 +97,7 @@ const esc=s=>(s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 const hm=m=>{m=Math.round(m);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const fr=n=>Math.round(n).toLocaleString('fr-FR');
 const pct=(a,b)=>b?Math.round(100*(b-a)/b):0;
-const DEPOT=[48.9256,2.2938], NAMES={history:'Historique',nearest:'Règle « le plus proche »',optimized:'Optimisé'};
+const DEPOT=[48.9256,2.2938], NAMES={history:'Historique des données',nearest:'Règle « le plus proche »',optimized:'Optimisé'};
 function travel(a,b){ if(a[0]===b[0]&&a[1]===b[1])return 0;
   const r=x=>x*Math.PI/180,[la1,lo1,la2,lo2]=[r(a[0]),r(a[1]),r(b[0]),r(b[1])];
   const h=Math.sin((la2-la1)/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin((lo2-lo1)/2)**2;
@@ -94,54 +109,72 @@ function mkMap(id){const m=L.map(id,{zoomSnap:.25,preferCanvas:true});
   m.setView([48.86,2.36],10.5);return m}
 
 function headline(){
-  const w=D.reference_week,h=w.history,n=w.nearest,o=w.optimized;
-  const saved=(h.travel_min-o.travel_min)/60;
+  const S=D.study,n=S.nearest,o=S.optimized,C=D.capacity,P=C.preventive;
+  $('ndays').textContent=`les ${S.days} jours ouvrés`;
+  const td=S.tech_days/S.days;
   $('headline').innerHTML=
-   `<div class="good"><b>−${pct(o.travel_min,h.travel_min)} %</b>de temps de trajet contre l'historique<br><small>${fr(h.travel_min/60)} h → ${fr(o.travel_min/60)} h sur la semaine du 23 au 27 nov.</small></div>`+
-   `<div class="good"><b>${fr(saved)} h</b>de conduite en moins par semaine<br><small>≈ ${fr(saved/((o.travel_min+D.study_onsite)/o.visits/60))} visites de plus possibles avec les mêmes techniciens</small></div>`+
-   `<div class="good"><b>−${fr(h.km-o.km)} km</b>roulés en une semaine<br><small>${fr(h.km)} → ${fr(o.km)} km (−${pct(o.km,h.km)} %)</small></div>`+
-   `<div class="good"><b>−${pct(o.travel_min,n.travel_min)} %</b>contre la règle « le plus proche »<br><small>la méthode actuelle du planificateur, appliquée parfaitement</small></div>`+
-   `<div><b>${o.p1_midday_within_2h} %</b>des P1 de la journée pris en charge en moins de 2 h<br><small>historique : ${h.p1_midday_within_2h} % · ${h.p1_midday} P1 arrivés en cours de journée</small></div>`+
-   `<div><b>${fr(o.overtime_min)} min</b>d'heures sup sur la semaine (retour après 18 h)<br><small>historique : ${fr(h.overtime_min)} min · le plus proche : ${fr(n.overtime_min)} min</small></div>`;
-  const s=D.study,g=D.daily.map(r=>pct(r.optimized.travel_min,r.history.travel_min)).sort((a,b)=>a-b);
-  const g2=D.daily.map(r=>pct(r.optimized.travel_min,r.nearest.travel_min)).sort((a,b)=>a-b);
-  const med=a=>a[Math.floor(a.length/2)];
-  $('robust').innerHTML=`Sur les <b>${D.daily.length} jours ouvrés</b> de septembre à novembre 2026 (${fr(s.history.visits)} visites) : `+
-   `<b>−${pct(s.optimized.travel_min,s.history.travel_min)} %</b> de trajet contre l'historique (jour le moins bon −${g[0]} %, médiane −${med(g)} %) et `+
-   `<b>−${pct(s.optimized.travel_min,s.nearest.travel_min)} %</b> contre la règle « le plus proche » (jour le moins bon −${g2[0]} %). `+
-   `Soit <b>${fr((s.history.travel_min-s.optimized.travel_min)/60)} h</b> de conduite en moins sur 3 mois.`;
+   `<div class="good"><b>−${pct(o.travel_min,n.travel_min)} %</b>de temps de trajet<br><small>${fr(n.travel_min/60)} h → ${fr(o.travel_min/60)} h sur ${S.days} jours · soit ${fr(C.freed_min_per_tech_day)} min par technicien et par jour</small></div>`+
+   `<div class="good"><b>−${fr(n.km-o.km)} km</b>roulés (−${pct(o.km,n.km)} %)<br><small>${fr(n.km)} → ${fr(o.km)} km</small></div>`+
+   `<div class="good"><b>−${pct(o.overtime_min,n.overtime_min)} %</b>d'heures sup (retour après 18 h)<br><small>${fr(n.overtime_min/60)} h → ${fr(o.overtime_min/60)} h · ${n.techs_after_18h} → ${o.techs_after_18h} retours tardifs</small></div>`+
+   `<div><b>${fr(o.techs_used/S.days)}</b>techniciens sur la route par jour<br><small>règle « le plus proche » : ${fr(n.techs_used/S.days)} · présents : ${fr(td)} (l'écart : surtout des techniciens cuisine sans visite cuisine ce jour-là)</small></div>`+
+   `<div class="good"><b>≈ ${fr(C.preventive_visits_possible)}</b>visites préventives possibles avec le temps gagné<br><small>${fr(C.freed_travel_min/60)} h ÷ ${C.preventive_visit_min} min par visite · il en manque ${fr(P.missing_12m)} sur 12 mois (${fr(P.done_12m)} faites sur ${fr(P.owed_12m)} dues)</small></div>`+
+   `<div><b>${o.p1_midday_within_2h} %</b>des P1 de la journée pris en charge en moins de 2 h<br><small>règle « le plus proche » : ${n.p1_midday_within_2h} % · réel dans les données : ${S.real.p1_midday_within_2h} % · ${o.p1_midday} P1</small></div>`;
+  const g=D.daily.map(r=>gain(r)).sort((a,b)=>a-b),med=g[Math.floor(g.length/2)];
+  const worse=D.daily.filter(r=>r.optimized.overtime_min>r.nearest.overtime_min).length;
+  $('robust').innerHTML=`Jour par jour, le gain de trajet va de ${sg(g[0])} % à −${g[g.length-1]} % (médiane −${med} %). `+
+   `L'optimisé fait plus d'heures sup que la règle « le plus proche » ${worse} jour${worse>1?'s':''} sur ${S.days}. `+
+   `Les P1 sont servis aussi vite que par la règle « le plus proche » : le gain porte sur le trajet et les heures sup, pas sur les P1.`;
+}
+
+const gain=r=>pct(r.optimized.travel_min,r.nearest.travel_min);
+const sg=v=>v>0?'−'+v:v<0?'+'+(-v):'0';
+
+function segments(){
+  const segs=[['Lundis',D.segments.mondays],['Mardi à vendredi',D.segments.tue_fri],[`${D.study.days} jours`,D.study]];
+  const cell=(a,b,f)=>{const p=pct(b,a);return `<td>${f(a)} → ${f(b)}</td><td class="${p>0?'gain':p<0?'loss':''}">${p>0?'−'+p:p<0?'+'+(-p):'='} %</td>`};
+  let h=`<thead><tr><th></th><th>Jours</th><th>Visites par jour</th><th>Trajet</th><th></th><th>Kilomètres</th><th></th><th>Heures sup</th><th></th><th>Sur la route par jour</th></tr></thead><tbody>`;
+  for(const [lab,s] of segs){const n=s.nearest,o=s.optimized;
+    h+=`<tr><th>${lab}</th><td>${s.days}</td><td>${fr(s.visits/s.days)}</td>${cell(n.travel_min,o.travel_min,v=>fr(v/60)+' h')}${cell(n.km,o.km,fr)}${cell(n.overtime_min,o.overtime_min,v=>fr(v/60)+' h')}<td>${fr(n.techs_used/s.days)} → ${fr(o.techs_used/s.days)}</td></tr>`}
+  $('segments').innerHTML=h+`</tbody><caption class="note" style="caption-side:bottom;text-align:left">Chaque case : règle « le plus proche » → optimisé.</caption>`;
 }
 
 function chart(){
-  const rows=D.daily,W=1000,H=220,pad=30,bw=(W-pad)/rows.length;
-  const max=Math.max(...rows.map(r=>pct(r.optimized.travel_min,r.history.travel_min)),...rows.map(r=>pct(r.optimized.travel_min,r.nearest.travel_min)),10);
-  const y=v=>H-20-(H-40)*v/max;
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gain de trajet par jour">`;
-  [0,10,20,30,40,50].filter(v=>v<=max).forEach(v=>{s+=`<line x1="${pad}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#E4DED2"/><text x="${pad-4}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#56616C">−${v}%</text>`});
-  rows.forEach((r,i)=>{const a=pct(r.optimized.travel_min,r.history.travel_min),b=pct(r.optimized.travel_min,r.nearest.travel_min),x=pad+i*bw;
-    const ref=D.assumptions.reference_week.includes(r.day);
-    s+=`<g><title>${r.day} · ${r.visits} visites · −${a}% vs historique · −${b}% vs le plus proche</title>`+
-       `<rect x="${x+1}" y="${y(Math.max(a,0))}" width="${bw/2-1}" height="${Math.abs(y(0)-y(a))}" fill="${ref?'#141C25':'#3D5468'}"/>`+
-       `<rect x="${x+bw/2}" y="${y(Math.max(b,0))}" width="${bw/2-1}" height="${Math.abs(y(0)-y(b))}" fill="#F5A900"/></g>`;
-    if(r.day.slice(8)<='05'&&(i===0||rows[i-1].day.slice(5,7)!==r.day.slice(5,7))) s+=`<text x="${x}" y="${H-4}" font-size="11" fill="#56616C">${r.day.slice(5)}</text>`});
+  const rows=D.daily,W=1000,H=240,pad=34,bw=(W-pad)/rows.length;
+  const vals=rows.map(gain),max=Math.max(...vals,10),min=Math.min(...vals,0);
+  const y=v=>12+(H-40)*(max-v)/(max-min);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Baisse du temps de trajet contre la règle le plus proche, par jour">`;
+  for(let v=0;v<=max;v+=5){s+=`<line x1="${pad}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#E4DED2"/><text x="${pad-4}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#56616C">${v?'−'+v:0} %</text>`}
+  rows.forEach((r,i)=>{const v=vals[i],x=pad+i*bw,top=y(Math.max(v,0)),h=Math.max(1,Math.abs(y(v)-y(0)));
+    const n=r.nearest,o=r.optimized;
+    s+=`<rect class="bar" x="${x+1}" y="${top}" width="${Math.max(1,bw-2)}" height="${h}" rx="2" fill="${r.monday?'#141C25':'#F5A900'}">`+
+       `<title>${r.day}${r.monday?' (lundi)':''} · ${r.visits} visites · ${r.techs} techniciens\ntrajet ${fr(n.travel_min/60)} h → ${fr(o.travel_min/60)} h (${sg(v)} %)\nheures sup ${fr(n.overtime_min)} → ${fr(o.overtime_min)} min</title></rect>`;
+    if(r.day.slice(8)<='07'&&(i===0||rows[i-1].day.slice(5,7)!==r.day.slice(5,7))) s+=`<text x="${x}" y="${H-6}" font-size="11" fill="#56616C">${['','janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+r.day.slice(5,7)]}</text>`});
+  s+=`<line x1="${pad}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#8A929B"/>`;
   $('chart').innerHTML=s+'</svg>';
 }
 
+function control(){
+  const S=D.study,h=S.history;
+  $('control').innerHTML=[
+   `<b>L'affectation historique des données n'a pas de logique géographique.</b> Sur ${S.days} jours, elle coûte ${fr(h.travel_min/60)} h de trajet. Une affectation tirée au hasard (même nombre de visites par technicien) coûte ${fr(S.random_travel_min/60)} h. Battre l'historique, c'est battre le hasard : la vraie référence est la règle « le plus proche » (${fr(S.nearest.travel_min/60)} h).`,
+   `<b>Les heures de la colonne « historique » sont recalculées</b> : visites réelles, dans l'ordre réel, enchaînées au plus tôt. Ce ne sont pas les heures réelles. Dans les données, ${S.real.p1_midday_within_2h} % des P1 arrivés dans la journée sont pris en charge en moins de 2 h (délai médian ${fr(S.real.p1_midday_median_min)} min) ; recalculé, l'historique en fait ${h.p1_midday_within_2h} %.`,
+  ].map(x=>`<li>${x}</li>`).join('');
+}
+
 function method(){
-  const a=D.assumptions,g=a.geocoding,e=a.estimates_min;
+  const a=D.assumptions,g=a.geocoding,e=a.estimates_min,P=D.capacity.preventive,w=a.wait_weights;
   const items=[
-   `<b>Mêmes visites</b> : toutes les interventions Paris (IDF) du jour, hors annulées, d'après <code>interventions_idf.csv</code>. On ne déplace aucune visite d'un jour à l'autre : un P1 traité le lendemain dans l'historique le reste ici (gain non compté).`,
-   `<b>Mêmes techniciens</b> : ceux au travail au planning (<code>roster</code>) et ceux qui ont réellement travaillé ce jour-là. Compétence froid / cuisine respectée d'après le type de machine.`,
+   `<b>Mêmes visites</b> : toutes les interventions Paris (IDF) du jour, hors annulées (les « client absent » comptent), d'après <code>interventions_idf.csv</code>. ${fr(a.dropped.sans_technicien||0)} visites faites par des employés qui ne sont pas techniciens terrain sont retirées des trois scénarios. Aucune visite ne change de jour : un P1 traité le lendemain dans les données le reste ici.`,
+   `<b>Même équipe</b> : les techniciens au travail au planning (<code>roster</code>) et ceux qui ont réellement travaillé ce jour-là. Chaque technicien présent sort : le moteur paie très cher une tournée vide à 8 h. On ne réduit pas l'effectif, le temps gagné sert à autre chose. Compétence froid / cuisine respectée d'après le type de machine (un polyvalent fait tout).`,
+   `<b>Journée</b> : départ du dépôt de Gennevilliers à 8 h et retour au dépôt ; au-delà de 18 h, ce sont des heures sup. Pas de pause déjeuner, pas de passage au magasin pour une pièce.`,
    `<b>Mêmes durées sur site réelles</b> (<code>duree_sur_site_min</code>) dans les 3 scénarios, plafonnées à ${a.max_onsite_min/60} h (installations sur plusieurs jours).`,
-   `<b>Pas de fuite d'information</b> : le moteur planifie avec une durée <i>estimée</i>, la médiane par type de visite calculée sur les visites d'avant le ${esc(a.estimates_before)} (${Object.entries(e).map(([k,v])=>esc(k)+' '+v+' min').join(', ')}). La durée réelle n'est connue qu'une fois la visite finie. Une visite demandée dans la journée n'est visible qu'à son heure de demande : personne ne peut y être avant, dans aucun scénario.`,
-   `<b>Même modèle de trajet</b> pour les 3 scénarios : ${esc(a.travel_model)}. ${esc(a.depot)}. Ces paramètres ont été fixés avant l'étude, sans calage sur ces journées.`,
-   `<b>Pourquoi on recalcule le trajet historique</b> : le trajet saisi dans les données (<code>trajet_min</code>) fait ≈ 48 min partout, à Paris comme en Essonne. Il n'a aucun lien avec la géographie, on ne peut pas s'en servir pour comparer.`,
-   `<b>Historique</b> : chaque technicien fait ses visites réelles dans l'ordre réel, enchaînées au plus tôt (sans les temps morts du vrai planning). C'est favorable à l'historique : le gain affiché est un minimum.`,
-   `<b>Règle « le plus proche »</b> : la méthode décrite par le planificateur IDF (« qui est le plus proche », entretien 06). Dès qu'un technicien se libère, il prend la visite connue la plus proche, P1 d'abord.`,
-   `<b>Optimisé</b> : à 8 h, insertion au moindre coût puis améliorations, avec un coût qui additionne trajet, attente pondérée par la priorité (P1 ≫ P2 ≫ P3) et dépassement de 18 h. À chaque demande arrivée en cours de journée, on replanifie toutes les visites pas encore commencées, entre tous les techniciens. Une visite déjà commencée, ou vers laquelle le technicien roule déjà, ne bouge plus.`,
+   `<b>Pas de fuite d'information</b> : le moteur planifie avec une durée <i>prévue</i>, le 3<sup>e</sup> quartile par type de visite calculé sur les visites d'avant le ${esc(a.estimates_before)} (${Object.entries(e).map(([k,v])=>esc(k)+' '+v+' min').join(', ')}) : la médiane sous-estime et crée des heures sup. La durée réelle n'est connue qu'une fois la visite finie. Une visite demandée dans la journée n'est visible qu'à son heure de demande, dans les 3 scénarios. Les demandes horodatées après le début réel de la visite (horodatage incohérent) sont considérées connues à 8 h, partout.`,
+   `<b>Même modèle de trajet</b> pour les 3 scénarios : ${esc(a.travel_model)}, 0 min entre deux machines du même client. Pas de trafic ni d'heure de pointe. Paramètres fixés avant l'étude, sans calage sur ces journées. Le trajet saisi dans les données (<code>trajet_min</code>, ≈ 48 min partout, à Paris comme en Essonne) n'a aucun lien avec la géographie.`,
+   `<b>Règle « le plus proche »</b> (référence) : la méthode décrite par le planificateur IDF (« qui est le plus proche », entretien 06). Dès qu'un technicien se libère, il prend la visite connue la plus proche, P1 d'abord. Elle réagit aux durées réelles puisqu'elle décide au fil de l'eau.`,
+   `<b>Optimisé</b> : à 8 h, insertion au moindre coût puis déplacements de visites tant que le coût baisse. Le coût additionne le trajet, l'attente pondérée par la priorité (une minute d'attente vaut ${w.P1} min de trajet pour un P1, ${w.P2} pour un P2, ${w.P3} pour un P3) et ${a.overtime_weight} fois le dépassement de 18 h − ${a.plan_margin_min} min. On replanifie toutes les visites pas encore commencées à chaque demande arrivée en cours de journée et toutes les ${a.replan_every_min} min (le moteur voit alors les visites finies et celles qui débordent). Une visite déjà commencée, ou vers laquelle le technicien roule, ne bouge plus.`,
+   `<b>Préventif</b> : ${fr(P.owed_12m)} visites préventives dues sur 12 mois par les ${fr(P.contract_clients)} clients IDF sous contrat actif (1 ou 2 par an selon la formule), ${fr(P.done_12m)} faites du ${esc(P.window[0])} au ${esc(P.window[1])}. Le chiffre « visites possibles » divise le trajet gagné par la durée médiane d'une préventive (${P.visit_onsite_min} min) plus le trajet moyen par visite de l'optimisé. Ces visites ne sont pas encore placées dans les tournées rejouées.`,
    `<b>Géocodage</b> : ${fr(g.addresses)} adresses via la Base Adresse Nationale. Seules ${fr(g.street_level)} existent à la rue : les adresses sont synthétiques. Les ${fr(g.commune_level)} autres sont placées de façon fixe dans un rayon de 1,2 km (Paris) ou 2 km autour du centre de leur commune, pour ne pas empiler des clients au même point, ce qui gonflerait le gain.`,
-   `<b>Semaine de référence</b> (23-27 nov. 2026) choisie avant de lancer les calculs. Le gain est aussi recalculé sur chaque jour ouvré de la période, voir le graphique.`,
-   `<b>Limites</b> : pas de trafic réel ni de créneaux horaires promis aux clients (absents des données). Les pièces du camion ne sont pas encore prises en compte : le stock des camions n'existe qu'en photo du jour, pas en historique, et l'utiliser sur le passé serait une fuite. En direct, la van app s'en sert déjà dans le brief du technicien.`,
+   `<b>Limites</b> : pas de trafic réel. Pas de créneau promis aux clients (colonne vide pour Paris), donc le moteur réordonne librement. Le domicile des techniciens est inconnu : tout le monde part du dépôt. Les pièces du camion ne sont pas prises en compte (le stock n'existe qu'en photo du jour) : en direct, la van app s'en sert dans le brief du technicien.`,
    `Reproductible : <code>${esc(D.generated_by)}</code> (code : <code>src/van/replay.py</code>).`];
   $('method').innerHTML=items.map(x=>`<li>${x}</li>`).join('');
 }
@@ -192,9 +225,9 @@ function render(){$('clock').textContent=hm(t);$('t').value=t;draw('L');draw('R'
   document.querySelectorAll('#feed li').forEach(li=>li.classList.toggle('future',+li.dataset.t>t));}
 
 function table(){
-  const k=day.kpis,cols=['history','nearest','optimized'];
+  const k=day.kpis,cols=['nearest','optimized','history'];
   const rows=[['Temps de trajet','travel_min',v=>fr(v/60)+' h',1],['Kilomètres','km',fr,1],['Trajet par visite','travel_per_visit',v=>Math.round(v)+' min',1],
-    ['Techniciens sortis','techs_used',fr,0],['Heures sup (après 18 h)','overtime_min',v=>fr(v)+' min',1],
+    ['Techniciens sur la route','techs_used',fr,0],['Heures sup (après 18 h)','overtime_min',v=>fr(v)+' min',1],['Dernier retour au dépôt','latest_home',hm,1],
     ['P1 arrivés dans la journée','p1_midday',fr,0],['… délai médian avant intervention','p1_midday_median_min',v=>v==null?'–':fr(v)+' min',1],
     ['… pris en charge en moins de 2 h','p1_midday_within_2h',v=>v==null?'–':v+' %',-1],['Tous les P1 : attente médiane dans la journée','p1_all_median_min',v=>v==null?'–':fr(v)+' min',1]];
   let h=`<thead><tr><th></th>${cols.map(c=>`<th class="n">${NAMES[c]}</th>`).join('')}</tr></thead><tbody>`;
@@ -210,18 +243,14 @@ function feed(){
   const H=start('history'),N=start('nearest'),O=start('optimized'),name=id=>esc((day.techs.find(x=>x.id===id)||{}).name||id);
   const mids=Object.entries(day.jobs).filter(([,j])=>j.midday).sort((a,b)=>a[1].release-b[1].release);
   $('feed').innerHTML=mids.length?mids.map(([id,j])=>`<li data-t="${j.release}"><b>${hm(j.release)}</b> <span class="${j.prio.toLowerCase()}">${j.prio}</span> ${esc(j.label)}`+
-   `<br><span class="muted">historique : ${hm(H[id][1])} · le plus proche : ${hm(N[id][1])} ·</span> <b>optimisé : ${hm(O[id][1])}</b> <span class="muted">(${name(O[id][0])})</span></li>`).join('')
+   `<br><span class="muted">le plus proche : ${hm(N[id][1])} · historique recalculé : ${hm(H[id][1])} ·</span> <b>optimisé : ${hm(O[id][1])}</b> <span class="muted">(${name(O[id][0])})</span></li>`).join('')
    :'<li class="muted">Aucune demande arrivée en cours de journée ce jour-là.</li>';
 }
 
 async function init(){
   D=await (await fetch('/replay.json')).json();
   const tm=D.assumptions.travel_model.match(/× ([\d.]+), ([\d.]+) km\/h, \+ (\d+) min/);if(tm)R={road:+tm[1],speed:+tm[2],park:+tm[3]};
-  const w=D.reference_week.optimized; D.study_onsite=0;
-  // durée moyenne sur site de la semaine de référence (pour convertir les heures gagnées en visites)
-  let on=0,n=0;for(const d of D.assumptions.reference_week){const s=D.showcase[d];if(!s)continue;for(const j of Object.values(s.jobs)){on+=j.actual;n++}}
-  D.study_onsite=n?on/n*w.visits:0;
-  headline();chart();method();
+  headline();segments();chart();control();method();
   maps.L=mkMap('mapL');maps.R=mkMap('mapR');
   let sync=false;const link=(a,b)=>a.on('move',()=>{if(sync)return;sync=true;b.setView(a.getCenter(),a.getZoom(),{animate:false});sync=false});
   link(maps.L,maps.R);link(maps.R,maps.L);
@@ -230,7 +259,7 @@ async function init(){
     return `<option value="${d}">${wd[dt.getDay()]} ${dt.getDate()}/${dt.getMonth()+1} · ${r.visits} visites · ${r.midday} demandes en cours de journée</option>`}).join('');
   const qs=new URLSearchParams(location.search);
   $('day').value=days.includes(qs.get('day'))?qs.get('day'):(days.includes('2026-11-23')?'2026-11-23':days[0]);
-  if(qs.get('left')==='nearest')$('left').value='nearest';
+  if(qs.get('left')==='history')$('left').value='history';
   if(qs.get('t')){const[h,m]=qs.get('t').split(':').map(Number);t=Math.min(1170,Math.max(480,h*60+(m||0)))}
   $('day').onchange=()=>{t=480;loadDay($('day').value)};
   const t0=t;

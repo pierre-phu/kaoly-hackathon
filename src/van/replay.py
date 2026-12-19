@@ -1,4 +1,4 @@
-"""Rejouer des journées réelles de Paris (IDF) : l'historique contre notre affectation automatique.
+"""Rejouer des journées réelles de Paris (IDF) : l'historique contre notre affectation automatique, avec la même équipe.
 
     uv run python -m van.replay            # écrit web/replay.json (servi par /replay)
 
@@ -11,18 +11,26 @@ Gennevilliers). Seule la façon d'affecter et d'ordonner les visites change :
 * **le plus proche** : la règle du planificateur (« qui est le plus proche ») : dès qu'un technicien se libère, il prend
   la visite disponible la plus proche, P1 d'abord ;
 * **optimisé** : notre moteur. À 8 h il planifie les visites connues ; à chaque nouvelle demande dans la journée (souvent
-  un P1) il réorganise toutes les visites pas encore commencées, entre tous les techniciens.
+  un P1), et toutes les 30 min avec l'avancement réel (visites finies, visites qui débordent), il réorganise toutes les
+  visites pas encore commencées, entre tous les techniciens.
+
+Même équipe : on ne laisse personne au dépôt. Chaque technicien présent sort (une tournée vide à 8 h coûte très cher au
+moteur), car on ne réduit pas l'effectif : le temps gagné sert à autre chose (préventif en retard, délais plus courts).
+Sans cette règle, le moteur « gagne » surtout en laissant ~15 techniciens au dépôt les jours calmes, ce qui ne vaut rien.
 
 Pas de fuite d'information :
 * une visite demandée dans la journée n'est connue qu'à son heure de demande (et personne ne peut y être avant) ;
-* le moteur planifie avec une durée ESTIMÉE (médiane par type de visite, calculée sur les visites d'avant la période
-  rejouée) ; la durée réelle n'est connue que quand la visite est finie ;
+* le moteur planifie avec une durée ESTIMÉE (3e quartile par type de visite, calculé sur les visites d'avant la période
+  rejouée : la médiane sous-estime et crée des heures sup) ; la durée réelle n'est connue que quand la visite est finie ;
 * les paramètres de trajet sont ceux de la van app, fixés avant cette étude (pas calés sur les journées rejouées) ;
 * la semaine de référence (23-27 novembre 2026) a été choisie avant de lancer les calculs ; le gain est aussi calculé sur
   chaque jour ouvré de septembre à novembre 2026, pour montrer qu'il ne dépend pas du jour choisi.
 
 Le trajet enregistré dans les données (`trajet_min`) n'est pas utilisable : ~48 min partout, quel que soit le
 département (aucun lien avec la géographie). On recalcule donc le trajet de l'historique avec le même modèle.
+
+La vraie référence est la règle « le plus proche » : l'affectation historique des données synthétiques n'a pas de logique
+géographique (son trajet est celui d'une affectation tirée au hasard, calculée ici à titre de contrôle).
 """
 
 from __future__ import annotations
@@ -31,6 +39,7 @@ import csv
 import hashlib
 import json
 import math
+import random
 import statistics
 import sys
 import time
@@ -51,6 +60,10 @@ P1_TARGET = 4 * 60  # contrat Premium : 4 h (P1), documents/conditions_contrats_
 WEIGHT_WAIT = {"P1": 3.0, "P2": 0.4, "P3": 0.05}  # coût d'une minute d'attente, en minutes de trajet
 WEIGHT_OVERTIME = 12.0
 PLAN_MARGIN = 45  # le moteur vise un retour au dépôt 45 min avant 18 h : les durées réelles dépassent souvent l'estimation
+EST_QUANTILE = 0.75  # durée prévue = 3e quartile par type de visite (la médiane sous-estime : heures sup)
+IDLE_PENALTY = 2000.0  # même équipe : une tournée vide à 8 h coûte très cher, chaque technicien présent sort
+REPLAN_EVERY = 30  # minutes : le moteur relit l'avancement réel et replanifie
+RANDOM_SEEDS = 10  # contrôle : affectations tirées au hasard (mêmes visites par technicien que l'historique)
 
 STUDY_FIRST, STUDY_LAST = date(2026, 8, 31), date(2026, 11, 30)  # tous les jours ouvrés rejoués (robustesse)
 REFERENCE_WEEK = [date(2026, 11, 23) + timedelta(days=i) for i in range(5)]  # choisie avant les calculs
@@ -133,10 +146,10 @@ def _mins(ts: datetime | None, day: date) -> float | None:
     return (ts - datetime(day.year, day.month, day.day)).total_seconds() / 60
 
 
-def estimates(b) -> dict[str, float]:
-    rows = b.q("""SELECT visit_type, median(onsite_min) m FROM interventions
+def estimates(b, q: float = EST_QUANTILE) -> dict[str, float]:
+    rows = b.q("""SELECT visit_type, quantile_cont(onsite_min, ?) m FROM interventions
                   WHERE branch = 'IDF' AND visit_date < CAST(? AS DATE) AND onsite_min IS NOT NULL GROUP BY 1""",
-               [STUDY_FIRST.isoformat()])
+               [q, STUDY_FIRST.isoformat()])
     return {r["visit_type"]: min(float(r["m"]), MAX_ONSITE) for r in rows}
 
 
@@ -225,21 +238,25 @@ def plan_cost(seq: list[Job], loc, t0: float) -> float:
     return c + back + WEIGHT_OVERTIME * max(0.0, t + back - (DAY_END - PLAN_MARGIN))
 
 
-def plan(techs: list[Tech], state: dict[str, tuple], todo: list[Job], fixed: dict[str, list[Job]]) -> dict[str, list[Job]]:
+def plan(techs: list[Tech], state: dict[str, tuple], todo: list[Job], fresh: set[str] = frozenset()) -> dict[str, list[Job]]:
     """Insertion la moins chère (P1 d'abord), puis déplacements d'une visite tant que le coût baisse.
-    `state[tech] = (lieu, heure de disponibilité estimée)`. Seules les visites pas encore commencées bougent."""
-    routes: dict[str, list[Job]] = {t.id: [] for t in techs}
-    cost = {t.id: 0.0 for t in techs}
+    `state[tech] = (lieu, heure de disponibilité estimée)`. Seules les visites pas encore commencées bougent.
+    `fresh` : techniciens pas encore partis (8 h) ; une tournée vide leur coûte IDLE_PENALTY (même équipe, tout le monde sort)."""
     by_id = {t.id: t for t in techs}
+
+    def rc(tid: str, seq: list[Job]) -> float:
+        return plan_cost(seq, *state[tid]) + (IDLE_PENALTY if not seq and tid in fresh else 0.0)
+
+    routes: dict[str, list[Job]] = {t.id: [] for t in techs}
+    cost = {t.id: rc(t.id, []) for t in techs}
 
     def best_insert(j: Job, exclude: str | None = None):
         best = None
         for tid, seq in routes.items():
             if tid == exclude or not can_do(by_id[tid], j):
                 continue
-            loc, t0 = state[tid]
             for k in range(len(seq) + 1):
-                c = plan_cost(seq[:k] + [j] + seq[k:], loc, t0) - cost[tid]
+                c = rc(tid, seq[:k] + [j] + seq[k:]) - cost[tid]
                 if best is None or c < best[0]:
                     best = (c, tid, k)
         return best
@@ -248,34 +265,33 @@ def plan(techs: list[Tech], state: dict[str, tuple], todo: list[Job], fixed: dic
     for j in order:
         bi = best_insert(j)
         if bi is None:  # aucun technicien compétent présent : on relâche la compétence
-            bi = min(((plan_cost(routes[t] + [j], *state[t]) - cost[t], t, len(routes[t])) for t in routes))
+            bi = min(((rc(t, routes[t] + [j]) - cost[t], t, len(routes[t])) for t in routes))
         _, tid, k = bi
         routes[tid].insert(k, j)
-        cost[tid] = plan_cost(routes[tid], *state[tid])
+        cost[tid] = rc(tid, routes[tid])
 
     for _ in range(4):  # amélioration : déplacer une visite (vers un autre technicien ou une autre place)
         improved = False
         for tid in list(routes):
             for j in list(routes[tid]):
                 seq = [x for x in routes[tid] if x is not j]
-                gain = cost[tid] - plan_cost(seq, *state[tid])
+                gain = cost[tid] - rc(tid, seq)
                 bi = None
                 for t2, s2 in routes.items():
                     if not can_do(by_id[t2], j):
                         continue
                     base = seq if t2 == tid else s2
-                    loc, t0 = state[t2]
-                    ref = plan_cost(base, loc, t0)
+                    ref = rc(t2, base)
                     for k in range(len(base) + 1):
-                        c = plan_cost(base[:k] + [j] + base[k:], loc, t0) - ref
+                        c = rc(t2, base[:k] + [j] + base[k:]) - ref
                         if bi is None or c < bi[0]:
                             bi = (c, t2, k)
                 if bi and bi[0] < gain - 0.5:
                     _, t2, k = bi
                     routes[tid] = seq
-                    cost[tid] = plan_cost(seq, *state[tid])
+                    cost[tid] = rc(tid, seq)
                     routes[t2].insert(k, j)
-                    cost[t2] = plan_cost(routes[t2], *state[t2])
+                    cost[t2] = rc(t2, routes[t2])
                     improved = True
         if not improved:
             break
@@ -283,12 +299,13 @@ def plan(techs: list[Tech], state: dict[str, tuple], todo: list[Job], fixed: dic
 
 
 def simulate_optimized(techs: list[Tech], jobs: list[Job]) -> tuple[dict[str, list[Stop]], int]:
-    """Simulation par événements : à 8 h, puis à chaque demande arrivée dans la journée, on replanifie."""
-    events = sorted({j.release for j in jobs if j.midday})
+    """Simulation par événements : à 8 h, puis à chaque demande arrivée dans la journée et toutes les REPLAN_EVERY min
+    (le moteur voit alors quelles visites sont finies et lesquelles débordent), on replanifie."""
+    events = sorted({j.release for j in jobs if j.midday} | set(range(DAY_START + REPLAN_EVERY, DAY_END, REPLAN_EVERY)))
     done: dict[str, list[Stop]] = {t.id: [] for t in techs}  # visites commencées (figées), avec leurs heures réelles
     queue: dict[str, list[Job]] = {t.id: [] for t in techs}
     known = [j for j in jobs if not j.midday]
-    queue = plan(techs, {t.id: (DEPOT, DAY_START) for t in techs}, known, done)
+    queue = plan(techs, {t.id: (DEPOT, DAY_START) for t in techs}, known, fresh={t.id for t in techs})
     released = set(id(j) for j in known)
     replans = 1
 
@@ -314,7 +331,7 @@ def simulate_optimized(techs: list[Tech], jobs: list[Job]) -> tuple[dict[str, li
                 state[tech.id] = (DEPOT, max(t, DAY_START))
         new = [j for j in jobs if j.midday and j.release <= t and id(j) not in released]
         released |= {id(j) for j in new}
-        queue = plan(techs, state, todo + new, done)
+        queue = plan(techs, state, todo + new)
         replans += 1
     return {t.id: execute(t.id) for t in techs}, replans
 
@@ -364,14 +381,43 @@ def simulate_nearest(techs: list[Tech], jobs: list[Job]) -> dict[str, list[Stop]
     return out
 
 
+def random_travel(techs: list[Tech], jobs: list[Job], seeds: int = RANDOM_SEEDS) -> float:
+    """Contrôle : trajet moyen d'affectations tirées au hasard (chaque technicien garde son nombre de visites historique,
+    dans l'ordre des heures réelles). Si l'historique fait pareil, il n'a pas de logique géographique à battre."""
+    counts: dict[str, int] = {}
+    for j in jobs:
+        counts[j.hist_tech] = counts.get(j.hist_tech, 0) + 1
+    totals = []
+    for seed in range(seeds):
+        shuffled = jobs[:]
+        random.Random(seed).shuffle(shuffled)
+        tot, i = 0.0, 0
+        for c in counts.values():
+            stops = run_route(sorted(shuffled[i:i + c], key=lambda j: j.hist_start))
+            i += c
+            tot += sum(s.travel for s in stops) + tmin(stops[-1].job.pt, DEPOT)
+        totals.append(tot)
+    return statistics.mean(totals)
+
+
+def real_p1(jobs: list[Job]) -> dict:
+    """Ce qui s'est vraiment passé pour les P1 arrivés dans la journée (heure réelle de début de visite)."""
+    d = [j.hist_start - j.release for j in jobs if j.prio == "P1" and j.midday]
+    return {"p1_midday": len(d),
+            "p1_midday_median_min": round(statistics.median(d)) if d else None,
+            "p1_midday_within_4h": round(100 * sum(x <= P1_TARGET for x in d) / len(d)) if d else None,
+            "p1_midday_within_2h": round(100 * sum(x <= 120 for x in d) / len(d)) if d else None}
+
+
 # --------------------------------------------------------------------------------------------------------------------
 # Indicateurs
 # --------------------------------------------------------------------------------------------------------------------
 
 
 def kpis(routes: dict[str, list[Stop]]) -> dict:
-    travel = dist = overtime = 0.0
+    travel = dist = overtime = onsite = 0.0
     late_techs = used = 0
+    latest = DAY_START
     p1_mid, p1_all = [], []
     for stops in routes.values():
         if not stops:
@@ -382,6 +428,7 @@ def kpis(routes: dict[str, list[Stop]]) -> dict:
             travel += s.travel
             dist += km(loc, s.job.pt) if loc != s.job.pt else 0
             loc = s.job.pt
+            onsite += s.end - s.start
             if s.job.prio == "P1":
                 p1_all.append(s.start - s.job.release)
                 if s.job.midday:
@@ -390,12 +437,14 @@ def kpis(routes: dict[str, list[Stop]]) -> dict:
         travel += back
         dist += km(loc, DEPOT)
         home = stops[-1].end + back
+        latest = max(latest, home)
         if home > DAY_END:
             late_techs += 1
             overtime += home - DAY_END
     n = sum(len(s) for s in routes.values())
     return {
-        "visits": n, "techs_used": used, "travel_min": round(travel), "km": round(dist),
+        "visits": n, "techs_used": used, "travel_min": round(travel), "km": round(dist), "onsite_min": round(onsite),
+        "latest_home": round(latest),
         "travel_per_visit": round(travel / n, 1) if n else 0,
         "overtime_min": round(overtime), "techs_after_18h": late_techs,
         "p1_midday": len(p1_mid),
@@ -420,6 +469,25 @@ def workdays(a: date, b: date) -> list[date]:
     return [a + timedelta(days=i) for i in range((b - a).days + 1) if (a + timedelta(days=i)).weekday() < 5]
 
 
+def preventive_backlog(b) -> dict:
+    """Visites préventives dues par les contrats IDF actifs (1 ou 2 par an selon la formule) contre celles faites sur les
+    12 mois jusqu'à la fin de la période : le travail utile qu'on peut faire avec le temps de trajet gagné."""
+    r = b.q1("""
+        WITH c AS (SELECT master_id, max(preventive_per_year) ppy FROM contracts
+                   WHERE branch = 'IDF' AND active_now AND preventive_per_year > 0 GROUP BY 1),
+             d AS (SELECT master_id, count(*) n FROM interventions
+                   WHERE branch = 'IDF' AND visit_type = 'preventive' AND coalesce(status, '') <> 'annulee'
+                     AND visit_date > CAST(? AS DATE) - INTERVAL 365 DAY AND visit_date <= CAST(? AS DATE) GROUP BY 1)
+        SELECT count(*) clients, sum(ppy) owed, sum(least(coalesce(n, 0), ppy)) done FROM c LEFT JOIN d USING (master_id)""",
+                [STUDY_LAST.isoformat(), STUDY_LAST.isoformat()])
+    m = b.q1("""SELECT median(onsite_min) m FROM interventions WHERE branch = 'IDF' AND visit_type = 'preventive'
+                AND visit_date < CAST(? AS DATE) AND onsite_min IS NOT NULL""", [STUDY_FIRST.isoformat()])
+    owed, done = int(r["owed"] or 0), int(r["done"] or 0)
+    return {"contract_clients": int(r["clients"] or 0), "owed_12m": owed, "done_12m": done, "missing_12m": owed - done,
+            "window": [(STUDY_LAST - timedelta(days=364)).isoformat(), STUDY_LAST.isoformat()],
+            "visit_onsite_min": round(float(m["m"]))}
+
+
 def build(days: list[date] | None = None, out: Path = OUT) -> dict:
     from brain.api import Brain
 
@@ -438,13 +506,14 @@ def build(days: list[date] | None = None, out: Path = OUT) -> dict:
         opt, replans = simulate_optimized(techs, jobs)
         assert sorted(s.job.id for r in opt.values() for s in r) == sorted(j.id for j in jobs), "visite perdue"
         assert sorted(s.job.id for r in near.values() for s in r) == sorted(j.id for j in jobs), "visite perdue"
-        row = {"day": d.isoformat(), "techs": len(techs), "visits": len(jobs), "midday": sum(j.midday for j in jobs),
-               "replans": replans, "dropped": dropped,
-               "history": kpis(hist), "nearest": kpis(near), "optimized": kpis(opt)}
+        row = {"day": d.isoformat(), "monday": d.weekday() == 0, "techs": len(techs), "visits": len(jobs),
+               "midday": sum(j.midday for j in jobs), "replans": replans, "dropped": dropped,
+               "history": kpis(hist), "nearest": kpis(near), "optimized": kpis(opt),
+               "random_travel_min": round(random_travel(techs, jobs)), "real": real_p1(jobs)}
         daily.append(row)
-        print(f"{d} {len(jobs):4d} visites · trajet hist {row['history']['travel_min']:6d} · proche "
-              f"{row['nearest']['travel_min']:6d} · opt {row['optimized']['travel_min']:6d} min · "
-              f"{replans} replans · {time.time() - t0:5.1f}s", flush=True)
+        print(f"{d} {len(jobs):4d} visites · trajet hist {row['history']['travel_min']:6d} (hasard {row['random_travel_min']:6d})"
+              f" · proche {row['nearest']['travel_min']:6d} · opt {row['optimized']['travel_min']:6d} min · heures sup proche "
+              f"{row['nearest']['overtime_min']:4d} opt {row['optimized']['overtime_min']:4d} · {time.time() - t0:5.1f}s", flush=True)
         if d in SHOWCASE:
             showcase[d.isoformat()] = {
                 "techs": [{"id": t.id, "name": t.name, "skill": t.skill} for t in techs],
@@ -455,24 +524,28 @@ def build(days: list[date] | None = None, out: Path = OUT) -> dict:
                 "kpis": {k: row[k] for k in ("history", "nearest", "optimized")},
             }
 
-    def total(rows, scen, key):
-        return sum(r[scen][key] or 0 for r in rows)
+    def wavg(items: list[dict], key: str, weight: str = "p1_midday"):
+        items = [m for m in items if m[weight] and m[key] is not None]
+        n = sum(m[weight] for m in items)
+        return round(sum(m[key] * m[weight] for m in items) / n) if n else None
 
-    def summary(rows):
-        s = {}
+    def summary(rows: list[dict]) -> dict:
+        s = {"days": len(rows), "visits": sum(r["visits"] for r in rows), "tech_days": sum(r["techs"] for r in rows),
+             "random_travel_min": sum(r["random_travel_min"] for r in rows)}
         for scen in ("history", "nearest", "optimized"):
-            mids = [r[scen] for r in rows if r[scen]["p1_midday"]]
-            n_mid = sum(m["p1_midday"] for m in mids)
-            s[scen] = {
-                "visits": total(rows, scen, "visits"), "travel_min": total(rows, scen, "travel_min"),
-                "km": total(rows, scen, "km"), "overtime_min": total(rows, scen, "overtime_min"),
-                "p1_midday": n_mid,
-                "p1_midday_within_4h": round(sum(m["p1_midday_within_4h"] * m["p1_midday"] for m in mids) / n_mid) if n_mid else None,
-                "p1_midday_within_2h": round(sum(m["p1_midday_within_2h"] * m["p1_midday"] for m in mids) / n_mid) if n_mid else None,
-            }
+            ks = [r[scen] for r in rows]
+            s[scen] = {k: sum(m[k] for m in ks) for k in ("visits", "travel_min", "km", "onsite_min", "overtime_min",
+                                                          "techs_after_18h", "techs_used", "p1_midday")}
+            s[scen].update({k: wavg(ks, k) for k in ("p1_midday_within_4h", "p1_midday_within_2h", "p1_midday_median_min")})
+        real = [r["real"] for r in rows]
+        s["real"] = {"p1_midday": sum(m["p1_midday"] for m in real),
+                     **{k: wavg(real, k) for k in ("p1_midday_within_4h", "p1_midday_within_2h", "p1_midday_median_min")}}
         return s
 
-    week = [r for r in daily if r["day"] in {d.isoformat() for d in REFERENCE_WEEK}]
+    study = summary(daily)
+    prev = preventive_backlog(b)
+    freed = study["nearest"]["travel_min"] - study["optimized"]["travel_min"]
+    per_prev = prev["visit_onsite_min"] + study["optimized"]["travel_min"] / study["optimized"]["visits"]
     result = {
         "generated_by": "uv run python -m van.replay",
         "assumptions": {
@@ -480,13 +553,27 @@ def build(days: list[date] | None = None, out: Path = OUT) -> dict:
                             "(même modèle que l'insertion en direct de la van app)",
             "depot": "Gennevilliers (départ 8 h, retour en fin de journée)",
             "day_end": "18 h", "max_onsite_min": MAX_ONSITE, "p1_target_min": P1_TARGET,
-            "estimates_before": STUDY_FIRST.isoformat(), "estimates_min": {k: round(v) for k, v in est.items()},
+            "estimates_before": STUDY_FIRST.isoformat(), "estimates_quantile": EST_QUANTILE,
+            "estimates_min": {k: round(v) for k, v in est.items()},
+            "plan_margin_min": PLAN_MARGIN, "replan_every_min": REPLAN_EVERY,
+            "wait_weights": WEIGHT_WAIT, "overtime_weight": WEIGHT_OVERTIME,
             "reference_week": [d.isoformat() for d in REFERENCE_WEEK],
             "study_period": [STUDY_FIRST.isoformat(), STUDY_LAST.isoformat()],
             "geocoding": geocoding_stats(),
+            "dropped": {k: sum(r["dropped"][k] for r in daily) for k in daily[0]["dropped"]} if daily else {},
         },
-        "reference_week": summary(week),
-        "study": summary(daily),
+        "study": study,
+        "segments": {"mondays": summary([r for r in daily if r["monday"]]),
+                     "tue_fri": summary([r for r in daily if not r["monday"]])},
+        "reference_week": summary([r for r in daily if r["day"] in {d.isoformat() for d in REFERENCE_WEEK}]),
+        "capacity": {
+            "freed_travel_min": freed,
+            "freed_min_per_tech_day": round(freed / study["tech_days"], 1) if study["tech_days"] else 0,
+            "preventive_visit_min": round(per_prev),
+            "preventive_visits_possible": int(freed // per_prev),
+            "weeks": round(len(daily) / 5, 1),
+            "preventive": prev,
+        },
         "daily": daily,
         "showcase": showcase,
     }
