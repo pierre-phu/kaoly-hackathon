@@ -19,13 +19,12 @@ Point d'entrée appelé par l'écran du technicien au clic sur « Valider » (#1
 from __future__ import annotations
 
 import re
-import threading
 from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TYPE_CHECKING, Literal
 
-from van.models import Invoice, InvoiceLine, Report, Ticket, VAT_RATE
+from van.models import VAT_RATE, Invoice, InvoiceLine, Report, Ticket
 
 if TYPE_CHECKING:
     from brain import Brain
@@ -48,19 +47,11 @@ class BillingError(ValueError):
 # Lecture des règles dans le brain
 # --------------------------------------------------------------------------------------------------------------------
 
-_brain: Brain | None = None
-_brain_lock = threading.Lock()
-
-
 def get_brain() -> Brain:
-    """Le brain du processus, ouvert à la première facture (le serveur peut aussi passer le sien)."""
-    global _brain
-    with _brain_lock:
-        if _brain is None:
-            from brain import Brain
+    """L'unique brain du service (`van.runtime`, démarré par server.py). Hors serveur (tests, scripts), passer `brain=`."""
+    from van import runtime
 
-            _brain = Brain()
-        return _brain
+    return runtime.brain()
 
 
 def _money(x) -> Decimal:
@@ -272,7 +263,10 @@ def _invoice(report: Report, ticket: Ticket, contract: Contract | None, lines: l
 
 
 def bill_and_send(report: Report, ticket: Ticket, brain: Brain | None = None) -> Invoice:
-    """Appelée au clic sur « Valider ». Pour l'instant : calcule la facture (status="draft"), sans PDF ni envoi (#16)."""
+    """Appelée au clic sur « Valider ». Pour l'instant : calcule la facture (status="draft"), sans PDF ni envoi (#16).
+
+    Lève `BillingError` (message en français, à afficher au technicien) si la facture ne peut pas être calculée.
+    """
     data = BillingData(brain) if brain is not None else None
     return compute_invoice(report, ticket, data=data)
 

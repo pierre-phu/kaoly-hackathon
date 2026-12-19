@@ -135,7 +135,7 @@ def test_premium_tout_inclus(data):
 
 def test_retour_hors_contrat_deplacement_offert_main_d_oeuvre_facturee(data):
     inv = compute_invoice(report(visit_type="revisite"), ticket(), data=data)
-    travel, labor, part = inv.lines
+    travel, labor, _part = inv.lines
     assert travel.total_ht == 0 and not travel.covered_by_contract
     assert travel.source == "conditions_contrats_2026.md:21"
     assert labor.total_ht == 92.0 and "conditions_contrats_2026.md:22" in labor.source
