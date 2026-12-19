@@ -135,6 +135,22 @@ class MachineMatch(_Model):
 # 3. Le ticket (#7, Pierre → tout le monde)
 # --------------------------------------------------------------------------------------------------------------------
 
+ReviewKind = Literal["client", "machine", "priority", "dispatch"]
+"""Les doutes que le code ne tranche pas seul (voir `src/van/review.py`) : client introuvable ou ambigu, machine ambiguë,
+priorité devinée sans Claude, affectation impossible ou erreur de traitement."""
+
+
+class Review(_Model):
+    """Un doute signalé au planificateur. Le ticket avance quand même avec l'hypothèse prudente ; le planificateur tranche."""
+
+    kind: ReviewKind
+    reason: str = Field(description="Ce qui coince et ce que le code a fait en attendant, en français")
+    at: datetime = Field(description="Heure (simulée) du signalement")
+    candidates: list[Candidate] = Field(default_factory=list, description="Clients ou machines proposés au planificateur")
+    resolved_at: datetime | None = None
+    decision: str | None = Field(None, description="Ce qui a été décidé, et par qui (planificateur ou code)")
+
+
 
 class Ticket(_Model):
     """Une demande d'intervention reçue par mail, qualifiée et rapprochée du brain."""
@@ -168,6 +184,9 @@ class Ticket(_Model):
     status: TicketStatus = TicketStatus.RECEIVED
     intervention_id: str | None = Field(None, description="Rempli à l'affectation (#8)")
     error: str | None = None
+
+    needs_review: bool = Field(False, description="Au moins un doute ouvert dans `reviews` : le ticket est « à trancher »")
+    reviews: list[Review] = Field(default_factory=list, description="Doutes signalés, ouverts et tranchés (historique)")
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -327,5 +346,5 @@ Facture = Invoice
 __all__ = [
     "Assignment", "Affectation", "Branch", "Candidate", "ClientMatch", "CompteRendu", "ContractTier", "Extraction",
     "Facture", "FindClient", "FindMachine", "Invoice", "InvoiceLine", "MachineMatch", "Outcome", "PartLine",
-    "PartOrigin", "Priority", "Report", "SIMULATED_TODAY", "Stop", "Ticket", "TicketStatus", "VAT_RATE", "VisitType",
+    "PartOrigin", "Priority", "Report", "Review", "ReviewKind", "SIMULATED_TODAY", "Stop", "Ticket", "TicketStatus", "VAT_RATE", "VisitType",
 ]

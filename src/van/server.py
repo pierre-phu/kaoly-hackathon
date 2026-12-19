@@ -5,7 +5,7 @@ Un seul process : l'API, le brain (une seule instance DuckDB) et la surveillance
     uv run uvicorn van.server:app --port 8000          # en local
     VAN_WORKER=0 ...                                    # sans surveillance de la boîte
 
-Pages : `/` (fil en direct, carte avant / après), `/qr` (QR code du mail de démo), `/tech/...` (Thomas, via son routeur),
+Pages : `/` (fil en direct, carte avant / après, doutes « À trancher » du planificateur), `/qr` (QR code du mail de démo), `/tech/...` (Thomas, via son routeur),
 `/replay` (journées réelles rejouées : historique contre affectation automatique, `web/replay.json` fait par `van.replay`).
 """
 
@@ -25,7 +25,7 @@ from pydantic import BaseModel
 from hackkit.ai import llm
 from hackkit.desk import mailbox
 
-from . import intake, routing
+from . import intake, review, routing
 from .runtime import banner, brain_status, now, start_brain, store
 
 WEB = Path(__file__).resolve().parents[2] / "web"
@@ -89,6 +89,32 @@ def technician(employee_id: str) -> dict:
     if row is None:
         raise HTTPException(404, "technicien inconnu")
     return row
+
+
+class Decision(BaseModel):
+    """Le choix du planificateur sur un doute du ticket (voir `van.review`)."""
+
+    kind: str  # client · machine · priority · dispatch
+    action: str  # pick · new_client · leave · set · retry · dismiss
+    value: str | None = None  # master_id, equipment_id ou P1/P2/P3
+    address: str | None = None
+    postcode: str | None = None
+    city: str | None = None
+    note: str | None = None
+
+
+@app.post("/api/tickets/{ticket_id}/decision")
+def decision(ticket_id: str, d: Decision) -> dict:
+    """Le planificateur tranche un doute : le ticket est recalculé, replanifié ou affecté selon le cas."""
+    clean = {k: (v.strip() or None) if isinstance(v, str) else v for k, v in d.model_dump().items()}
+    try:
+        review.decide(ticket_id, clean["kind"], clean["action"], clean["value"], address=clean["address"],
+                      postcode=clean["postcode"], city=clean["city"], note=clean["note"])
+    except KeyError:
+        raise HTTPException(404, "ticket inconnu")
+    except review.DecisionError as e:
+        raise HTTPException(400, str(e))
+    return get_ticket(ticket_id)
 
 
 class InboundMail(BaseModel):
@@ -176,6 +202,13 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .kpi{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.kpi div{background:var(--soft);border-radius:10px;padding:10px 14px;color:var(--muted);font-size:14px;border-left:4px solid var(--miel)}
 .kpi b{font-family:var(--font-title);font-size:24px;display:block;color:var(--ink);font-variant-numeric:tabular-nums}
 .why{border-left:4px solid var(--miel);background:var(--miel-pale);padding:8px 12px;margin:10px 0;border-radius:0 8px 8px 0}
+.tag.doute{background:var(--warn-bg);color:var(--warn)}.tag.décision{background:var(--ok-bg);color:var(--ok)}
+button.btn{cursor:pointer;font:inherit;font-size:14px}button.btn:disabled{opacity:.5;cursor:wait}
+.review{border-color:var(--miel)}.rv{border-top:1px solid var(--line);padding:12px 0}.rv:first-of-type{border-top:0}
+.rv .acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.rv .acts .btn{margin:0}.rv input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.rv .addr{display:flex;flex-wrap:wrap;gap:4px;width:100%}.rv .addr input[name=address]{flex:1 1 220px}.rv .addr input[name=postcode]{width:90px}
+.rv .msg{font-size:13px;color:var(--bad)}.filter{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.filter label{font-size:14px;margin-left:8px;cursor:pointer}tr.todo td:first-child{box-shadow:inset 3px 0 var(--miel)}
 """
 
 
@@ -233,16 +266,62 @@ def dispatch_page() -> str:
 <p class="muted">Un mail arrive dans la boîte de Brévane. Claude le lit, le brain retrouve le client, la machine et le contrat,
 l'optimiseur insère la visite dans les tournées du jour, le client reçoit l'heure d'arrivée. <a href="/qr">Envoyer une panne</a></p>
 <div class="kpi" id="kpi"></div></div>
+<div class="card review" id="reviewCard" hidden><h2>À trancher</h2>
+<p class="muted">Le code n'a pas pu décider seul. En attendant, le ticket avance avec l'hypothèse prudente indiquée ; votre choix
+recalcule le ticket (contrat, heure limite) et met à jour la visite chez le technicien.</p><div id="reviews"></div></div>
 <div class="grid">
   <div class="card"><h2>Dernière affectation</h2><div id="last" class="muted">En attente d'un mail…</div><div id="map"></div></div>
   <div class="card"><h2>Fil en direct</h2><ul class="feed" id="feed"></ul></div>
 </div>
-<div class="card"><h2>Tickets</h2><table><thead><tr><th>Ticket</th><th>Reçu</th><th>Client</th><th>Machine</th><th>Priorité</th><th>Statut</th><th>Technicien</th></tr></thead><tbody id="tickets"></tbody></table></div>
+<div class="card"><div class="filter"><h2>Tickets</h2><span><label><input type="radio" name="flt" value="all" checked> Tous</label>
+<label><input type="radio" name="flt" value="todo"> À trancher (<span id="nTodo">0</span>)</label></span></div><table><thead><tr><th>Ticket</th><th>Reçu</th><th>Client</th><th>Machine</th><th>Priorité</th><th>Statut</th><th>Technicien</th></tr></thead><tbody id="tickets"></tbody></table></div>
 <script>
 const esc=s=>(s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hm=s=>s?s.slice(11,16):'';
 const STATUS={received:'Mail reçu',awaiting_client:'En attente du client',qualified:'Qualifié',assigned:'Technicien choisi',confirmed:'Confirmé au client',reported:'Compte rendu validé',invoiced:'Facturé',failed:'Erreur'};
-let map,layers=[],shown=null;
+let map,layers=[],shown=null,lastSig=null,busy=false,filter='all',ST=null;
+const KIND={client:'Client',machine:'Machine',priority:'Priorité',dispatch:'Affectation'};
+const openRv=t=>(t.reviews||[]).filter(r=>!r.resolved_at);
+const ago=(at,now)=>{const m=Math.max(0,Math.round((new Date(now)-new Date(at))/60000));return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
+const btn=(t,k,a,v,label,ghost)=>`<button class="btn${ghost?' ghost':''}" data-t="${esc(t)}" data-k="${k}" data-a="${a}" data-v="${esc(v||'')}">${esc(label)}</button>`;
+function rvHtml(t){const x=t.extraction||{},id=t.ticket_id;
+  return openRv(t).map(r=>{let acts='';
+    const pct=c=>c.score?' · '+Math.round(c.score*100)+' %':'';
+    if(r.kind==='client') acts=r.candidates.map(c=>btn(id,'client','pick',c.id,'C’est '+c.label+pct(c))).join('')+btn(id,'client','new_client','','Nouveau client (grille)',1);
+    if(r.kind==='machine') acts=r.candidates.map(c=>btn(id,'machine','pick',c.id,c.label+' ('+c.id+')')).join('')+btn(id,'machine','leave','','Le technicien confirmera',1);
+    if(r.kind==='priority') acts=['P1','P2','P3'].map(p=>btn(id,'priority','set',p,p===t.priority?p+' (garder)':p,p!==t.priority)).join('');
+    if(r.kind==='dispatch') acts=(t.master_id?'':`<div class="addr"><input name="address" placeholder="Adresse (rue)" value="${esc(x.address||'')}"><input name="postcode" placeholder="CP" inputmode="numeric" value="${esc(x.postcode||'')}"><input name="city" placeholder="Ville" value="${esc(x.city||'')}"></div>`)+
+      btn(id,'dispatch','retry','','Réessayer l’affectation')+btn(id,'dispatch','dismiss','','Traité hors outil',1);
+    return `<div class="rv"><div><b>${esc(id)}</b> <span class="tag doute">${KIND[r.kind]}</span>${esc(x.establishment||t.master_id||t.from_email)} · <span class="muted">signalé il y a <span class="age" data-at="${esc(r.at)}"></span></span></div>`+
+      `<div>${esc(r.reason)}</div><div class="muted">« ${esc(t.symptom||t.subject)} »${x.address||x.postcode?' · '+esc([x.address,x.postcode,x.city].filter(Boolean).join(' ')):''}</div><div class="acts">${acts}</div><div class="msg"></div></div>`}).join('')}
+document.addEventListener('change',e=>{if(e.target.name==='flt'){filter=e.target.value;if(ST)renderTickets(ST)}});
+document.getElementById('reviews').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b||busy)return;
+  const box=b.closest('.rv'),val=n=>{const i=box.querySelector(`input[name=${n}]`);return i?i.value:null};
+  const body={kind:b.dataset.k,action:b.dataset.a,value:b.dataset.v||null,address:val('address'),postcode:val('postcode'),city:val('city')};
+  if(body.action==='dismiss'){const n=prompt('Qu’avez-vous fait ? (facultatif)');if(n===null)return;body.note=n}
+  busy=true;box.querySelectorAll('button').forEach(x=>x.disabled=true);box.querySelector('.msg').textContent='';
+  try{const r=await fetch(`/api/tickets/${encodeURIComponent(b.dataset.t)}/decision`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok){const j=await r.json().catch(()=>({}));box.querySelector('.msg').textContent=j.detail||('Erreur '+r.status);box.querySelectorAll('button').forEach(x=>x.disabled=false)}
+    else lastSig=null}
+  catch(err){box.querySelector('.msg').textContent='Serveur injoignable';box.querySelectorAll('button').forEach(x=>x.disabled=false)}
+  busy=false;tick();
+});
+function renderReviews(st){
+  const todo=st.tickets.filter(t=>t.needs_review);
+  const sig=JSON.stringify(todo.map(t=>[t.ticket_id,t.priority,t.master_id,openRv(t)]));
+  document.getElementById('reviewCard').hidden=!todo.length;
+  if(sig!==lastSig&&!busy){lastSig=sig;document.getElementById('reviews').innerHTML=todo.map(rvHtml).join('')}
+  document.querySelectorAll('#reviews .age').forEach(s=>s.textContent=ago(s.dataset.at,st.now));
+}
+function renderTickets(st){const A=st.assignments;
+  document.getElementById('nTodo').textContent=st.tickets.filter(t=>t.needs_review).length;
+  document.getElementById('tickets').innerHTML=st.tickets.filter(t=>filter==='all'||t.needs_review).map(t=>{const a=A[t.ticket_id],x=t.extraction||{};
+    return `<tr class="${t.needs_review?'todo':''}"><td>${esc(t.ticket_id)}</td><td>${hm(t.received_at)}</td><td>${esc(t.master_id||(t.is_new_client?'nouveau client':'?'))}<br><span class="muted">${esc(x.establishment||'')}</span></td>`+
+    `<td>${esc(t.equipment_id||'')}<br><span class="muted">${esc(x.machine_text||'')}</span></td><td class="${(t.priority||'').toLowerCase()}">${esc(t.priority)}<br><span class="muted">avant ${hm(t.deadline)}</span></td>`+
+    `<td>${esc(STATUS[t.status]||t.status)}${t.needs_review?'<br>'+openRv(t).map(r=>'<span class="tag doute">'+KIND[r.kind]+' à trancher</span>').join(''):''}${t.error?'<br><span class="p1">'+esc(t.error)+'</span>':''}</td><td>${a?esc(a.technician_name)+' · '+hm(a.eta)+(st.has_tech?'<br><a href="/tech/'+esc(a.technician_id)+'">écran technicien</a>':''):''}</td></tr>`}).join('')
+    ||`<tr><td colspan="7" class="muted">${filter==='all'?'Aucun ticket pour l’instant.':'Rien à trancher.'}</td></tr>`;
+}
 function drawMap(a){
   if(!window.L) return;
   if(!map){map=L.map('map');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);}
@@ -255,16 +334,14 @@ function drawMap(a){
 }
 async function tick(){
   let st;try{st=await (await fetch('/api/state')).json()}catch(e){return}
+  ST=st;
   document.getElementById('banner').textContent=st.banner+(st.brain.ready?'':' · brain en construction…');
   const T=st.tickets,A=st.assignments;
   const done=T.filter(t=>A[t.ticket_id]);
   document.getElementById('kpi').innerHTML=`<div><b>${T.length}</b>mails reçus</div><div><b>${done.length}</b>visites planifiées</div>`+
-    `<div><b>${T.filter(t=>t.status==='awaiting_client').length}</b>en attente du client</div><div><b>${esc(st.inbox.mode||'…')}</b>boîte mail</div>`;
+    `<div><b>${T.filter(t=>t.status==='awaiting_client').length}</b>en attente du client</div><div><b>${T.filter(t=>t.needs_review).length}</b>à trancher</div><div><b>${esc(st.inbox.mode||'…')}</b>boîte mail</div>`;
   document.getElementById('feed').innerHTML=st.feed.map(f=>`<li><span class="muted">${hm(f.at)}</span> <span class="tag ${esc(f.step)}">${esc(f.step)}</span>${f.ticket_id?'<b>'+esc(f.ticket_id)+'</b> ':''}${esc(f.text)}</li>`).join('');
-  document.getElementById('tickets').innerHTML=T.map(t=>{const a=A[t.ticket_id],x=t.extraction||{};
-    return `<tr><td>${esc(t.ticket_id)}</td><td>${hm(t.received_at)}</td><td>${esc(t.master_id||(t.is_new_client?'nouveau client':'?'))}<br><span class="muted">${esc(x.establishment||'')}</span></td>`+
-    `<td>${esc(t.equipment_id||'')}<br><span class="muted">${esc(x.machine_text||'')}</span></td><td class="${(t.priority||'').toLowerCase()}">${esc(t.priority)}<br><span class="muted">avant ${hm(t.deadline)}</span></td>`+
-    `<td>${esc(STATUS[t.status]||t.status)}${t.error?'<br><span class="p1">'+esc(t.error)+'</span>':''}</td><td>${a?esc(a.technician_name)+' · '+hm(a.eta)+(st.has_tech?'<br><a href="/tech/'+esc(a.technician_id)+'">écran technicien</a>':''):''}</td></tr>`}).join('');
+  renderReviews(st);renderTickets(st);
   const last=done[0];
   if(last){const a=A[last.ticket_id];
     document.getElementById('last').innerHTML=`<b>${esc(a.technician_name)}</b> arrive à <b>${hm(a.eta)}</b> chez ${esc((last.extraction||{}).establishment||last.master_id)} (${esc(a.intervention_id)})`+

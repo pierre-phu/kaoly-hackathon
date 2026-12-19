@@ -5,6 +5,9 @@
 
 Claude ne fait que lire et écrire du français. Tout le reste (client, machine, contrat, heure limite, technicien) est
 décidé en code à partir du brain. Sans clé Claude ou au-delà du budget, une lecture par expressions régulières prend le relais.
+
+En cas de doute (client introuvable ou ambigu, machine ambiguë, priorité lue sans Claude, affectation impossible), le ticket
+avance avec l'hypothèse prudente et le doute est signalé au planificateur (`review.flag`), qui tranche depuis le fil en direct.
 """
 
 from __future__ import annotations
@@ -25,9 +28,13 @@ from rapidfuzz import fuzz, process
 from hackkit.ai import llm
 from hackkit.desk import mailbox
 
-from . import routing
+from . import review, routing
 from .models import Candidate, ClientMatch, Extraction, MachineMatch, Ticket, TicketStatus
 from .runtime import brain, business_deadline, now, store
+
+lock = threading.RLock()
+"""Un seul traitement à la fois par process : un mail (ou la réponse du client) et une décision du planificateur
+(`review.decide`) ne modifient jamais le même ticket en même temps."""
 
 CLIENT_OK = 0.80  # en dessous, on demande « êtes-vous déjà client ? »
 MACHINE_OK = 0.5
@@ -237,7 +244,8 @@ def _decide(t: Ticket) -> Ticket:
     ex = t.extraction or Extraction()
     t.priority = ex.priority
     t.symptom = ex.symptom
-    t.contract_id = t.contract_tier = None
+    t.contract_id = t.contract_tier = t.deadline = None  # tout est recalculé (le planificateur peut relancer _decide)
+    t.likely_parts = []
     if t.master_id:
         client = b.q1("SELECT home_branch FROM clients WHERE master_id = ?", [t.master_id]) or {}
         t.branch = "LYON" if (client.get("home_branch") or "").upper().startswith("LY") else "IDF"
@@ -313,6 +321,11 @@ def ask_already_client(t: Ticket) -> None:
     t.status = TicketStatus.AWAITING_CLIENT
     store.put(t)
     store.log(t.ticket_id, "question", "client introuvable : « Êtes-vous déjà client ? » " + ("envoyé" if sent else "préparé"))
+    cands = t.client_match.candidates if t.client_match else []
+    why = ("plusieurs clients possibles" if t.client_match and t.client_match.method == "ambiguous" and len(cands) > 1
+           else "client introuvable dans les fichiers")
+    review.flag(t, "client", f"{why} ; question « Êtes-vous déjà client ? » envoyée. Vous pouvez trancher sans attendre la réponse.",
+                cands)
 
 
 def send_confirmation(t: Ticket) -> None:
@@ -355,27 +368,50 @@ def send_confirmation(t: Ticket) -> None:
 # --------------------------------------------------------------------------------------------------------------------
 
 
-def _qualify(t: Ticket) -> Ticket:
-    """Rapprochement client + machine, puis décisions. Pose la question #6 si le client est introuvable."""
+def _match_machine(t: Ticket) -> None:
+    """Rapprochement de la machine ; plusieurs machines possibles : doute signalé, le technicien confirmera en attendant."""
+    ex = t.extraction or Extraction()
+    t.machine_match = find_machine(t.master_id, ex.machine_text)
+    t.equipment_id = t.machine_match.equipment_id
+    store.log(t.ticket_id, "machine", f"machine {t.equipment_id} (confiance {t.machine_match.confidence:.0%})" if t.equipment_id
+              else f"machine non identifiée parmi {len(t.machine_match.candidates)} du parc : le technicien la confirmera")
+    if not t.equipment_id and len(t.machine_match.candidates) > 1:
+        review.flag(t, "machine", f"{len(t.machine_match.candidates)} machines possibles chez ce client pour "
+                    f"« {ex.machine_text or 'machine non décrite'} » ; le technicien confirmera si personne ne tranche.",
+                    t.machine_match.candidates)
+
+
+def _qualify(t: Ticket, may_ask: bool = True) -> Ticket:
+    """Rapprochement client + machine, puis décisions.
+
+    Client introuvable : la première fois (`may_ask`), on pose la question #6 au client. Ensuite (après sa réponse, ou sur
+    décision du planificateur), on ne repose jamais la question : la visite part en nouveau client et le doute reste ouvert.
+    """
     ex = t.extraction or Extraction()
     if not t.master_id and not t.is_new_client:
         t.client_match = find_client(ex)
         t.master_id = t.client_match.master_id
         if t.master_id:
-            store.log(t.ticket_id, "client", f"client {t.master_id} ({t.client_match.candidates[0].label if t.client_match.candidates else ''}), "
+            label = t.client_match.candidates[0].label if t.client_match.candidates else ""
+            store.log(t.ticket_id, "client", f"client {t.master_id} ({label}), "
                       f"confiance {t.client_match.confidence:.0%} via {t.client_match.method}")
+            review.resolve(t, "client", f"retrouvé : {label or t.master_id}")
     if not t.master_id and not t.is_new_client:
         if ex.is_already_client is False:
             t.is_new_client = True
             store.log(t.ticket_id, "client", "nouveau client : facturation à la grille, sans contrat")
-        else:
+            review.resolve(t, "client", "le client dit ne pas être déjà client : nouveau client, grille 2026")
+        elif may_ask:
             ask_already_client(t)
             return t
+        else:
+            t.is_new_client = True
+            store.log(t.ticket_id, "client", "toujours introuvable : traité comme nouveau client (grille, sans contrat)")
+            review.flag(t, "client", "toujours introuvable après la réponse du client : la visite part en nouveau client "
+                        "(grille 2026, sans contrat). Choisissez le bon client si vous le reconnaissez.",
+                        t.client_match.candidates if t.client_match else [])
     if t.master_id and not t.equipment_id:
-        t.machine_match = find_machine(t.master_id, ex.machine_text)
-        t.equipment_id = t.machine_match.equipment_id
-        store.log(t.ticket_id, "machine", f"machine {t.equipment_id} (confiance {t.machine_match.confidence:.0%})" if t.equipment_id
-                  else f"machine non identifiée parmi {len(t.machine_match.candidates)} du parc : le technicien la confirmera")
+        _match_machine(t)
     _decide(t)
     t.status = TicketStatus.QUALIFIED
     store.put(t)
@@ -393,11 +429,13 @@ def _dispatch(t: Ticket) -> None:
         t.error = str(e)
         store.put(t)
         store.log(t.ticket_id, "erreur", f"aucun technicien : {e}")
+        review.flag(t, "dispatch", f"pas d'affectation automatique : {e}.")
         return
     t.intervention_id = a.intervention_id
-    t.status = TicketStatus.ASSIGNED
+    t.status, t.error = TicketStatus.ASSIGNED, None
     store.put(t)
     store.put_assignment(a)
+    review.resolve(t, "dispatch", f"affecté à {a.technician_name}, arrivée {a.eta:%H:%M}")
     store.log(t.ticket_id, "affectation", f"{a.technician_name} ({a.technician_id}), arrivée {a.eta:%H:%M}. {a.justification}")
     routing.write_planned_visit(t, a)
     send_confirmation(t)
@@ -414,15 +452,25 @@ def handle_new_email(mail: dict) -> Ticket:
         ex = t.extraction
         store.log(t.ticket_id, "lecture", f"{'Claude' if how == 'claude' else 'lecture de secours'} : "
                   f"{ex.establishment or '?'}, {ex.postcode or '?'} · {ex.machine_text or 'machine ?'} · {ex.symptom or ''} · {ex.priority}")
+        if how != "claude":
+            review.flag(t, "priority", f"mail lu sans Claude : priorité {ex.priority} devinée par mots-clés. Vérifiez-la.")
         _qualify(t)
         if t.status == TicketStatus.QUALIFIED:
             _dispatch(t)
     except Exception as e:
-        traceback.print_exc()
-        t.status, t.error = TicketStatus.FAILED, f"{type(e).__name__}: {e}"
-        store.put(t)
-        store.log(t.ticket_id, "erreur", t.error)
+        _failed(t, e)
     return t
+
+
+def _failed(t: Ticket, e: Exception) -> None:
+    traceback.print_exc()
+    t.status, t.error = TicketStatus.FAILED, f"{type(e).__name__}: {e}"
+    store.put(t)
+    store.log(t.ticket_id, "erreur", t.error)
+    try:
+        review.flag(t, "dispatch", f"erreur de traitement ({t.error}) : rien n'a été planifié.")
+    except Exception:
+        traceback.print_exc()
 
 
 def handle_reply(t: Ticket, mail: dict) -> Ticket:
@@ -438,20 +486,14 @@ def handle_reply(t: Ticket, mail: dict) -> Ticket:
         if answer.is_already_client is False:
             t.is_new_client = True
             store.log(t.ticket_id, "client", f"nouveau client ({merged.establishment or '?'}, {merged.postcode or '?'}) : facturation à la grille, sans contrat")
+            review.resolve(t, "client", "le client répond ne pas être déjà client : nouveau client, grille 2026")
         t.status = TicketStatus.RECEIVED
-        _qualify(t)
-        if t.status == TicketStatus.AWAITING_CLIENT and answer.is_already_client is not None:
-            # On a déjà posé la question une fois : on ne boucle pas, le ticket part comme nouveau client à vérifier.
-            t.is_new_client = True
-            store.log(t.ticket_id, "client", "toujours introuvable après réponse : traité comme nouveau client, à vérifier par le planificateur")
-            _qualify(t)
+        # La question a déjà été posée une fois : on ne la repose pas, le ticket part (en nouveau client s'il le faut).
+        _qualify(t, may_ask=False)
         if t.status == TicketStatus.QUALIFIED:
             _dispatch(t)
     except Exception as e:
-        traceback.print_exc()
-        t.status, t.error = TicketStatus.FAILED, f"{type(e).__name__}: {e}"
-        store.put(t)
-        store.log(t.ticket_id, "erreur", t.error)
+        _failed(t, e)
     return t
 
 
@@ -459,6 +501,11 @@ def handle_mail(mail: dict) -> Ticket | None:
     own = (mailbox.address() or "").lower()
     if mail.get("auto") or (own and mail["from"] == own):
         return None
+    with lock:
+        return _route_mail(mail)
+
+
+def _route_mail(mail: dict) -> Ticket | None:
     for ref in mail.get("in_reply_to") or []:
         t = store.ticket_for_message(ref)
         if t is not None:
