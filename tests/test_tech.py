@@ -323,6 +323,38 @@ def test_validation_avec_la_vraie_facturation(client, env, monkeypatch):
     assert str(env["store"].folder) in inv["pdf_path"]
 
 
+def test_validation_propose_les_suites(client, env, monkeypatch):
+    """#20 : après la facture, les suites calculées par le brain (Marché Express : contrat Confort, rien d'autre)."""
+    from van import tech
+
+    monkeypatch.setattr(tech, "REPORTS", {})
+    monkeypatch.setattr(tech, "write_brain_event", lambda b, report, brief: None)
+    r = _validate(client, GOOD).json()
+    assert r["follow_ups_error"] is None
+    assert [f["kind"] for f in r["follow_ups"]] == ["contrat"], r["follow_ups"]
+    c = r["follow_ups"][0]
+    assert c["title"] == "Proposer le contrat Confort" and c["details"]["breakdowns"] == 10 and c["sources"]
+    v = client.get(f"/tech/api/visits/{DEMO_VISIT}").json()  # l'écran « visite validée » relit les suites
+    assert v["validated"]["follow_ups"] == r["follow_ups"]
+
+
+def test_suites_en_erreur_n_empechent_pas_la_validation(client, monkeypatch):
+    import sys
+    import types
+
+    from van import tech
+
+    def boom(*a, **k):
+        raise RuntimeError("brain indisponible")
+
+    monkeypatch.setitem(sys.modules, "brain.followups", types.SimpleNamespace(follow_ups=boom))
+    monkeypatch.setattr(tech, "REPORTS", {})
+    monkeypatch.setattr(tech, "write_brain_event", lambda b, report, brief: None)
+    r = _validate(client, GOOD).json()
+    assert r["report"]["validated_at"] and r["invoice"] and r["follow_ups"] == []
+    assert "brain indisponible" in r["follow_ups_error"]
+
+
 # --------------------------------------------------------------------------------------------------------------------
 # Client absent : bouton de l'écran, Report.client_absent, facturé selon les conditions 2026 (billing.py)
 # --------------------------------------------------------------------------------------------------------------------
@@ -350,6 +382,7 @@ def test_client_absent_hors_contrat_paie_le_deplacement(client, env, monkeypatch
     assert not lines[0]["covered_by_contract"]  # Marché Express n'a pas de contrat
     assert r["summary"]["outcome"] == "Client absent" and r["summary"]["client_absent"] and r["summary"]["onsite"] is None
     assert events[0]["status"] == "client_absent" and events[0]["parts"] == []
+    assert r["follow_ups"] == [] and r["follow_ups_error"] is None  # rien n'a été fait : rien à proposer (#20)
 
 
 def test_page_bouton_client_absent(client):
