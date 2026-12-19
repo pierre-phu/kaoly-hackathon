@@ -6,6 +6,15 @@ Follow all instructions in [`AGENTS.md`](./AGENTS.md) (official kit) and load th
 - `.agents/skills/brevane-data-explorer/SKILL.md`
 - `.agents/skills/cloud-deploy-fast/SKILL.md`
 - `.agents/skills/hackathon-demo-craft/SKILL.md`
+- `.agents/skills/brevane-brain/SKILL.md` (ours)
+
+## Understanding Brévane: ask the brain first
+
+`src/brain/` (doc: `docs/brain.md`) is our company brain: Paris + Lyon unified in DuckDB, interview claims checked
+against the data, rules parsed from the memos. It exists **so that AI agents understand the company**: it is not
+displayed in the product. Before answering any question about Brévane or its data, run
+`uv run brain build` once, then `uv run brain claims | quality | search | client | equipment | intervention | sql`
+(details in the `brevane-brain` skill) rather than re-parsing the raw CSVs.
 
 Start by reading `data/SCHEMA.json`, skimming `data/context-en/`, and running `python3 examples/load_data.py`.
 Never ship localhost-only apps, hardcoded fake Brévane outputs, or dead buttons.
@@ -19,6 +28,7 @@ Never ship localhost-only apps, hardcoded fake Brévane outputs, or dead buttons
 | `data/` | Official Brévane data room (public, 100% synthetic): never edit, never contact anyone in it |
 | `docs/00-kaoly-brief.md`, `docs/01…06` | Official brief and rules · `docs/deploy.md`: our Railway deployment |
 | `analyses/` | Our analysis scripts (`analyses/brevane.py` → `reports/brevane_opportunities.json`, rebuilt at deploy) |
+| `src/brain/` | Company brain for agents (`uv run brain …`), not shown in the app · generated `brain_store/`, `brain_live/` git-ignored |
 | `src/hackkit/` | Our toolkit: `load.py` (any CSV/JSONL), `profile.py`, `scan.py`, `roi.py`, `data.py` (repo root + Brévane tables) |
 | `app/` | Streamlit app deployed on Railway (`app/demo.py`) |
 | `examples/`, `scripts/`, `templates/` | Official kit: loader example, `check_submission.py`, README + chart templates |

@@ -21,3 +21,9 @@ Load whichever skill fits your current step:
 4. **ACTIVE SCHEDULE EXISTS:** `data/interventions/interventions_planifiees.csv` + `data/rh/planning_techniciens.csv` cover **Dec 1–5, 2026** (live, scheduled, and awaiting-part jobs).
 5. **ATTACHMENT STUBS:** `messagerie/courriels.jsonl` lists `.jpg`/`.pdf` filenames only — no binary attachment files exist.
 6. **RUN PRE-SUBMIT CHECK AT 17:00 (Submission closes `17:30`):** `python3 scripts/check_submission.py --url <YOUR_LIVE_URL>` before submitting on BuilderBase.
+
+## Team PHU addition: company brain (read before the raw data)
+
+`src/brain/` (doc `docs/brain.md`, skill `.agents/skills/brevane-brain/SKILL.md`) is our unified model of Brévane
+for AI agents (not shown in the product). Run `uv run brain build`, then query it (`uv run brain claims`,
+`quality`, `search`, `client`, `sql "…"`) before parsing the raw files.

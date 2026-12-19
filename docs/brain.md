@@ -1,6 +1,6 @@
 # Brévane company brain
 
-Team PHU. One living model of Brévane Froid & Cuisine, built from the raw exports in `data/`. It covers Paris (Sellsy, Sage, field app) and Lyon (EBP, paper job sheets) together, plus the memos and interviews. Agents and the app read it. They can also write back to it.
+Team PHU. **For AI agents to understand the company: not displayed in the product.** One living model of Brévane Froid & Cuisine, built from the raw exports in `data/`. It covers Paris (Sellsy, Sage, field app) and Lyon (EBP, paper job sheets) together, plus the memos and interviews. Agents and the app read it. They can also write back to it.
 
 **Living, not a frozen mapping.** Every input is a *source*: the 20 exports, the documents, the interview claims, and what humans and agents write (corrections, notes, live events). The brain fingerprints every source. When one changes, it rebuilds only the steps that depend on it, inside one transaction (readers never see a half-built state). It then logs what changed, row by row. Rules (rates, contract tiers, warranty, F-gas thresholds) are re-read from the memos at every build, with their source line. The interview claims are re-checked against the data at every refresh.
 
