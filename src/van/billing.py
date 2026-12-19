@@ -385,14 +385,17 @@ def build_pdf(inv: Invoice, report: Report, ticket: Ticket, data: BillingData) -
     return bytes(pdf.output())
 
 
-def invoice_dir():
-    from van import runtime
+def invoice_dir(store=None):
+    """Les PDF vivent à côté des tickets : `<dossier du store>/factures` (work/van/factures pour le service)."""
+    if store is None:
+        from van import runtime
 
-    return runtime.VAN_DIR / "factures"
+        store = runtime.store
+    return store.folder / "factures"
 
 
 def write_pdf(inv: Invoice, report: Report, ticket: Ticket, data: BillingData, folder=None) -> Invoice:
-    """Écrit le PDF (work/van/factures/VAN-FA-0001.pdf par défaut) et renvoie la facture avec son `pdf_path`."""
+    """Écrit le PDF (`invoice_dir()` par défaut) et renvoie la facture avec son `pdf_path`."""
     from pathlib import Path
 
     folder = Path(folder) if folder else invoice_dir()
@@ -481,18 +484,20 @@ def send_invoice(inv: Invoice, report: Report, ticket: Ticket) -> Invoice:
 # --------------------------------------------------------------------------------------------------------------------
 
 
-def bill_and_send(report: Report, ticket: Ticket, brain: Brain | None = None, *, send: bool = True) -> Invoice:
+def bill_and_send(report: Report, ticket: Ticket, brain: Brain | None = None, *, store=None,
+                  send: bool = True) -> Invoice:
     """Appelée au clic sur « Valider » : calcule la facture, écrit le PDF, l'envoie à `ticket.from_email`.
 
     Lève `BillingError` (message en français, à afficher au technicien) si la facture ne peut pas être calculée ou si
     le destinataire est une adresse du jeu de données. Un échec d'envoi ne lève pas : `status="failed"` et `error`.
+    `store` : le `runtime.Store` de l'appelant ; le PDF va dans son dossier (`factures/`). Par défaut, celui du service.
     `send=False` : calcul et PDF seulement. Ajoute le Message-ID envoyé à `ticket.thread_ids` (à enregistrer par l'appelant).
     """
     data = BillingData(brain if brain is not None else get_brain())
     inv = compute_invoice(report, ticket, data=data)
     if send:
         check_recipient(inv.to_email)  # avant d'écrire quoi que ce soit
-    inv = write_pdf(inv, report, ticket, data)
+    inv = write_pdf(inv, report, ticket, data, folder=invoice_dir(store))
     return send_invoice(inv, report, ticket) if send else inv
 
 

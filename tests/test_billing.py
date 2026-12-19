@@ -11,7 +11,7 @@ import pytest
 
 from brain import Brain
 from hackkit.desk import mailbox
-from van import billing
+from van import runtime
 from van.billing import BillingData, BillingError, bill_and_send, check_recipient, compute_invoice, invoice_id_for
 from van.models import PartLine, Report, Ticket
 
@@ -66,7 +66,8 @@ def test_marche_express_pompe_hors_contrat(data):
 
 @pytest.fixture(autouse=True)
 def no_real_mail(monkeypatch, tmp_path):
-    """Aucun test n'envoie de vrai mail : SMTP remplacé par un faux qui note les envois ; PDF écrits dans tmp_path."""
+    """Aucun test n'envoie de vrai mail : SMTP remplacé par un faux qui note les envois ; le store du service (et donc
+    ses PDF) est dans tmp_path/van."""
     sent = []
 
     def fake_send(to, subject, body, in_reply_to=None, attachments=None):
@@ -74,7 +75,7 @@ def no_real_mail(monkeypatch, tmp_path):
         return f"<fake-{len(sent)}@test>"
 
     monkeypatch.setattr(mailbox, "send", fake_send)
-    monkeypatch.setattr(billing, "invoice_dir", lambda: tmp_path)
+    monkeypatch.setattr(runtime, "store", runtime.Store(tmp_path / "van"))
     for k in ("DESK_EMAIL", "DESK_PASSWORD", "DESK_REPLY"):
         monkeypatch.delenv(k, raising=False)
     return sent
@@ -103,7 +104,15 @@ def test_bill_and_send_envoie_le_pdf_a_l_expediteur(brain, no_real_mail, mailbox
 def test_sans_boite_configuree_rien_ne_part(brain, no_real_mail, tmp_path):
     inv = bill_and_send(report(), ticket(), brain=brain)
     assert inv.status == "draft" and "désactivé" in inv.error and no_real_mail == []
-    assert inv.pdf_path == str(tmp_path / "VAN-FA-0001.pdf") and (tmp_path / "VAN-FA-0001.pdf").read_bytes()[:4] == b"%PDF"
+    pdf = tmp_path / "van" / "factures" / "VAN-FA-0001.pdf"
+    assert inv.pdf_path == str(pdf) and pdf.read_bytes()[:4] == b"%PDF"
+
+
+def test_pdf_dans_le_dossier_du_store_de_l_appelant(brain, tmp_path):
+    store = runtime.Store(tmp_path / "ecran_technicien")
+    inv = bill_and_send(report(), ticket(), brain=brain, store=store, send=False)
+    assert inv.pdf_path == str(tmp_path / "ecran_technicien" / "factures" / "VAN-FA-0001.pdf")
+    assert not (tmp_path / "van").exists()
 
 
 def test_echec_smtp_facture_en_echec(brain, monkeypatch, mailbox_on):
@@ -120,7 +129,7 @@ def test_jamais_d_envoi_vers_une_adresse_du_jeu_de_donnees(brain, no_real_mail, 
     for to in ("direction@lebistrotbelleepoque.fr", "compta@brevane-fc.fr", "Quelqu.Un@BREVANE-FC.FR"):
         with pytest.raises(BillingError, match="jeu de données"):
             bill_and_send(report(), ticket(from_email=to), brain=brain)
-    assert no_real_mail == [] and list(tmp_path.iterdir()) == []
+    assert no_real_mail == [] and not (tmp_path / "van" / "factures").exists()
 
 
 def test_adresses_autorisees():
