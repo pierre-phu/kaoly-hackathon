@@ -21,7 +21,12 @@ Timeline: build 10:00 → **17:30 submission on BuilderBase** (check at 17:00) �
      anything missing → **the technician validates them by hand**.
   5. **Billing computed in code** (contract from the brain + rate card + catalogue, no AI) → **PDF invoice emailed to the sender**; the visit
      is written back to the brain.
-- **Demo / rehearsal client (changed 12:40): Marché Express** `CLI-11016`, 38 place du Marché 75008, supérette, **no contract at all**
+- **Demo client (changed 19 Dec, QR code): Bagel Corner Gare 44** `CLI-11885`, 77 cours Lafayette 75009, vitrine réfrigérée
+  Frigonord `EQ-126856` au comptoir. Essentiel contract `CT-IDF-1554` in **express renewal, ends 10/12/2026**, proposal was due
+  10/11: the technician's brief shows it and one tap emails the renewal proposal to the sender of the breakdown email (who also gets
+  the invoice). Source: `src/van/renewal.py`; 223 express contracts already lapsed (€306k/yr, `contracts.status = 'expired_not_renewed'`).
+  Demo dictation: « condenseur encrassé, nettoyé, pas de pièce, une heure, réparé » → €92 HT labour, travel included.
+- **Previous demo client (12:40), still a valid test: Marché Express** `CLI-11016`, 38 place du Marché 75008, supérette, **no contract at all**
   (4 machines, none under contract). Machine: ice machine **Glacéo `EQ-116207`**, 8 breakdowns in 2 years, warranty expired. Likely part
   `POMPE-GLA-100` (€78.01): in **no van** of a technician at work on 1 Dec, 12 in stock at Gennevilliers. This echoes the senior
   technician's interview ("a Glacéo ice machine, if it's the pump, I never have it on me"). Expected invoice for a 1 h pump swap:

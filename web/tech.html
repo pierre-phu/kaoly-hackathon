@@ -76,6 +76,12 @@ li.missing b{color:var(--warn)}
 .fu:first-of-type{border-top:0}.fu.garantie{border-left-color:var(--ok)}.fu.etancheite{border-left-color:var(--warn)}
 .fu b{display:block;font-size:17px}.fu p{margin:4px 0 0;font-size:15px}.fu .src{color:var(--muted);font-size:13px;margin-top:6px}
 .tag.warn{background:var(--warn-bg);color:var(--warn)}
+.renew{border-left:6px solid var(--warn);background:var(--warn-bg)}.renew.sent{border-left-color:var(--ok);background:var(--card)}
+.renew h2{color:var(--warn)}.renew .tag.warn{background:var(--warn);color:#fff}.renew.sent h2{color:var(--ok)}
+.renew input{width:100%;min-height:52px;font:inherit;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:#fff;margin-top:6px}
+.renew input:focus{outline:none;border-color:var(--accent)}
+.renew pre{white-space:pre-wrap;font:15px/1.45 inherit;font-family:inherit;background:#fff;border-radius:10px;padding:10px 12px;margin:6px 0 0}
+.okmsg{background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:10px 12px;font-weight:600;margin-top:10px}
 dl.claim{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 0;font-size:15px}dl.claim dt{color:var(--muted)}dl.claim dd{margin:0}
 </style>
 <script src="/nav.js" defer></script>
@@ -142,6 +148,7 @@ async function renderDay() {
         ${v.is_new ? '<span class="tag new">Nouvelle</span>' : ''}
         ${v.priority === 'P1' ? `<span class="tag p1">${esc(v.priority_label)}</span>` : ''}
         <span class="tag${v.done ? ' ok' : ''}">${esc(v.done ? v.status_label : v.visit_type)}</span>
+        ${v.contract_tag ? `<span class="tag warn">${esc(v.contract_tag)}</span>` : ''}
       </div>
     </a>`).join('');
   app.innerHTML = (visits || `<div class="card empty"><p class="big">Aucune visite aujourd'hui</p></div>`) +
@@ -176,6 +183,7 @@ async function renderBrief(id) {
         ${c.phone ? `<a class="btn ghost" href="tel:${esc(c.phone)}">Appeler</a>` : ''}
       </div>
     </div>
+    <div id="renew"></div>
     <div class="card">
       <h2>Le problème</h2>
       <p style="margin:0">${esc(v.symptom || 'Pas de description')}</p>
@@ -213,7 +221,50 @@ async function renderBrief(id) {
           ${h.report ? `<p>${esc(h.report)}</p>` : ''}
         </li>`).join('')}</ul>` : '<span class="muted">Première visite sur cette machine.</span>'}
     </div>`;
+  drawRenewal(v);
   setCta(briefCta(v));
+}
+
+// ------------------------------------------------------------------ Contrat qui arrive à échéance : proposition de renouvellement
+function drawRenewal(v, error) {
+  const box = document.getElementById('renew'), r = v.renewal;
+  if (!box) return;
+  if (!r) { box.innerHTML = ''; return; }
+  const sent = r.sent && r.sent.status === 'sent';
+  box.innerHTML = `<div class="card renew${sent ? ' sent' : ''}">
+      <h2>${sent ? 'Renouvellement proposé' : (r.expired ? 'Contrat terminé' : 'Contrat bientôt terminé')}</h2>
+      <p class="big" style="font-size:19px">${esc(r.title)}</p>
+      <span class="tag warn">${esc(r.when)}</span>${r.annual_price ? `<span class="tag">${esc(r.annual_price)} HT / an</span>` : ''}
+      <p class="small" style="margin:8px 0 0">${esc(r.text)}</p>
+      ${r.proposal ? `<p class="small" style="margin:4px 0 0"><b>${esc(r.proposal)}</b></p>` : ''}
+      <details><summary>Voir le mail de renouvellement</summary>
+        <p class="small muted" style="margin:0">Objet : ${esc(r.mail.subject)}</p><pre>${esc(r.mail.body)}</pre></details>
+      ${error ? `<div class="err" style="margin:10px 0 0">${esc(error)}</div>` : ''}
+      ${sent ? `<div class="okmsg">${esc(r.sent.text)}</div>` : `
+        ${r.sent && r.sent.status !== 'sent' ? `<p class="small" style="margin:10px 0 0">${esc(r.sent.text)}</p>` : ''}
+        <label class="small muted" for="renew-to" style="display:block;margin-top:10px">Mail du client</label>
+        <input id="renew-to" type="email" inputmode="email" autocomplete="off" placeholder="adresse@client.fr" value="${esc((r.sent && r.sent.to) || r.to_default || '')}">
+        <button class="btn wide" id="renew-btn" type="button">Envoyer la proposition au client</button>`}
+      <p class="small muted" style="margin:8px 0 0">Règle : ${esc(r.source)}</p>
+    </div>`;
+  const btn = document.getElementById('renew-btn');
+  if (!btn) return;
+  const input = document.getElementById('renew-to');
+  const sync = () => { btn.disabled = !input.value.trim(); };
+  input.oninput = sync; sync();
+  btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = 'Envoi…';
+    try {
+      const sentState = await api(`/tech/api/visits/${encodeURIComponent(v.intervention_id)}/renewal`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({to_email: input.value.trim()})});
+      v.renewal.sent = sentState;
+      drawRenewal(v);
+    } catch (e) {
+      drawRenewal(v, e.message);
+      const again = document.getElementById('renew-to');
+      if (again) again.value = input.value;
+    }
+  };
 }
 
 function briefCta(v) {
@@ -278,7 +329,7 @@ async function renderReport(id) {
       <button class="mic" id="mic" type="button"></button>
       <p class="small muted" id="micmsg" role="status"></p>
       <label class="small muted" for="transcript">Votre compte rendu (vous pouvez corriger au clavier)</label>
-      <textarea id="transcript" placeholder="Exemple : pompe de vidange changée sur la machine à glaçons, 45 minutes sur place, c'est réparé."></textarea>
+      <textarea id="transcript" placeholder="Exemple : condenseur encrassé sur la vitrine, nettoyé, pas de pièce, une heure sur place, c'est réparé."></textarea>
       <button class="btn ghost wide" id="readbtn" type="button">Lire mon compte rendu</button>
     </div>
     <div id="result"></div>`;

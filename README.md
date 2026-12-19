@@ -93,15 +93,17 @@ decision (client match, routing, invoice) is computed in code from Brévane's da
 
 ## 3. Try it in 60 seconds
 
-1. **Send an email** from your own address to **alvea.agent@gmail.com**, posing as the supermarket *Marché Express*,
-   38 place du Marché, 75008 Paris: « notre machine à glaçons Glacéo ne fait plus de glaçons ». (Or scan the QR code on
+1. **Send an email** from your own address to **alvea.agent@gmail.com**, posing as the sandwich shop *Bagel Corner Gare 44*,
+   77 cours Lafayette, 75009 Paris: « notre vitrine réfrigérée Frigonord au comptoir ne refroidit plus ». (Or scan the QR code on
    [`/qr`](https://demo-production-629760cc.up.railway.app/qr): the email is pre-written.)
-2. **Watch the [live feed](https://demo-production-629760cc.up.railway.app/):** Claude's reading, the client `CLI-11016` and machine
-   `EQ-116207` (8 breakdowns in 2 years) found from your text, the chosen technician on the map with the route before / after.
+2. **Watch the [live feed](https://demo-production-629760cc.up.railway.app/):** Claude's reading, the client `CLI-11885` and machine
+   `EQ-126856` found from your text, the chosen technician on the map with the route before / after.
    You receive a confirmation with the arrival time (simulated day: Tuesday 1 Dec 2026, shown in the banner).
-3. **Open the technician screen** on [`/tech`](https://demo-production-629760cc.up.railway.app/tech), dictate « j'ai changé la
-   pompe, une heure sur place », confirm the 4 facts: the PDF invoice arrives in your inbox. Expected for a 1 h pump swap, no contract:
-   €79 travel + €92 labour + €78.01 part `POMPE-GLA-100` = **€249.01 excl. VAT**.
+3. **Open the technician screen** on [`/tech`](https://demo-production-629760cc.up.railway.app/tech): the brief warns that the client's
+   Essentiel contract `CT-IDF-1554` **ends on 10 Dec 2026** and is not renewed automatically (express renewal, the proposal was
+   due on 10 Nov). One tap sends **you** the renewal proposal (223 such contracts already lapsed: €306k a year).
+4. **Dictate the report** « condenseur encrassé, nettoyé, pas de pièce, une heure sur place, c'est réparé », confirm the 4 facts:
+   the PDF invoice arrives in your inbox. Expected under the Essentiel contract: travel included, **€92 excl. VAT** of labour.
 
 <!-- À COMPLÉTER avant 17h : chemin exact de l'écran technicien (/tech/...), délai réel de réponse, montant de la facture produite en ligne -->
 

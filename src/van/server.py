@@ -139,15 +139,18 @@ def inbound(m: InboundMail) -> dict:
 # QR code (#3)
 # --------------------------------------------------------------------------------------------------------------------
 
-DEMO_SUBJECT = "Urgent : machine à glaçons en panne"
+# Client de démo : Bagel Corner Gare 44 (CLI-11885), contrat Essentiel CT-IDF-1554 qui se termine le 10/12/2026 sans
+# reconduction tacite. Le technicien voit l'échéance et envoie la proposition de renouvellement (src/van/renewal.py) à
+# l'expéditeur de ce mail, qui reçoit aussi la facture après l'intervention.
+DEMO_SUBJECT = "Vitrine réfrigérée en panne"
 DEMO_BODY = """Bonjour,
 
-Notre machine à glaçons Glacéo ne fait plus de glace depuis ce matin et l'eau ne s'évacue plus. Nous avons le service de midi, c'est urgent.
+Notre vitrine réfrigérée Frigonord au comptoir ne refroidit plus depuis ce matin, les produits sont à 12 °C. On a le rush de midi.
 
-Marché Express
-38 place du Marché, 75008 Paris
+Bagel Corner Gare 44
+77 cours Lafayette, 75009 Paris
 
-Merci de nous envoyer quelqu'un rapidement."""
+Merci d'envoyer quelqu'un vite."""
 
 
 def _mailto() -> str:

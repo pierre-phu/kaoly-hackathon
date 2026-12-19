@@ -6,6 +6,8 @@
     /tech/api/visits/{id}          le brief d'une visite : client, machine et historique, contrat, pièces probables et où elles sont
     POST /tech/api/visits/{id}/extract   la dictée -> les 4 infos de facturation, ou une question précise sur ce qui manque
     GET  /tech/api/visits/{id}/parts     les pièces proposées pour compléter le récapitulatif
+    POST /tech/api/visits/{id}/renewal   le contrat du client arrive à échéance : proposition de renouvellement par mail
+                                         (src/van/renewal.py)
     POST /tech/api/visits/{id}/validate  le technicien valide les 4 infos : Report.validated_at, billing.bill_and_send, les
                                          suites à proposer (#20, brain.followups), puis l'événement `intervention_report`
                                          dans le brain (#17)
@@ -30,6 +32,7 @@ from pydantic import BaseModel, Field
 
 from hackkit.ai import llm
 
+from . import renewal
 from .models import SIMULATED_TODAY, Invoice, Outcome, PartLine, PartOrigin, Report, Ticket
 
 router = APIRouter()
@@ -251,6 +254,8 @@ def build_brief(b, brief: dict, ticket=None, assignment=None) -> dict:
                    "point": _point(c)},
         "machine": machine,
         "contract": _contract(b, eqv.get("contract"), branch, ticket),
+        "renewal": renewal.view(b, c.get("master_id") or i.get("master_id"), c.get("name") or i.get("client_name"),
+                                brief.get("technician"), ticket),
         "parts": _parts(b, brief, ticket, branch),
         "hints": hints,
         "notes": notes,
@@ -695,7 +700,7 @@ def build_report(brief: dict, view: dict, ticket: Ticket, a, ctx: Ctx, body: Val
     )
 
 
-def _summary(v: dict, store) -> dict:
+def _summary(v: dict, store, b) -> dict:
     i, c = v["intervention"], v.get("client") or {}
     e = (v.get("equipment") or {}).get("equipment")
     ticket, a = store.by_intervention(i["intervention_id"])
@@ -703,7 +708,8 @@ def _summary(v: dict, store) -> dict:
             "client_name": c.get("name") or i.get("client_name"), "address": c.get("address"), "city": c.get("city"),
             "machine": _machine_label(e), "visit_type": _label(VISIT_TYPES, i.get("visit_type")), "priority": i.get("priority"),
             "priority_label": _label(PRIORITIES, i.get("priority")), "status_label": _label(STATUSES, i.get("status")),
-            "done": i.get("status") in DONE_STATUSES or i["intervention_id"] in REPORTS, "is_new": a is not None, "ticket_id": ticket.ticket_id if ticket else None}
+            "done": i.get("status") in DONE_STATUSES or i["intervention_id"] in REPORTS, "is_new": a is not None, "ticket_id": ticket.ticket_id if ticket else None,
+            "contract_tag": renewal.summary_tag(b, (c or {}).get("master_id") or i.get("master_id"))}
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -733,7 +739,7 @@ def technician_day(technician_id: str = Path(pattern=TECH_ID), day: date | None 
     t = data.get("technician")
     if not t:
         raise HTTPException(404, "Technicien inconnu")
-    visits = sorted((_summary(v, store) for v in data["visits"] if v), key=lambda v: v["time"] or "99:99")
+    visits = sorted((_summary(v, store, b) for v in data["visits"] if v), key=lambda v: v["time"] or "99:99")
     return {"technician": {"technician_id": t["employee_id"], "name": t["full_name"], "first_name": t["full_name"].split()[0],
                            "job_title": t.get("job_title"), "branch": t.get("branch")},
             "date": d.isoformat(), "date_label": _day_label(d), "simulated": d == SIMULATED_TODAY,
@@ -802,6 +808,27 @@ def validate(intervention_id: str, body: ValidateIn = Body(...), b=Depends(get_b
                               "parts": [_part_view(ctx, PartIn(**p.model_dump())) for p in report.parts]}}
         REPORTS[intervention_id] = result
         return result
+
+
+class RenewalIn(BaseModel):
+    to_email: str | None = Field(None, description="Adresse du client ; par défaut, l'expéditeur du ticket")
+
+
+@router.post("/tech/api/visits/{intervention_id}/renewal")
+def send_renewal(intervention_id: str, body: RenewalIn = Body(default_factory=RenewalIn), b=Depends(get_brain),
+                 store=Depends(get_store)) -> dict:
+    """Le contrat du client arrive à échéance : le technicien envoie la proposition de renouvellement (src/van/renewal.py)."""
+    brief = b.intervention(intervention_id)
+    if brief is None:
+        raise HTTPException(404, "Visite inconnue du brain")
+    i, c = brief["intervention"], brief.get("client") or {}
+    ticket, _ = store.by_intervention(intervention_id)
+    try:
+        state = renewal.send(b, store, intervention_id, c.get("master_id") or i.get("master_id"),
+                             c.get("name") or i.get("client_name"), brief.get("technician"), ticket, body.to_email)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+    return state
 
 
 def _point(c: dict) -> list[float] | None:
