@@ -22,7 +22,10 @@ builds the ROI report if `analyses/brevane.py` exists, and serves the Streamlit 
 |---|---|---|
 | `ANTHROPIC_API_KEY` | the key | ticket qualification by Claude |
 | `HACKKIT_BUDGET_USD` | `1.50` | hard cap for the hosted app |
-| `DESK_EMAIL`, `DESK_PASSWORD`, `DESK_REPLY` | as in `.env` | the live inbox (alvea.agent@gmail.com) |
+| `DESK_EMAIL`, `DESK_PASSWORD`, `DESK_REPLY` | as in `.env` | the live inbox (alvea.agent@gmail.com), read over IMAP |
+| `DESK_SEND_URL`, `DESK_SEND_TOKEN` | Apps Script URL + token | Railway blocks outbound SMTP (Hobby plan): replies go through the Gmail relay, see [`deploy/gmail-relay/`](../deploy/gmail-relay/README.md) |
+| `BRAIN_LIVE` | `/app/work/brain_live` | visits written to the brain survive redeploys (volume) |
+| `VAN_RESET` | e.g. `demo-1` | change the label to start an empty day; the old state goes to `work/van/archive/` |
 | `HACKKIT_DATA` | default `data` | Brévane data room |
 | `HACKKIT_DATA_URL` | optional | a .zip/.tar.gz of the data folder, if it is not in the image |
 

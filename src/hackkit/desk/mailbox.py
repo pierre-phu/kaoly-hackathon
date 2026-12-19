@@ -1,4 +1,4 @@
-"""Where messages come from (a real IMAP inbox, or a local drop folder) and how replies go out (SMTP).
+"""Where messages come from (a real IMAP inbox, or a local drop folder) and how replies go out (SMTP or Gmail relay).
 
 Settings in .env (Gmail example: create a dedicated account, turn on 2-step verification,
 then create an "app password" at https://myaccount.google.com/apppasswords):
@@ -8,16 +8,24 @@ then create an "app password" at https://myaccount.google.com/apppasswords):
     DESK_IMAP_HOST=imap.gmail.com      # default
     DESK_SMTP_HOST=smtp.gmail.com      # default (port 465, SSL)
     DESK_REPLY=1                       # 1 = send confirmation replies
+    DESK_SEND_URL=https://script.google.com/macros/s/.../exec   # optional: send through the Gmail relay
+    DESK_SEND_TOKEN=<relay token>                               # (deploy/gmail-relay/), not SMTP
+
+Railway blocks outbound SMTP on its Hobby plan: there, replies go through a small Apps Script deployed on the inbox's
+own Google account (deploy/gmail-relay/), which sends the exact message built here through the Gmail API over HTTPS.
 
 The inbox is watched with IMAP IDLE (push): a new email reaches the worker within a second.
 """
 
 from __future__ import annotations
 
+import base64
+import json
 import os
 import smtplib
 import ssl
 import time
+import urllib.request
 from email.message import EmailMessage
 from email.utils import make_msgid, parseaddr
 from pathlib import Path
@@ -120,11 +128,31 @@ def send(to: str, subject: str, body: str, in_reply_to: str | None = None,
     for name, data, mime in attachments or []:
         maintype, _, subtype = mime.partition("/")
         msg.add_attachment(data, maintype=maintype, subtype=subtype or "octet-stream", filename=name)
+    if os.getenv("DESK_SEND_URL"):
+        return _send_via_relay(msg.as_bytes()) or mid
     with smtplib.SMTP_SSL(os.getenv("DESK_SMTP_HOST", "smtp.gmail.com"), 465, context=ssl.create_default_context(),
                           timeout=20) as s:  # a hung SMTP server must not freeze the inbox worker or a validation
         s.login(os.environ["DESK_EMAIL"], os.environ["DESK_PASSWORD"])
         s.send_message(msg)
     return mid
+
+
+def _send_via_relay(raw: bytes) -> str | None:
+    """POST the full RFC 822 message to the Gmail relay (deploy/gmail-relay/Code.gs); returns the Message-ID Gmail sent.
+
+    Apps Script answers a POST with a 302 to the result: urllib follows it as a GET, which is what Google expects."""
+    payload = json.dumps({"token": os.getenv("DESK_SEND_TOKEN", ""),
+                          "raw": base64.urlsafe_b64encode(raw).decode("ascii")}).encode()
+    req = urllib.request.Request(os.environ["DESK_SEND_URL"], data=payload, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        text = r.read().decode("utf-8", "replace")
+    try:
+        res = json.loads(text)
+    except ValueError:
+        raise RuntimeError("relais Gmail : réponse inattendue (déploiement en accès « Tout le monde » ?)") from None
+    if not res.get("ok"):
+        raise RuntimeError(f"relais Gmail : {res.get('error') or 'échec'}")
+    return res.get("message_id")
 
 
 def sender_address(from_header: str | None) -> str:
