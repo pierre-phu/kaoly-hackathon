@@ -1,4 +1,4 @@
-"""Calcul de la facture d'une visite (ticket #15), puis PDF et envoi (#16, à venir).
+"""Calcul de la facture d'une visite (ticket #15), puis PDF et envoi à l'expéditeur du mail d'origine (#16).
 
 Aucune IA ici : la facture se calcule à partir du compte rendu validé par le technicien et de ce que le brain lit dans
 `data/` à chaque build :
@@ -254,17 +254,247 @@ def _invoice(report: Report, ticket: Ticket, contract: Contract | None, lines: l
 
 
 # --------------------------------------------------------------------------------------------------------------------
+# PDF (#16)
+# --------------------------------------------------------------------------------------------------------------------
+
+# La police intégrée de fpdf2 (Helvetica, sans fichier à embarquer) ne couvre que le latin-1 : ni « € » ni « œ »
+_PDF_CHARS = str.maketrans({"€": "EUR", "œ": "oe", "Œ": "OE", "’": "'", "‘": "'", "“": '"', "”": '"', "–": "-",
+                            "—": "-", "…": "...", "\u202f": " "})
+
+
+def _pdf_text(s: str | None) -> str:
+    return (s or "").translate(_PDF_CHARS).encode("latin-1", "replace").decode("latin-1")
+
+
+def _eur(x: float) -> str:
+    """249.01 → « 249,01 EUR » (format français)."""
+    return f"{x:,.2f}".replace(",", " ").replace(".", ",") + " EUR"
+
+
+def _fr_date(d: date) -> str:
+    return d.strftime("%d/%m/%Y")
+
+
+def _context(report: Report, inv: Invoice, ticket: Ticket, data: BillingData) -> dict:
+    """Ce que la facture affiche en plus des lignes : client, machine, contrat, technicien (lu dans le brain)."""
+    b = data.brain
+    client = b.q1("SELECT name, address, postal_code, city FROM clients WHERE master_id = ?", [report.client_id]) \
+        if report.client_id else None
+    if client is None and ticket.extraction:  # nouveau client : ce qu'il a écrit dans son mail
+        e = ticket.extraction
+        client = {"name": e.establishment, "address": e.address, "postal_code": e.postcode, "city": e.city}
+    machine = b.q1("SELECT equipment_type, brand, model FROM equipment WHERE equipment_id = ?", [report.equipment_id]) \
+        if report.equipment_id else None
+    tier = b.q1("SELECT tier FROM contracts WHERE contract_id = ?", [inv.contract_id]) if inv.contract_id else None
+    tech = b.q1("SELECT full_name FROM employees WHERE employee_id = ?", [report.technician_id])
+    return {"client": client or {"name": report.client_name}, "machine": machine, "tier": tier and tier["tier"],
+            "technician": (tech or {}).get("full_name") or report.technician_id}
+
+
+def build_pdf(inv: Invoice, report: Report, ticket: Ticket, data: BillingData) -> bytes:
+    """La facture en PDF : en-tête, client, visite, lignes avec la règle appliquée, totaux."""
+    from fpdf import FPDF
+
+    ctx = _context(report, inv, ticket, data)
+    pdf = FPDF(format="A4")
+    pdf.set_auto_page_break(auto=True, margin=18)
+    pdf.add_page()
+    pdf.set_margins(15, 15, 15)
+    w = pdf.epw
+
+    def text(s, size=10, style="", h=5, align="L", color=(0, 0, 0), width=0, ln=True):
+        pdf.set_font("Helvetica", style, size)
+        pdf.set_text_color(*color)
+        if ln:
+            pdf.multi_cell(width or w, h, _pdf_text(s), align=align, new_x="LMARGIN", new_y="NEXT")
+        else:
+            pdf.cell(width, h, _pdf_text(s), align=align)
+
+    # En-tête
+    text("Brévane Froid & Cuisine", 16, "B", h=8)
+    text(f"Agence {BRANCH_LABEL.get(report.branch, report.branch)}", 9, color=(90, 90, 90))
+    pdf.ln(4)
+    text(f"Facture {inv.invoice_id}", 14, "B", h=7)
+    text(f"Émise le {_fr_date(inv.issued_on)}", 9, color=(90, 90, 90))
+    pdf.ln(3)
+
+    # Client et visite
+    c = ctx["client"]
+    addr = ", ".join(x for x in [c.get("address"), " ".join(y for y in [c.get("postal_code"), c.get("city")] if y)] if x)
+    text("Client", 9, "B", color=(90, 90, 90))
+    text(c.get("name") or "Client", 11, "B")
+    if addr:
+        text(addr, 10)
+    if report.client_id:
+        text(f"Réf. client {report.client_id}", 9, color=(90, 90, 90))
+    pdf.ln(3)
+    m = ctx["machine"]
+    machine = " ".join(x for x in [m.get("equipment_type"), m.get("brand"), m.get("model")] if x) if m else None
+    visit = [f"Intervention {inv.intervention_id} du {_fr_date(report.visit_date)}, technicien {ctx['technician']}"]
+    if machine:
+        visit.append(f"Machine : {machine} ({report.equipment_id})")
+    visit.append(f"Contrat {inv.contract_id} ({ctx['tier']})" if inv.contract_id else "Intervention hors contrat")
+    if report.client_absent:
+        visit.append("Client absent au rendez-vous")
+    text("Visite", 9, "B", color=(90, 90, 90))
+    for v in visit:
+        text(v, 10)
+    pdf.ln(4)
+
+    # Lignes
+    cols = [("Désignation", w * 0.52, "L"), ("Qté", w * 0.10, "R"), ("PU HT", w * 0.18, "R"), ("Total HT", w * 0.20, "R")]
+    pdf.set_fill_color(235, 239, 245)
+    pdf.set_font("Helvetica", "B", 9)
+    for name, cw, align in cols:
+        pdf.cell(cw, 7, _pdf_text(name), border="B", align=align, fill=True)
+    pdf.ln()
+    for line in inv.lines:
+        y = pdf.get_y()
+        qty = f"{line.qty:g}".replace(".", ",")
+        total = "Inclus (contrat)" if line.covered_by_contract else ("Offert" if line.total_ht == 0 else _eur(line.total_ht))
+        pdf.set_font("Helvetica", "", 10)
+        pdf.set_x(pdf.l_margin + cols[0][1])
+        for (_, cw, align), val in zip(cols[1:], [qty, _eur(line.unit_price_ht), total]):
+            pdf.cell(cw, 5, _pdf_text(val), align=align)
+        pdf.set_xy(pdf.l_margin, y)  # la désignation peut tenir sur plusieurs lignes : elle fixe la hauteur
+        pdf.multi_cell(cols[0][1], 5, _pdf_text(line.label), align="L", new_x="LMARGIN", new_y="NEXT")
+        pdf.set_font("Helvetica", "I", 7)
+        pdf.set_text_color(120, 120, 120)
+        pdf.multi_cell(cols[0][1], 3.5, _pdf_text(f"Règle : {line.source}"), align="L", new_x="LMARGIN", new_y="NEXT")
+        pdf.set_text_color(0, 0, 0)
+        pdf.set_draw_color(220, 220, 220)
+        pdf.line(pdf.l_margin, pdf.get_y() + 1, pdf.l_margin + w, pdf.get_y() + 1)
+        pdf.ln(2)
+
+    # Totaux
+    pdf.ln(2)
+    label_w, val_w = w * 0.80, w * 0.20
+    for label, val, bold in [("Total HT", inv.total_ht, False),
+                             (f"TVA {inv.vat_rate * 100:g} %", inv.vat, False), ("Total TTC", inv.total_ttc, True)]:
+        pdf.set_font("Helvetica", "B" if bold else "", 11 if bold else 10)
+        pdf.cell(label_w, 6, _pdf_text(label), align="R")
+        pdf.cell(val_w, 6, _pdf_text(_eur(val)), align="R", new_x="LMARGIN", new_y="NEXT")
+    if inv.total_ttc == 0:
+        pdf.ln(2)
+        text("Intervention entièrement couverte : rien à régler.", 10, "B")
+
+    pdf.ln(8)
+    text("Montants calculés automatiquement à partir du compte rendu validé par le technicien, des conditions des contrats "
+         "2026, de la grille tarifaire 2026 et du catalogue des pièces. Démonstration : journée simulée du 1er décembre "
+         "2026, données synthétiques.", 7, "I", h=3.5, color=(120, 120, 120))
+    return bytes(pdf.output())
+
+
+def invoice_dir():
+    from van import runtime
+
+    return runtime.VAN_DIR / "factures"
+
+
+def write_pdf(inv: Invoice, report: Report, ticket: Ticket, data: BillingData, folder=None) -> Invoice:
+    """Écrit le PDF (work/van/factures/VAN-FA-0001.pdf par défaut) et renvoie la facture avec son `pdf_path`."""
+    from pathlib import Path
+
+    folder = Path(folder) if folder else invoice_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{inv.invoice_id}.pdf"
+    path.write_bytes(build_pdf(inv, report, ticket, data))
+    return inv.model_copy(update={"pdf_path": str(path)})
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Envoi (#16) : jamais vers une adresse du jeu de données
+# --------------------------------------------------------------------------------------------------------------------
+
+_EMAIL_DOMAIN = re.compile(rb"[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
+_dataset_domains: frozenset[str] | None = None
+
+
+def dataset_domains() -> frozenset[str]:
+    """Tous les domaines d'adresse mail cités quelque part dans `data/` (clients, salariés, courriels, documents).
+
+    Les données sont synthétiques mais les domaines pourraient exister : on n'y écrit jamais. Lu une fois (~1 s).
+    """
+    global _dataset_domains
+    if _dataset_domains is None:
+        from brain import config
+
+        found: set[str] = set()
+        for p in config.DATA_DIR.rglob("*"):
+            if p.is_file():
+                found.update(m.group(1).decode().lower() for m in _EMAIL_DOMAIN.finditer(p.read_bytes()))
+        _dataset_domains = frozenset(found)
+    return _dataset_domains
+
+
+def check_recipient(to: str) -> str:
+    """Renvoie l'adresse si on a le droit d'y écrire, sinon lève `BillingError`."""
+    to = (to or "").strip().lower()
+    if "@" not in to:
+        raise BillingError(f"Adresse du destinataire invalide : « {to} ».")
+    if to.rsplit("@", 1)[1] in dataset_domains():
+        raise BillingError(f"Envoi refusé : {to} appartient au jeu de données Brévane.")
+    return to
+
+
+def _mail_body(inv: Invoice, report: Report) -> str:
+    def eur(x: float) -> str:
+        return f"{x:,.2f}".replace(",", "\u202f").replace(".", ",") + " €"
+
+    amount = ("Cette intervention est entièrement couverte par votre contrat : vous n'avez rien à régler."
+              if inv.total_ttc == 0 else
+              f"Montant : {eur(inv.total_ttc)} TTC ({eur(inv.total_ht)} HT).")
+    return (f"Bonjour,\n\nSuite à l'intervention de notre technicien le {_fr_date(report.visit_date)} "
+            f"({inv.intervention_id}), vous trouverez ci-joint la facture {inv.invoice_id}.\n\n{amount}\n\n"
+            "Bien cordialement,\nL'équipe Brévane Froid & Cuisine\n"
+            "(message automatique : répondez à ce mail pour joindre un planificateur)")
+
+
+def send_invoice(inv: Invoice, report: Report, ticket: Ticket) -> Invoice:
+    """Envoie le PDF à l'expéditeur du mail d'origine, dans le même fil. Renvoie la facture avec son statut d'envoi.
+
+    Sans boîte configurée (DESK_EMAIL, DESK_PASSWORD) ou avec DESK_REPLY=0, rien ne part : la facture reste en brouillon.
+    """
+    from pathlib import Path
+
+    from hackkit.desk import mailbox
+    from van import runtime
+
+    to = check_recipient(inv.to_email)
+    if not inv.pdf_path:
+        raise BillingError("Facture sans PDF : appeler write_pdf avant l'envoi.")
+    if not mailbox.replies_enabled():
+        return inv.model_copy(update={"status": "draft", "error": "envoi désactivé (boîte mail non configurée ou DESK_REPLY=0)"})
+    subject = ticket.subject if ticket.subject.lower().startswith("re") else f"Re: {ticket.subject or 'votre demande'}"
+    try:
+        mid = mailbox.send(to, f"{subject} · facture {inv.invoice_id}", _mail_body(inv, report),
+                           in_reply_to=ticket.message_id,
+                           attachments=[(f"{inv.invoice_id}.pdf", Path(inv.pdf_path).read_bytes(), "application/pdf")])
+    except Exception as e:  # le technicien voit l'erreur ; la facture reste recalculable
+        return inv.model_copy(update={"status": "failed", "error": f"mail non envoyé : {type(e).__name__}: {e}"})
+    ticket.thread_ids.append(mid)
+    return inv.model_copy(update={"status": "sent", "sent_at": runtime.now(), "error": None})
+
+
+# --------------------------------------------------------------------------------------------------------------------
 # Point d'entrée de l'écran du technicien (#14)
 # --------------------------------------------------------------------------------------------------------------------
 
 
-def bill_and_send(report: Report, ticket: Ticket, brain: Brain | None = None) -> Invoice:
-    """Appelée au clic sur « Valider ». Pour l'instant : calcule la facture (status="draft"), sans PDF ni envoi (#16).
+def bill_and_send(report: Report, ticket: Ticket, brain: Brain | None = None, *, send: bool = True) -> Invoice:
+    """Appelée au clic sur « Valider » : calcule la facture, écrit le PDF, l'envoie à `ticket.from_email`.
 
-    Lève `BillingError` (message en français, à afficher au technicien) si la facture ne peut pas être calculée.
+    Lève `BillingError` (message en français, à afficher au technicien) si la facture ne peut pas être calculée ou si
+    le destinataire est une adresse du jeu de données. Un échec d'envoi ne lève pas : `status="failed"` et `error`.
+    `send=False` : calcul et PDF seulement. Ajoute le Message-ID envoyé à `ticket.thread_ids` (à enregistrer par l'appelant).
     """
-    data = BillingData(brain) if brain is not None else None
-    return compute_invoice(report, ticket, data=data)
+    data = BillingData(brain if brain is not None else get_brain())
+    inv = compute_invoice(report, ticket, data=data)
+    if send:
+        check_recipient(inv.to_email)  # avant d'écrire quoi que ce soit
+    inv = write_pdf(inv, report, ticket, data)
+    return send_invoice(inv, report, ticket) if send else inv
 
 
-__all__ = ["BillingData", "BillingError", "Contract", "bill_and_send", "compute_invoice", "get_brain", "invoice_id_for"]
+__all__ = ["BillingData", "BillingError", "Contract", "bill_and_send", "build_pdf", "check_recipient", "compute_invoice",
+           "dataset_domains", "get_brain", "invoice_id_for", "send_invoice", "write_pdf"]
