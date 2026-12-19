@@ -1,4 +1,4 @@
-# One container = the whole product: the Streamlit app.
+# One container = the whole product: the van app (FastAPI + company brain + inbox watcher).
 # Used by Railway (railway.json) and works as-is on Render / Fly / any Docker host.
 FROM python:3.12-slim
 
@@ -13,5 +13,5 @@ RUN uv sync --frozen --no-install-project
 COPY . .
 RUN uv sync --frozen && chmod +x deploy/start.sh
 
-EXPOSE 8501
+EXPOSE 8000
 CMD ["deploy/start.sh"]

@@ -105,19 +105,25 @@ def drop_files() -> list[Path]:
     return sorted(DROP.glob("*.eml"))
 
 
-def send(to: str, subject: str, body: str, in_reply_to: str | None = None) -> None:
+def send(to: str, subject: str, body: str, in_reply_to: str | None = None,
+         attachments: list[tuple[str, bytes, str]] | None = None) -> str:
+    """Send one email; returns its Message-ID. `attachments`: (filename, bytes, mime type such as "application/pdf")."""
     msg = EmailMessage()
     msg["From"] = os.environ["DESK_EMAIL"]
     msg["To"] = to
     msg["Subject"] = subject
-    msg["Message-ID"] = make_msgid()
+    msg["Message-ID"] = mid = make_msgid()
     msg["Auto-Submitted"] = "auto-replied"  # stops reply loops with other robots
     if in_reply_to:
         msg["In-Reply-To"] = msg["References"] = in_reply_to
     msg.set_content(body)
+    for name, data, mime in attachments or []:
+        maintype, _, subtype = mime.partition("/")
+        msg.add_attachment(data, maintype=maintype, subtype=subtype or "octet-stream", filename=name)
     with smtplib.SMTP_SSL(os.getenv("DESK_SMTP_HOST", "smtp.gmail.com"), 465, context=ssl.create_default_context()) as s:
         s.login(os.environ["DESK_EMAIL"], os.environ["DESK_PASSWORD"])
         s.send_message(msg)
+    return mid
 
 
 def sender_address(from_header: str | None) -> str:
