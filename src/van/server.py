@@ -5,7 +5,7 @@ Un seul process : l'API, le brain (une seule instance DuckDB) et la surveillance
     uv run uvicorn van.server:app --port 8000          # en local
     VAN_WORKER=0 ...                                    # sans surveillance de la boîte
 
-Pages : `/` (fil en direct, carte avant / après, doutes « À trancher » du planificateur), `/qr` (QR code du mail de démo), `/tech/...` (Thomas, via son routeur),
+Pages : `/` (fil en direct, carte avant / après, doutes « À trancher » du planificateur), `/qr` (6 QR codes, un mail de démo chacun ; `/qr/{n}` en grand), `/tech/...` (Thomas, via son routeur),
 `/replay` (journées réelles rejouées : historique contre affectation automatique, `web/replay.json` fait par `van.replay`).
 """
 
@@ -139,12 +139,18 @@ def inbound(m: InboundMail) -> dict:
 # QR code (#3)
 # --------------------------------------------------------------------------------------------------------------------
 
-# Client de démo : Bagel Corner Gare 44 (CLI-11885), chambre froide négative EQ-126848 (vrai historique : ventilateur
-# bruyant en préventive le 24/04, glace sur le ventilateur non résolue le 29/05), contrat Essentiel CT-IDF-1554 qui se termine le 10/12/2026 sans
-# reconduction tacite. Le technicien voit l'échéance et envoie la proposition de renouvellement (src/van/renewal.py) à
-# l'expéditeur de ce mail, qui reçoit aussi la facture après l'intervention.
-DEMO_SUBJECT = "Chambre froide négative en panne"
-DEMO_BODY = """Bonjour,
+# Six mails de démo, un QR code chacun. Chaque mail est mot pour mot un cas de notes/test_mails/mails.yaml (`case`), qui
+# passe : les garder alignés. Tous se traitent en un seul mail (aucune question « êtes-vous déjà client ? »), si bien qu'un
+# même téléphone peut les envoyer à la suite sans qu'un mail soit pris pour la réponse au précédent (intake.handle_mail).
+#
+# 1. Bagel Corner Gare 44 (CLI-11885), chambre froide négative EQ-126848 (vrai historique : ventilateur bruyant en
+#    préventive le 24/04, glace sur le ventilateur non résolue le 29/05), contrat Essentiel CT-IDF-1554 qui se termine le
+#    10/12/2026 sans reconduction tacite. Le technicien voit l'échéance et envoie la proposition de renouvellement
+#    (src/van/renewal.py) à l'expéditeur de ce mail, qui reçoit aussi la facture après l'intervention.
+DEMO_MAILS = [
+    {"case": "0-qr-bagel-corner", "title": "Bagel Corner · chambre froide négative",
+     "shows": "P1, vrai historique de la machine, contrat Essentiel qui arrive à échéance",
+     "subject": "Chambre froide négative en panne", "body": """Bonjour,
 
 Notre chambre froide négative Frigonord dans la réserve ne descend plus en température : -6 °C ce matin au lieu de -18 °C,
 et le ventilateur est pris dans la glace. Toute la marchandise du rush de midi est dedans.
@@ -152,31 +158,99 @@ et le ventilateur est pris dans la glace. Toute la marchandise du rush de midi e
 Bagel Corner Gare 44
 77 cours Lafayette, 75009 Paris
 
-Merci d'envoyer quelqu'un vite."""
+Merci d'envoyer quelqu'un vite."""},
+    {"case": "2-premium-four-p1", "title": "La Table du Marché · four mixte",
+     "shows": "contrat Premium : intervention en 4 h ouvrées, technicien cuisine",
+     "subject": "Four en panne avant le service", "body": """Bonjour,
+Le four mixte Thermaline du comptoir ne chauffe plus du tout. Nous avons 60 couverts ce midi.
+La Table du Marché, 82 rue des Écoles, 75002 Paris
+Merci"""},
+    {"case": "7-lyon", "title": "Maison Pradel (Lyon) · machine à glaçons",
+     "shows": "client de l'agence de Lyon : routé parmi les techniciens de Lyon",
+     "subject": "Machine à glaçons comptoir", "body": """Bonjour,
+La machine à glaçons Frigonord du comptoir fuit par terre depuis ce matin.
+Maison Pradel, 40 rue Garibaldi, 69003 Lyon"""},
+    {"case": "5-telephone-seul", "title": "Pausa Caffé · téléphone seul",
+     "shows": "nom mal orthographié, aucune adresse : le client est retrouvé par son téléphone",
+     "subject": "chambre froide", "body": """Bonjour c'est la Pausa Caffé, la chambre froide négative est en alarme, -5 °C au lieu de -18.
+Rappelez-moi au 06 39 98 16 55"""},
+    {"case": "1-fautes-demo", "title": "Marcher Express · mail plein de fautes",
+     "shows": "fautes et abréviations, client sans contrat : facturé à la grille",
+     "subject": "urgen machine a glacon", "body": """bonjour
+notre machine a glacon glaceo fait plu de glace depui ce matin et leau s'evacue pas, on a le service de midi !!
+Marcher Express, 38 pl du marché 75008"""},
+    {"case": "3-confort-p2", "title": "Le Tacos City · vitrine bruyante",
+     "shows": "contrat Confort, panne gênante mais pas bloquante : P2, intervention sous 24 h ouvrées",
+     "subject": "Bruit vitrine", "body": """Bonjour, la vitrine réfrigérée dans la cour fait un bruit de claquement depuis hier, elle refroidit encore.
+Pouvez-vous passer cette semaine ?
+Le Tacos City, 139 rue Paul Bert 75014"""},
+]
 
 
-def _mailto() -> str:
-    to = mailbox.address() or "alvea.agent@gmail.com"
-    return f"mailto:{to}?" + urllib.parse.urlencode({"subject": DEMO_SUBJECT, "body": DEMO_BODY}, quote_via=urllib.parse.quote)
+def _to() -> str:
+    return mailbox.address() or "alvea.agent@gmail.com"
+
+
+def _mailto(n: int = 1) -> str:
+    m = DEMO_MAILS[n - 1]
+    return f"mailto:{_to()}?" + urllib.parse.urlencode({"subject": m["subject"], "body": m["body"]}, quote_via=urllib.parse.quote)
+
+
+def _qr(n: int, scale: int = 7) -> str:
+    return segno.make(_mailto(n), error="m").svg_inline(scale=scale, dark="#202C38", light="#ffffff", omitsize=True)
+
+
+def _demo(n: int) -> int:
+    if not 1 <= n <= len(DEMO_MAILS):
+        raise HTTPException(404, f"QR code 1 à {len(DEMO_MAILS)}")
+    return n
 
 
 @app.get("/qr.svg")
 def qr_svg() -> HTMLResponse:
-    svg = segno.make(_mailto(), error="m").svg_inline(scale=6, dark="#202C38", light="#ffffff")
+    return qr_n_svg(1)
+
+
+@app.get("/qr/{n}.svg")
+def qr_n_svg(n: int) -> HTMLResponse:
+    svg = segno.make(_mailto(_demo(n)), error="m").svg_inline(scale=6, dark="#202C38", light="#ffffff")
     return HTMLResponse(svg, media_type="image/svg+xml")
 
 
 @app.get("/qr", response_class=HTMLResponse)
 def qr_page() -> str:
-    to = html.escape(mailbox.address() or "alvea.agent@gmail.com")
+    to = html.escape(_to())
+    cards = "".join(f"""
+  <article class="card qrcard">
+    <h2><span class="qrnum">{n}</span> {html.escape(m["title"])}</h2>
+    <p class="muted">{html.escape(m["shows"])}</p>
+    <a class="qrbox" href="/qr/{n}" title="Agrandir">{_qr(n)}</a>
+    <p><a class="btn" href="{html.escape(_mailto(n))}">Ouvrir le mail</a> <a class="btn ghost" href="/qr/{n}">Agrandir</a></p>
+    <details><summary>Le mail</summary><pre>{html.escape(m["subject"])}\n\n{html.escape(m["body"])}</pre></details>
+  </article>""" for n, m in enumerate(DEMO_MAILS, 1))
     return _page("Envoyer une panne", f"""
-<section class="card qr">
+<section class="card qr" style="margin-bottom:16px">
   <h1>Signalez une panne</h1>
+  <p>Choisissez un client et scannez : votre téléphone ouvre un mail déjà rédigé pour <b>{to}</b>. Envoyez-le, puis regardez
+  <a href="/">le fil en direct</a>. Ou écrivez votre propre mail : nom de l'établissement, adresse, machine, problème.</p>
+</section>
+<div class="qrgrid">{cards}</div>""")
+
+
+@app.get("/qr/{n}", response_class=HTMLResponse)
+def qr_one(n: int) -> str:
+    m = DEMO_MAILS[_demo(n) - 1]
+    to = html.escape(_to())
+    nav = " ".join(f'<a class="btn{"" if k == n else " ghost"}" href="/qr/{k}">{k}</a>' for k in range(1, len(DEMO_MAILS) + 1))
+    return _page(f"Panne {n} · {m['title']}", f"""
+<section class="card qr">
+  <h1><span class="qrnum">{n}</span> {html.escape(m["title"])}</h1>
   <p>Scannez : votre téléphone ouvre un mail déjà rédigé pour <b>{to}</b>. Envoyez-le, puis regardez le fil en direct.</p>
-  <div class="qrbox">{segno.make(_mailto(), error="m").svg_inline(scale=7, dark="#202C38", light="#ffffff", omitsize=True)}</div>
-  <p class="muted">Ou écrivez votre propre mail à <b>{to}</b> : nom de l'établissement, adresse, machine, problème.</p>
-  <p><a class="btn" href="{html.escape(_mailto())}">Ouvrir le mail sur cet appareil</a> <a class="btn ghost" href="/">Voir le fil en direct</a></p>
-  <details><summary>Le mail de démo</summary><pre>{html.escape(DEMO_SUBJECT)}\n\n{html.escape(DEMO_BODY)}</pre></details>
+  <p class="muted">Ce que ce mail montre : {html.escape(m["shows"])}.</p>
+  <div class="qrbox">{_qr(n)}</div>
+  <p><a class="btn" href="{html.escape(_mailto(n))}">Ouvrir le mail sur cet appareil</a> <a class="btn ghost" href="/">Voir le fil en direct</a></p>
+  <p>{nav} <a class="btn ghost" href="/qr">Tous les QR codes</a></p>
+  <details><summary>Le mail de démo</summary><pre>{html.escape(m["subject"])}\n\n{html.escape(m["body"])}</pre></details>
 </section>""")
 
 
@@ -202,6 +276,10 @@ th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;
 .qr{text-align:center;max-width:560px;margin:0 auto}
 .qrbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px auto;max-width:450px}
 .qrbox svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.qrcard{text-align:center;display:flex;flex-direction:column;margin:0}.qrcard h2{margin-bottom:4px}.qrcard p.muted{font-size:14px;flex:1}
+.qrcard .qrbox{display:block;max-width:300px;padding:10px;margin:10px auto}
+.qrnum{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--miel);color:var(--nuit);font-weight:700;margin-right:4px}
 pre{white-space:pre-wrap;text-align:left;background:var(--soft);padding:12px;border-radius:10px;font-size:14px}
 details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .kpi{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.kpi div{background:var(--soft);border-radius:10px;padding:10px 14px;color:var(--muted);font-size:14px;border-left:4px solid var(--miel)}

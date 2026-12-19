@@ -79,8 +79,10 @@ flowchart LR
 ## 3. Try it in 60 seconds
 
 1. **Send an email** from your own address to **alvea.agent@gmail.com**, posing as the sandwich shop *Bagel Corner Gare 44*,
-   77 cours Lafayette, 75009 Paris: « notre chambre froide négative Frigonord dans la réserve ne descend plus en température, le ventilateur est pris dans la glace ». (Or scan the QR code on
-   [`/qr`](https://demo-production-629760cc.up.railway.app/qr): the email is pre-written.)
+   77 cours Lafayette, 75009 Paris: « notre chambre froide négative Frigonord dans la réserve ne descend plus en température, le ventilateur est pris dans la glace ». (Or scan the first QR code on
+   [`/qr`](https://demo-production-629760cc.up.railway.app/qr): the email is pre-written. Five more QR codes there send other
+   cases: a Premium client's oven (4-hour deadline), a Confort client's noisy display case (P2), a Lyon client,
+   a client found by phone number only, a typo-ridden email.)
 2. **Watch the [live feed](https://demo-production-629760cc.up.railway.app/):** Claude's reading, the client `CLI-11885` and machine
    `EQ-126848` found from your text, the chosen technician on the map with the route before / after.
    You receive a confirmation with the arrival time (simulated day: Tuesday 1 Dec 2026, shown in the banner).

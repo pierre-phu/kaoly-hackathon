@@ -1,5 +1,6 @@
 # Ticket #18 : mails de test écrits « comme le CEO ». Clients réels des données (sauf le cas 8, inventé).
 # Rejouer : uv run python notes/test_mails/run.py [--url http://localhost:8765]
+# Les cas 0, 1, 2, 3, 5 et 7 sont les 6 QR codes de /qr (DEMO_MAILS dans src/van/server.py) : garder les textes identiques.
 # `expect` : ce que la chaîne doit produire. `reply` : la réponse du client à « êtes-vous déjà client ? ».
 
 - id: 0-qr-bagel-corner
