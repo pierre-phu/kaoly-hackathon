@@ -71,6 +71,15 @@ def _api(params: dict) -> dict | None:
     return feats[0] if feats else None
 
 
+def cached_point(address: str | None, postcode: str | None, city: str | None = None) -> tuple[float, float] | None:
+    """Le point déjà géocodé pour cette adresse, sans appel réseau : celui qui a servi à calculer la tournée et l'heure
+    d'arrivée (lien « Itinéraire » de l'écran technicien). None si l'adresse n'a pas encore été géocodée."""
+    key = f"{address or ''}|{postcode or ''}|{city or ''}".lower()
+    with _geo_lock:
+        v = _geo.get(key)
+    return tuple(v) if v else None
+
+
 def geocode(address: str | None, postcode: str | None, city: str | None = None) -> tuple[float, float] | None:
     """(lat, lon). Les adresses des données sont synthétiques : si la rue n'existe pas dans ce code postal, on prend le
     centre de la commune / de l'arrondissement. Une panne de l'API renvoie None sans rien mettre en cache."""

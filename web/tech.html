@@ -151,7 +151,10 @@ async function loadBrief(id, force) {
 }
 
 function mapsUrl(c) {
-  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([c.name, c.address, c.postal_code, c.city].filter(Boolean).join(' '));
+  // le point de la tournée (heure d'arrivée) ; sinon l'adresse seule : le nom de l'établissement égare la recherche
+  if (c.point) return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + c.point.join(',');
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' +
+    encodeURIComponent([c.address, [c.postal_code, (c.city || '').replace(/\s+\d+(er|e)$/, '')].filter(Boolean).join(' ')].filter(Boolean).join(', '));
 }
 
 async function renderBrief(id) {
