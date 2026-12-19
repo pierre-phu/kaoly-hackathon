@@ -24,8 +24,9 @@ flowchart TD
         M["Demo inbox<br/>IMAP IDLE, about 5 s"]:::code
         C1["CLAUDE reads the email<br/>establishment, address, SIRET, machine,<br/>symptom, likely parts, priority P1-P3"]:::claude
         F["Find the client and the machine<br/>SIRET, phone, name + postcode"]:::code
-        Q["CLAUDE writes one question<br/>« êtes-vous déjà client ? »"]:::claude
-        R["OR-Tools routing<br/>insert into the Dec 1 Paris rounds"]:::opt
+        Q["One question by email<br/>« êtes-vous déjà client ? »"]:::code
+        QR["CLAUDE reads the reply"]:::claude
+        R["Routing: tries every slot<br/>of every technician at work on Dec 1"]:::opt
         C2["CLAUDE writes the<br/>one-line justification"]:::claude
         E1["Confirmation email<br/>with the arrival time"]:::code
     end
@@ -40,7 +41,7 @@ flowchart TD
     end
 
     IN --> M --> C1 --> F
-    F -- "not found" --> Q -- "reply" --> F
+    F -- "not found" --> Q -- "reply" --> QR --> F
     F -- "found, or new client" --> R --> C2 --> E1 --> IN
     C2 --> T --> V --> C3
     C3 -- "missing info" --> V
@@ -59,7 +60,7 @@ flowchart TD
 ```
 
 **Bold violet = Claude** (Haiku, through our `hackkit.ai.llm` wrapper: disk cache, cost ledger, hard budget cap). Blue = code ·
-orange = optimiser · green = human validation. **Claude only reads and writes French; everything that touches money or a
+orange = routing · green = human validation. **Claude only reads and writes French; everything that touches money or a
 decision (client match, routing, invoice) is computed in code from Brévane's data.**
 
 ## 1. The problem & who this is built for
@@ -82,27 +83,27 @@ decision (client match, routing, invoice) is computed in code from Brévane's da
 
 1. **The client writes an email, like today.** Claude reads it (establishment, address, machine, symptom, likely parts, priority);
    the brain finds the client and the machine **from the content**, not the sender address.
-2. **The job is inserted into the day's rounds** by an optimiser (OR-Tools); the client gets a confirmation with the arrival time:
-   one less « when is he coming? » call.
+2. **The job is inserted into the day's rounds:** every slot of every qualified technician is tried, with travel times from
+   geocoded addresses; the client gets a confirmation with the arrival time, one less « when is the technician coming? » call.
 3. **The technician's phone shows a French brief:** machine history, what the contract covers, which van or depot has the likely part.
 4. **The technician dictates the report.** Claude extracts the 4 billing facts, the technician confirms them with one tap.
 5. **The invoice is computed in code and emailed as a PDF** the same day; the visit goes back into the brain.
 
-<!-- À COMPLÉTER avant 17h : vérifier que chaque étape ci-dessus tourne en ligne (tickets #3 à #17) ; retirer ou marquer « planned » ce qui n'est pas fait -->
+<!-- À COMPLÉTER avant 17h : étapes 1-2 en ligne (#26) ; vérifier que les étapes 3-5 tournent (tickets #11 à #17), sinon les marquer « planned » -->
 
 ## 3. Try it in 60 seconds
 
 1. **Send an email** from your own address to **alvea.agent@gmail.com**, posing as the supermarket *Marché Express*,
    38 place du Marché, 75008 Paris: « notre machine à glaçons Glacéo ne fait plus de glaçons ». (Or scan the QR code on
    [`/qr`](https://demo-production-629760cc.up.railway.app/qr): the email is pre-written.)
-2. **Within about a minute** you receive a confirmation with the technician's name and arrival time. The job is in the
-   Dec 1 schedule (simulated day, shown on screen). Client `CLI-11016`, machine `EQ-116207` (8 breakdowns in 2 years) are found
-   from your text.
+2. **Watch the [live feed](https://demo-production-629760cc.up.railway.app/):** Claude's reading, the client `CLI-11016` and machine
+   `EQ-116207` (8 breakdowns in 2 years) found from your text, the chosen technician on the map with the route before / after.
+   You receive a confirmation with the arrival time (simulated day: Monday 1 Dec 2026, shown in the banner).
 3. **Open the technician screen** on [`/tech`](https://demo-production-629760cc.up.railway.app/tech), dictate « j'ai changé la
    pompe, une heure sur place », confirm the 4 facts: the PDF invoice arrives in your inbox. Expected for a 1 h pump swap, no contract:
    €79 travel + €92 labour + €78.01 part `POMPE-GLA-100` = **€249.01 excl. VAT**.
 
-<!-- À COMPLÉTER avant 17h : chemins exacts des pages (/qr, /tech/{id}, /dispatch), délai réel de réponse, montant de la facture produite en ligne -->
+<!-- À COMPLÉTER avant 17h : chemin exact de l'écran technicien (/tech/...), délai réel de réponse, montant de la facture produite en ligne -->
 
 Any client can come in: nothing in the flow depends on this demo client.
 
@@ -130,7 +131,7 @@ flowchart LR
         TK --> MD["Shared data contracts<br/>src/van/models.py (#1)"]
     end
     subgraph B["12:45-15:30 · Parallel build"]
-        W1["Pierre + Claude Code<br/>1 git worktree per ticket<br/>inbox, Claude extraction, routing"]
+        W1["Pierre + Claude Code<br/>1 git worktree per ticket<br/>inbox, Claude reading, routing"]
         W2["Thomas + Claude Code<br/>1 git worktree per ticket<br/>brain lookups, tech screen, billing"]
     end
     subgraph V["15:30-17:00 · Verify and ship"]
@@ -155,10 +156,11 @@ flowchart LR
 
 ## 6. Architecture & credits
 
-- **Hosted:** one FastAPI service on Railway (Docker) embedding the DuckDB brain and the mail worker.
-  <!-- À COMPLÉTER avant 17h : vérifier que le service FastAPI a remplacé l'app Streamlit en ligne (#2) -->
-- **External APIs:** Anthropic Claude API · Gmail (IMAP IDLE + SMTP) · browser Web Speech API.
-- **Open source:** DuckDB, FastAPI, Pydantic, Google OR-Tools, uv. Data: Brévane data room (100 % synthetic, Kaoly).
+- **Hosted:** one FastAPI service on Railway (Docker) embedding the DuckDB brain and the inbox watcher; `/health` shows the brain,
+  the inbox and Claude's budget live.
+- **External APIs:** Anthropic Claude API · Gmail (IMAP IDLE + SMTP) · api-adresse.data.gouv.fr (geocoding) · OpenStreetMap tiles ·
+  browser Web Speech API.
+- **Open source:** DuckDB, FastAPI, Pydantic, Leaflet, segno (QR code), uv. Data: Brévane data room (100 % synthetic, Kaoly).
 - **Built before vs during the event:** before the day, a small generic toolkit (`src/hackkit/`: loader, profiler, ROI helpers,
   Claude wrapper, Gmail inbox helper) and the Railway setup. Everything Brévane-specific (brain, van app) was built on 19 Dec:
   `git log --since="2026-12-19 10:00"`. Deployment notes: [`docs/deploy.md`](docs/deploy.md).
