@@ -148,7 +148,7 @@ flowchart LR
 
 - **Models & roles:** Claude Code (Opus) for research, architecture and code; **Claude Haiku** in the product, only to read and
   write French (cheap, fast, cached, hard budget cap). Routing and billing are plain code, so they can be audited.
-  <!-- À COMPLÉTER avant 17h : confirmer les modèles réellement utilisés par Pierre et en production -->
+  <!-- À COMPLÉTER avant 17h : confirmer le modèle en production (variable HACKKIT_MODEL sur Railway ; Haiku si absente) -->
 - **Orchestration:** 24 tickets with one owner per file; each ticket runs in its own git worktree and branch with its own
   Claude Code session, rebased on `main` and merged as soon as it works.
 - **Verification loop:** agents ask the brain instead of re-parsing CSVs; every claim is labelled confirmed / contradicted against
