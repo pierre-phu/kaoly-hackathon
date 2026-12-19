@@ -51,6 +51,22 @@ textarea{width:100%;min-height:150px;font:inherit;padding:12px;border-radius:12p
 textarea:focus{outline:none;border-color:var(--accent)}
 .hint{background:var(--info-bg);border-radius:12px;padding:10px 12px;font-size:15px}
 .question{border:2px solid var(--warn);background:var(--warn-bg)}
+.wide{width:100%;margin-top:10px}
+.field{padding:12px 0;border-top:1px solid var(--line)}.field:first-child{border-top:0;padding-top:0}
+.field>label{display:block;font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.field.missing>label{color:var(--warn)}.field.missing>label::after{content:" · à préciser"}
+.sel{width:100%;min-height:52px;font:inherit;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:#fff;margin-top:6px}
+.sel.sm{width:auto;flex:1;min-height:48px;margin:0}
+.stepper{display:flex;align-items:center;gap:12px}.stepper b{min-width:88px;text-align:center;font-size:20px}
+.stepper button{width:56px;height:52px;border-radius:12px;border:2px solid var(--accent);background:#fff;color:var(--accent);font-size:26px;cursor:pointer}
+.stepper button:disabled{border-color:var(--line);color:#94a3b8}
+.stepper.sm b{min-width:28px;font-size:18px}.stepper.sm button{width:48px;height:48px}
+.pline{padding:8px 0}.prow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.link{background:none;border:0;color:var(--bad);font:inherit;font-size:15px;min-height:48px;cursor:pointer;text-decoration:underline}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choice{min-height:56px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer;color:var(--ink);padding:6px}
+.choice.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.done-card{border-left:6px solid var(--ok)}
 li.missing b{color:var(--warn)}
 </style>
 </head>
@@ -187,6 +203,7 @@ async function renderBrief(id) {
 }
 
 function briefCta(v) {
+  if (v.validated) return `<a class="btn ghost" href="#v/${encodeURIComponent(v.intervention_id)}/ok">Voir le compte rendu validé</a>`;
   if (v.done || !v.ticket_id) return '';
   return `<a class="btn" href="#v/${encodeURIComponent(v.intervention_id)}/cr">Faire le compte rendu</a>`;
 }
@@ -237,9 +254,9 @@ function setupMic(ta, onChange) {
 }
 
 async function renderReport(id) {
-  const v = await loadBrief(id);
+  const v = await loadBrief(id, true);
   setHeader('Compte rendu', `${v.client.name || ''}${v.time ? ' · ' + v.time : ''}`, `v/${id}`);
-  if (v.done || !v.ticket_id) { location.hash = `v/${id}`; return; }
+  if (v.done || !v.ticket_id) { location.hash = v.validated ? `v/${id}/ok` : `v/${id}`; return; }
   app.innerHTML = `
     <div class="card">
       <p class="hint">Dites ce que vous avez fait : <b>la machine</b>, <b>le temps passé</b>, <b>les pièces posées</b> et <b>si c'est réparé</b>.</p>
@@ -247,6 +264,7 @@ async function renderReport(id) {
       <p class="small muted" id="micmsg" role="status"></p>
       <label class="small muted" for="transcript">Votre compte rendu (vous pouvez corriger au clavier)</label>
       <textarea id="transcript" placeholder="Exemple : pompe de vidange changée sur la machine à glaçons, 45 minutes sur place, c'est réparé."></textarea>
+      <button class="btn ghost wide" id="readbtn" type="button">Lire mon compte rendu</button>
     </div>
     <div id="result"></div>`;
   const ta = document.getElementById('transcript');
@@ -254,11 +272,11 @@ async function renderReport(id) {
   const changed = () => { localStorage.setItem(draftKey(id), ta.value); reportChanged(id, ta.value); };
   ta.addEventListener('input', changed);
   setupMic(ta, changed);
-  setCta('<button class="btn" id="readbtn" type="button">Lire mon compte rendu</button>');
-  document.getElementById('readbtn').onclick = () => readReport(id);
+  document.getElementById('readbtn').onclick = () => readReport(id, v);
   reportChanged(id, ta.value);
-  const saved = localStorage.getItem(readKey(id));
-  if (saved) { state.read[id] = JSON.parse(saved); showRead(id, state.read[id]); }
+  setCta('');
+  const saved = localStorage.getItem(readKey(id)), form = localStorage.getItem(formKey(id));
+  if (saved && form) { state.read[id] = JSON.parse(saved); state.form[id] = JSON.parse(form); showRead(id, v); }
 }
 
 // ------------------------------------------------------------------ Les 4 infos lues dans la dictée (#13)
@@ -270,17 +288,21 @@ function reportChanged(id, text) {
   if (b) b.disabled = !text.trim();
 }
 
-async function readReport(id) {
+async function readReport(id, v) {
   stopDictation();
   const ta = document.getElementById('transcript'), btn = document.getElementById('readbtn'), out = document.getElementById('result');
   btn.disabled = true; btn.textContent = 'Lecture en cours…';
   try {
-    const known = (state.read[id] || {}).fields || null;
+    const known = state.form[id] ? formFields(state.form[id]) : null;
     const r = await api(`/tech/api/visits/${encodeURIComponent(id)}/extract`, {
       method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({transcript: ta.value, known})});
     state.read[id] = r;
+    state.form[id] = {equipment_id: r.fields.equipment_id, onsite_min: r.fields.onsite_min, parts: r.parts,
+                      parts_known: r.fields.parts_known, outcome: r.fields.outcome,
+                      report_text: r.report_text || (state.form[id] || {}).report_text || ''};
     localStorage.setItem(readKey(id), JSON.stringify(r));
-    showRead(id, r);
+    saveForm(id);
+    showRead(id, v);
     out.scrollIntoView({behavior: 'smooth', block: 'start'});
   } catch (e) {
     out.innerHTML = `<div class="err">${esc(e.message)}</div>`;
@@ -289,24 +311,141 @@ async function readReport(id) {
   }
 }
 
-function showRead(id, r) {
-  const miss = k => r.missing.includes(k);
-  const row = (k, label, value) => `<li${miss(k) ? ' class="missing"' : ''}><span class="muted small">${label}</span><br>
-    <b>${miss(k) ? 'À préciser' : esc(value)}</b></li>`;
-  const parts = r.parts.length ? r.parts.map(p => `${p.qty} × ${p.label} (${p.part_ref})`).join(', ') : 'Aucune pièce posée';
+// ------------------------------------------------------------------ Récapitulatif modifiable et validation (#14)
+state.form = {}; state.choices = {};
+const formKey = id => `brevane-form-${id}`;
+const OUTCOME_CHOICES = [['resolu', 'Réparé'], ['piece_a_commander', 'Pièce à commander'], ['non_resolu', 'Pas réparé'], ['devis_a_faire', 'Devis à faire']];
+const ORIGIN_CHOICES = [['vehicule', 'Camion'], ['magasin', 'Dépôt'], ['commande_fournisseur', 'Commande fournisseur']];
+const MISSING_LABELS = {machine: 'la machine', temps: 'le temps', pieces: 'les pièces', issue: 'l\'issue'};
+const fmtMin = m => !m ? 'À préciser' : (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`);
+const saveForm = id => localStorage.setItem(formKey(id), JSON.stringify(state.form[id]));
+const formFields = f => ({equipment_id: f.equipment_id, onsite_min: f.onsite_min, outcome: f.outcome, parts_known: f.parts_known,
+                          parts: f.parts.map(p => ({part_ref: p.part_ref, qty: p.qty, origin: p.origin}))});
+
+function missingOf(f, v) {
+  const m = [];
+  if (!f.equipment_id && v.park.length) m.push('machine');
+  if (!f.onsite_min) m.push('temps');
+  if (!f.parts_known) m.push('pieces');
+  if (!f.outcome) m.push('issue');
+  return m;
+}
+
+function showRead(id, v) {
+  const r = state.read[id], f = state.form[id];
   document.getElementById('result').innerHTML = `
-    ${r.question ? `<div class="card question"><h2>Il me manque ${r.missing.length > 1 ? 'des infos' : 'une info'}</h2>
-      <p class="big" style="font-size:19px">${esc(r.question)}</p>
-      <p class="small muted">Répondez en dictant de nouveau : la réponse s'ajoute au texte. Puis « Lire mon compte rendu ».</p></div>` : ''}
-    <div class="card"><h2>Ce que j'ai compris</h2><ul class="plain">
-      ${row('machine', 'Machine', r.machine_label)}
-      ${row('temps', 'Temps sur place', r.onsite_label)}
-      ${row('pieces', 'Pièces posées', parts)}
-      ${row('issue', 'Issue de la visite', r.outcome_label)}
-    </ul>
-    ${r.notice ? `<p class="small muted">${esc(r.notice)}</p>` : ''}
-    ${r.mode === 'test' ? '<p class="small muted">Lecture simple, sans Claude.</p>' : '<p class="small muted">Lu par Claude, vérifié dans le parc et le catalogue Brévane.</p>'}
+    <div id="question"></div>
+    <div class="card"><h2>À vérifier, puis valider</h2>
+      <div id="fields"></div>
+      <label class="small muted" for="f-text">Compte rendu remis au propre</label>
+      <textarea id="f-text" style="min-height:90px"></textarea>
+      ${r.notice ? `<p class="small muted">${esc(r.notice)}</p>` : ''}
+      <p class="small muted">${r.mode === 'test' ? 'Lecture simple, sans Claude.' : 'Lu par Claude, vérifié dans le parc et le catalogue Brévane.'}</p>
     </div>`;
+  const t = document.getElementById('f-text');
+  t.value = f.report_text || '';
+  t.oninput = () => { f.report_text = t.value; saveForm(id); };
+  drawFields(id, v);
+}
+
+async function partChoices(id, eq) {
+  const key = `${id}|${eq || ''}`;
+  if (!state.choices[key]) state.choices[key] = await api(`/tech/api/visits/${encodeURIComponent(id)}/parts?equipment_id=${encodeURIComponent(eq || '')}`);
+  return state.choices[key];
+}
+
+async function drawFields(id, v) {
+  const f = state.form[id], r = state.read[id], miss = missingOf(f, v);
+  document.getElementById('question').innerHTML = miss.length && r.question ? `<div class="card question">
+      <h2>Il me manque ${miss.length > 1 ? 'des infos' : 'une info'}</h2>
+      <p class="big" style="font-size:19px">${esc(r.question)}</p>
+      <p class="small muted">Répondez en dictant de nouveau (la réponse s'ajoute au texte), ou complétez ci-dessous.</p></div>` : '';
+  const choices = await partChoices(id, f.equipment_id).catch(() => []);
+  const el = document.getElementById('fields');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="field${miss.includes('machine') ? ' missing' : ''}"><label for="f-eq">Machine</label>
+      <select id="f-eq" class="sel"><option value="">Choisir la machine…</option>${v.park.map(m =>
+        `<option value="${esc(m.equipment_id)}"${m.equipment_id === f.equipment_id ? ' selected' : ''}>${esc(m.label)}${m.location ? ' · ' + esc(m.location) : ''}</option>`).join('')}</select></div>
+    <div class="field${miss.includes('temps') ? ' missing' : ''}"><label>Temps sur place</label>
+      <div class="stepper"><button type="button" data-t="-15" aria-label="Moins 15 minutes"${!f.onsite_min ? ' disabled' : ''}>−</button>
+        <b>${fmtMin(f.onsite_min)}</b><button type="button" data-t="15" aria-label="Plus 15 minutes">+</button></div></div>
+    <div class="field${miss.includes('pieces') ? ' missing' : ''}"><label>Pièces posées</label>
+      ${f.parts.map((p, i) => `<div class="pline">
+          <div><b>${esc(p.label)}</b> <span class="muted small">${esc(p.part_ref)}</span></div>
+          <div class="prow">
+            <div class="stepper sm"><button type="button" data-q="${i}" data-d="-1" aria-label="Une de moins">−</button><b>${p.qty}</b>
+              <button type="button" data-q="${i}" data-d="1" aria-label="Une de plus">+</button></div>
+            <select class="sel sm" data-o="${i}" aria-label="Provenance">${ORIGIN_CHOICES.map(([k, l]) =>
+              `<option value="${k}"${p.origin === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+            <button type="button" class="link" data-rm="${i}">Retirer</button>
+          </div></div>`).join('')}
+      ${!f.parts.length ? `<button type="button" class="choice wide${f.parts_known ? ' on' : ''}" id="f-none">Aucune pièce posée</button>` : ''}
+      <select id="f-add" class="sel"><option value="">${f.parts.length ? 'Ajouter une autre pièce…' : 'Ajouter une pièce…'}</option>${choices.map(p =>
+        `<option value="${esc(p.part_ref)}">${esc(p.label)} · ${esc(p.part_ref)}${p.probable ? ' · probable' : ''}${p.in_van ? ' · camion (' + p.in_van + ')' : p.depot ? ' · dépôt' : ''}</option>`).join('')}</select>
+    </div>
+    <div class="field${miss.includes('issue') ? ' missing' : ''}"><label>Issue de la visite</label>
+      <div class="choices">${OUTCOME_CHOICES.map(([k, l]) =>
+        `<button type="button" class="choice${f.outcome === k ? ' on' : ''}" data-out="${k}" aria-pressed="${f.outcome === k}">${l}</button>`).join('')}</div></div>`;
+  const redraw = () => { saveForm(id); drawFields(id, v); };
+  el.querySelector('#f-eq').onchange = e => { f.equipment_id = e.target.value || null; redraw(); };
+  el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    f.onsite_min = Math.max(15, Math.min(720, (f.onsite_min || (+b.dataset.t > 0 ? 15 : 0)) + (f.onsite_min ? +b.dataset.t : 0))); redraw(); });
+  el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
+    const p = f.parts[+b.dataset.q]; p.qty = Math.max(1, Math.min(50, p.qty + (+b.dataset.d))); redraw(); });
+  el.querySelectorAll('[data-o]').forEach(s => s.onchange = () => { f.parts[+s.dataset.o].origin = s.value; redraw(); });
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { f.parts.splice(+b.dataset.rm, 1); f.parts_known = f.parts.length > 0; redraw(); });
+  const none = el.querySelector('#f-none');
+  if (none) none.onclick = () => { f.parts_known = !f.parts_known; redraw(); };
+  el.querySelector('#f-add').onchange = e => {
+    const p = choices.find(c => c.part_ref === e.target.value);
+    if (!p) return;
+    const same = f.parts.find(x => x.part_ref === p.part_ref);
+    if (same) same.qty += 1;
+    else f.parts.push({part_ref: p.part_ref, label: p.label, qty: 1, origin: p.origin});
+    f.parts_known = true; redraw();
+  };
+  el.querySelectorAll('[data-out]').forEach(b => b.onclick = () => { f.outcome = b.dataset.out; redraw(); });
+  setCta(`<button class="btn" id="okbtn" type="button"${miss.length ? ' disabled' : ''}>${
+    miss.length ? 'À compléter : ' + miss.map(k => MISSING_LABELS[k]).join(', ') : 'Valider'}</button>`);
+  document.getElementById('okbtn').onclick = () => validateReport(id);
+}
+
+async function validateReport(id) {
+  const f = state.form[id], btn = document.getElementById('okbtn');
+  btn.disabled = true; btn.textContent = 'Validation…';
+  try {
+    await api(`/tech/api/visits/${encodeURIComponent(id)}/validate`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({...formFields(f), report_text: f.report_text || '', transcript: localStorage.getItem(draftKey(id)) || ''})});
+    [draftKey, readKey, formKey].forEach(k => localStorage.removeItem(k(id)));
+    delete state.briefs[id];
+    location.hash = `v/${id}/ok`;
+  } catch (e) {
+    document.getElementById('result').insertAdjacentHTML('afterbegin', `<div class="err">${esc(e.message)}</div>`);
+    btn.disabled = false; btn.textContent = 'Valider';
+  }
+}
+
+async function renderDone(id) {
+  const v = await loadBrief(id, true), val = v.validated;
+  setHeader('Visite validée', v.client.name || '', '');
+  if (!val) { location.hash = `v/${id}`; return; }
+  const s = val.summary, inv = val.invoice_view;
+  app.innerHTML = `
+    <div class="card done-card"><p class="big">Compte rendu validé</p>
+      <ul class="plain">
+        <li><span class="muted small">Machine</span><br><b>${esc(s.machine || '')}</b></li>
+        <li><span class="muted small">Temps sur place</span><br><b>${esc(s.onsite)}</b></li>
+        <li><span class="muted small">Pièces posées</span><br><b>${s.parts.length ? s.parts.map(p => `${p.qty} × ${esc(p.label)} (${esc(p.origin_label)})`).join('<br>') : 'Aucune'}</b></li>
+        <li><span class="muted small">Issue</span><br><b>${esc(s.outcome)}</b></li>
+      </ul></div>
+    <div class="card"><h2>Facture</h2><p style="margin:0">${esc(inv.text)}</p>
+      ${inv.lines && inv.lines.length ? `<ul class="plain small">${inv.lines.map(l =>
+        `<li>${esc(l.label)} : <b>${l.covered ? 'couvert par le contrat' : esc(l.total_ht) + ' HT'}</b></li>`).join('')}</ul>` : ''}
+    </div>
+    <div id="brainstate"></div>`;
+  setCta('<a class="btn" href="#">Retour à ma journée</a>');
 }
 
 // ------------------------------------------------------------------ Navigation
@@ -321,7 +460,11 @@ async function render() {
     await renderDay();
   } catch (e) { showError(e); }
 }
-async function renderVisit(id, step) { return step === 'cr' ? renderReport(id) : renderBrief(id); }
+async function renderVisit(id, step) {
+  if (step === 'cr') return renderReport(id);
+  if (step === 'ok') return renderDone(id);
+  return renderBrief(id);
+}
 window.addEventListener('hashchange', render);
 render();
 </script>
