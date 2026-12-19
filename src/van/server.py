@@ -178,7 +178,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 def _page(title: str, body: str, head: str = "") -> str:
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)} · Brévane</title><style>{CSS}</style>{head}</head><body>
-<div class="banner"><span id="banner">{html.escape(banner())}</span><span>Données Brévane (synthétiques) · <a style="color:#fff" href="/">fil en direct</a> · <a style="color:#fff" href="/qr">QR code</a> · <a style="color:#fff" href="/replay">journées rejouées</a></span></div>
+<div class="banner"><span id="banner">{html.escape(banner())}</span><span>Données Brévane (synthétiques) · <a style="color:#fff" href="/">fil en direct</a> · <a style="color:#fff" href="/qr">QR code</a> · <a style="color:#fff" href="/tech">techniciens</a> · <a style="color:#fff" href="/replay">journées rejouées</a></span></div>
 <main>{body}</main></body></html>"""
 
 
@@ -211,6 +211,7 @@ l'optimiseur insère la visite dans les tournées du jour, le client reçoit l'h
 <script>
 const esc=s=>(s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hm=s=>s?s.slice(11,16):'';
+const STATUS={received:'Mail reçu',awaiting_client:'En attente du client',qualified:'Qualifié',assigned:'Technicien choisi',confirmed:'Confirmé au client',reported:'Compte rendu validé',invoiced:'Facturé',failed:'Erreur'};
 let map,layers=[],shown=null;
 function drawMap(a){
   if(!window.L) return;
@@ -233,7 +234,7 @@ async function tick(){
   document.getElementById('tickets').innerHTML=T.map(t=>{const a=A[t.ticket_id],x=t.extraction||{};
     return `<tr><td>${esc(t.ticket_id)}</td><td>${hm(t.received_at)}</td><td>${esc(t.master_id||(t.is_new_client?'nouveau client':'?'))}<br><span class="muted">${esc(x.establishment||'')}</span></td>`+
     `<td>${esc(t.equipment_id||'')}<br><span class="muted">${esc(x.machine_text||'')}</span></td><td class="${(t.priority||'').toLowerCase()}">${esc(t.priority)}<br><span class="muted">avant ${hm(t.deadline)}</span></td>`+
-    `<td>${esc(t.status)}${t.error?'<br><span class="p1">'+esc(t.error)+'</span>':''}</td><td>${a?esc(a.technician_name)+' · '+hm(a.eta)+(st.has_tech?'<br><a href="/tech/'+esc(a.technician_id)+'">écran technicien</a>':''):''}</td></tr>`}).join('');
+    `<td>${esc(STATUS[t.status]||t.status)}${t.error?'<br><span class="p1">'+esc(t.error)+'</span>':''}</td><td>${a?esc(a.technician_name)+' · '+hm(a.eta)+(st.has_tech?'<br><a href="/tech/'+esc(a.technician_id)+'">écran technicien</a>':''):''}</td></tr>`}).join('');
   const last=done[0];
   if(last){const a=A[last.ticket_id];
     document.getElementById('last').innerHTML=`<b>${esc(a.technician_name)}</b> arrive à <b>${hm(a.eta)}</b> chez ${esc((last.extraction||{}).establishment||last.master_id)} (${esc(a.intervention_id)})`+
