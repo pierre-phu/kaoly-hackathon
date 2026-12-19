@@ -88,7 +88,7 @@ def client():
     if _client is None:
         import anthropic
 
-        _client = anthropic.Anthropic()
+        _client = anthropic.Anthropic(timeout=30, max_retries=2)  # SDK default is 10 min per try: too long for a live demo
     return _client
 
 

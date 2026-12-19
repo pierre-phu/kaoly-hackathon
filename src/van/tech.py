@@ -668,7 +668,9 @@ def build_report(brief: dict, view: dict, ticket: Ticket, a, ctx: Ctx, body: Val
     """Le compte rendu validé, revérifié contre le brain (parc, catalogue). Lève 422 si une info est fausse."""
     from .runtime import now
 
-    if ctx.park_ids and body.equipment_id not in ctx.park_ids:
+    # client absent : la machine n'a pas pu être vue, elle peut rester inconnue (mais une machine donnée doit être du parc)
+    machine_needed = not body.client_absent or body.equipment_id is not None
+    if ctx.park_ids and machine_needed and body.equipment_id not in ctx.park_ids:
         raise HTTPException(422, "Choisissez la machine dans le parc du client")
     if not body.client_absent and not body.onsite_min:
         raise HTTPException(422, "Indiquez le temps passé sur place")

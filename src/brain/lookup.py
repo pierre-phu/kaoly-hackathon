@@ -408,7 +408,8 @@ def find_machine(master_id: str, machine_text: str | None) -> MachineMatch:
         return MachineMatch(equipment_id=None, confidence=round(min(top, ACCEPT_MACHINE - 0.01), 3), method="incertaine",
                             candidates=candidates)
 
-    confidence = {1: 0.75, 2: 0.95, 3: 0.98}[len(used)]
+    # aucun critère ne colle (marque et/ou emplacement contredits, parc d'une machine) : base « seule machine du parc »
+    confidence = {0: 0.5, 1: 0.75, 2: 0.95, 3: 0.98}[len(used)]
     if used == ["location"]:
         confidence = 0.6
     elif used == ["brand"]:

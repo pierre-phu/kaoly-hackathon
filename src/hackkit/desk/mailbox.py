@@ -120,7 +120,8 @@ def send(to: str, subject: str, body: str, in_reply_to: str | None = None,
     for name, data, mime in attachments or []:
         maintype, _, subtype = mime.partition("/")
         msg.add_attachment(data, maintype=maintype, subtype=subtype or "octet-stream", filename=name)
-    with smtplib.SMTP_SSL(os.getenv("DESK_SMTP_HOST", "smtp.gmail.com"), 465, context=ssl.create_default_context()) as s:
+    with smtplib.SMTP_SSL(os.getenv("DESK_SMTP_HOST", "smtp.gmail.com"), 465, context=ssl.create_default_context(),
+                          timeout=20) as s:  # a hung SMTP server must not freeze the inbox worker or a validation
         s.login(os.environ["DESK_EMAIL"], os.environ["DESK_PASSWORD"])
         s.send_message(msg)
     return mid
