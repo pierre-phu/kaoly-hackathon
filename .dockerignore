@@ -6,3 +6,7 @@ reports/
 pitch/deck/node_modules/
 pitch/deck/*.pptx
 .git/
+
+# company brain: generated database and runtime writes (corrections, notes, live events)
+brain_store/
+brain_live/

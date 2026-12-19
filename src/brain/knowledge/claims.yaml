@@ -1,0 +1,399 @@
+# What Brévane staff CLAIM in the November 2026 interviews (and memos), and the query that checks it against the data.
+# The brain re-runs every query on each refresh: verdicts follow the data, they are never typed by hand.
+# Verdict: claim_value + tolerance -> confirmed / contradicted; expect: positive -> confirmed if value > 0; otherwise "measured".
+# {as_of} is replaced by the brain's reference date.
+
+- id: C01
+  speaker: Présidente (CEO)
+  source: entretiens/01_presidente.md
+  quote: "Je suis sûre qu'on facture tout ce qu'on fait."
+  quote_en: "I'm sure we bill everything we do."
+  metric: "% des interventions facturables selon les règles (contrats + grille) sans aucune facture"
+  unit: "%"
+  claim_value: 0
+  tolerance: 2
+  sql: |
+    SELECT round(100.0 * count(*) FILTER (WHERE billing_status IN ('not_invoiced_lost', 'not_invoiced_yet'))
+                 / NULLIF(count(*) FILTER (WHERE should_invoice), 0), 1) AS value,
+           format('{} interventions facturables sans facture sur {} ({} € HT estimés, dont {} perdues pour de bon car > 6 semaines)',
+                  count(*) FILTER (WHERE billing_status IN ('not_invoiced_lost', 'not_invoiced_yet')),
+                  count(*) FILTER (WHERE should_invoice),
+                  CAST(round(sum(expected_amount_ht) FILTER (WHERE billing_status IN ('not_invoiced_lost', 'not_invoiced_yet'))) AS BIGINT),
+                  count(*) FILTER (WHERE billing_status = 'not_invoiced_lost')) AS detail
+    FROM interventions
+
+- id: C02
+  speaker: DAF (CFO)
+  source: entretiens/02_daf.md
+  quote: "Notre DSO tourne autour de 50 jours."
+  quote_en: "Our DSO is around 50 days."
+  metric: "DSO = créances TTC non réglées / CA TTC facturé sur 12 mois × 365"
+  unit: "jours"
+  claim_value: 50
+  tolerance: 7
+  sql: |
+    WITH r AS (SELECT sum(amount_ttc) FILTER (WHERE payment_status <> 'paid') AS receivables,
+                      sum(amount_ttc) FILTER (WHERE invoiced_on > DATE '{as_of}' - INTERVAL 365 DAY) AS revenue_12m FROM invoices)
+    SELECT round(365.0 * receivables / revenue_12m, 1) AS value,
+           format('Créances non réglées {} € TTC, CA facturé 12 mois {} € TTC', CAST(round(receivables) AS BIGINT), CAST(round(revenue_12m) AS BIGINT)) AS detail
+    FROM r
+
+- id: C03
+  speaker: Chargée de recouvrement
+  source: entretiens/11_chargee_recouvrement.md
+  quote: "Les chaînes paient à leur rythme, 90, 120 jours."
+  quote_en: "The chains pay at their own pace, 90, 120 days."
+  metric: "Délai moyen de paiement des factures réglées, clients de chaînes"
+  unit: "jours"
+  claim_value: 105
+  tolerance: 15
+  sql: |
+    SELECT round(avg(days_to_pay) FILTER (WHERE is_chain), 1) AS value,
+           format('Chaînes : {} j en moyenne ({} factures) ; indépendants : {} j', round(avg(days_to_pay) FILTER (WHERE is_chain), 1),
+                  count(*) FILTER (WHERE is_chain), round(avg(days_to_pay) FILTER (WHERE NOT is_chain OR is_chain IS NULL), 1)) AS detail
+    FROM invoices WHERE payment_status = 'paid'
+
+- id: C04
+  speaker: DAF (CFO)
+  source: entretiens/02_daf.md
+  quote: "Les mêmes clients existent en double, parfois en triple."
+  quote_en: "The same customers exist twice, sometimes three times."
+  metric: "Clients réels qui ont plusieurs comptes dans Sellsy / EBP"
+  unit: "clients"
+  expect: positive
+  sql: |
+    SELECT count(*) FILTER (WHERE n_accounts > 1) AS value,
+           format('{} clients réels ont plusieurs comptes (jusqu''à {}) ; {} existent à la fois dans Sellsy (Paris) et EBP (Lyon)',
+                  count(*) FILTER (WHERE n_accounts > 1), max(n_accounts), count(*) FILTER (WHERE duplicate_kind = 'cross_branch_duplicate')) AS detail
+    FROM clients
+
+- id: C05
+  speaker: Directeur des opérations
+  source: entretiens/03_directeur_operations.md
+  quote: "Notre taux de résolution au premier passage, je dirais 80 %."
+  quote_en: "Our first-visit resolution rate, I'd say 80%."
+  metric: "Dépannages terminés résolus dès la première visite, sans retour"
+  unit: "%"
+  claim_value: 80
+  tolerance: 5
+  sql: |
+    SELECT round(100.0 * count(*) FILTER (WHERE fixed_first_time) / count(*), 1) AS value,
+           format('{} dépannages résolus au premier passage sur {} terminés (Paris {} %, Lyon {} %)', count(*) FILTER (WHERE fixed_first_time), count(*),
+                  round(100.0 * count(*) FILTER (WHERE fixed_first_time AND branch = 'IDF') / count(*) FILTER (WHERE branch = 'IDF'), 1),
+                  round(100.0 * count(*) FILTER (WHERE fixed_first_time AND branch = 'LYON') / count(*) FILTER (WHERE branch = 'LYON'), 1)) AS detail
+    FROM interventions WHERE visit_type = 'depannage' AND status = 'terminee'
+
+- id: C06
+  speaker: Planificateur IDF
+  source: entretiens/06_planificateur_idf.md
+  quote: "Au premier passage on règle 9 pannes sur 10."
+  quote_en: "On the first visit we fix 9 breakdowns out of 10."
+  metric: "Dépannages Paris résolus dès la première visite"
+  unit: "%"
+  claim_value: 90
+  tolerance: 5
+  sql: |
+    SELECT round(100.0 * count(*) FILTER (WHERE fixed_first_time) / count(*), 1) AS value,
+           format('{} sur {} dépannages Paris terminés', count(*) FILTER (WHERE fixed_first_time), count(*)) AS detail
+    FROM interventions WHERE visit_type = 'depannage' AND status = 'terminee' AND branch = 'IDF'
+
+- id: C07
+  speaker: Directeur des opérations (CODIR du 17/09)
+  source: documents/cr_codir_2026-09-17.md
+  quote: "Une panne sur cinq nécessite un deuxième passage."
+  quote_en: "One breakdown in five requires a second visit."
+  metric: "Dépannages terminés qui ont nécessité (ou nécessitent) un retour"
+  unit: "%"
+  claim_value: 20
+  tolerance: 5
+  sql: |
+    SELECT round(100.0 * count(*) FILTER (WHERE n_return_visits > 0 OR outcome IN ('piece_a_commander', 'non_resolu')) / count(*), 1) AS value,
+           format('{} dépannages avec retour sur {} ; cause n°1 : pièce à commander ({})',
+                  count(*) FILTER (WHERE n_return_visits > 0 OR outcome IN ('piece_a_commander', 'non_resolu')), count(*),
+                  count(*) FILTER (WHERE outcome = 'piece_a_commander')) AS detail
+    FROM interventions WHERE visit_type = 'depannage' AND status = 'terminee'
+
+- id: C08
+  speaker: Directeur d'agence Lyon
+  source: entretiens/15_directeur_agence_lyon.md
+  quote: "On a moitié moins de retours que Paris, nos gars connaissent leurs clients."
+  quote_en: "We have half as many return visits as Paris."
+  metric: "Taux de retours Lyon / taux de retours Paris (visites de retour pour 100 dépannages)"
+  unit: "ratio"
+  claim_value: 0.5
+  tolerance: 0.15
+  sql: |
+    WITH r AS (SELECT branch, 100.0 * count(*) FILTER (WHERE visit_type = 'revisite') / count(*) FILTER (WHERE visit_type = 'depannage') AS rate
+               FROM interventions WHERE source_system <> 'dispatch_board' GROUP BY 1)
+    SELECT round(max(rate) FILTER (WHERE branch = 'LYON') / max(rate) FILTER (WHERE branch = 'IDF'), 2) AS value,
+           format('Lyon : {} retours pour 100 dépannages ; Paris : {}', round(max(rate) FILTER (WHERE branch = 'LYON'), 1),
+                  round(max(rate) FILTER (WHERE branch = 'IDF'), 1)) AS detail
+    FROM r
+
+- id: C09
+  speaker: Responsable service client
+  source: entretiens/04_responsable_service_client.md
+  quote: "Le lundi entre 8 h et 10 h, on perd un appel sur trois."
+  quote_en: "On Mondays between 8 a.m. and 10 a.m., we lose one call out of three."
+  metric: "Appels SAV non décrochés le lundi de 8 h à 10 h"
+  unit: "%"
+  claim_value: 33
+  tolerance: 5
+  sql: |
+    SELECT round(100.0 * count(*) FILTER (WHERE NOT answered) / count(*), 1) AS value,
+           format('{} appels manqués sur {} (lundi 8-10 h, files SAV) ; {} % le reste du temps', count(*) FILTER (WHERE NOT answered), count(*),
+                  (SELECT round(100.0 * count(*) FILTER (WHERE NOT answered) / count(*), 1) FROM calls
+                   WHERE queue LIKE 'SAV%' AND NOT (weekday = 'Monday' AND hour IN (8, 9)))) AS detail
+    FROM calls WHERE queue LIKE 'SAV%' AND weekday = 'Monday' AND hour IN (8, 9)
+
+- id: C10
+  speaker: Responsable service client
+  source: entretiens/04_responsable_service_client.md
+  quote: "La moitié des appels, c'est pour savoir quand passe le technicien."
+  quote_en: "Half of the calls are to find out when the technician is coming."
+  metric: "Appels SAV au motif « suivi d'intervention », parmi les appels dont le motif est renseigné"
+  unit: "%"
+  claim_value: 50
+  tolerance: 10
+  sql: |
+    SELECT round(100.0 * count(*) FILTER (WHERE reason = 'suivi_intervention') / count(*) FILTER (WHERE reason IS NOT NULL), 1) AS value,
+           format('{} appels « suivi d''intervention » sur {} appels SAV au motif renseigné', count(*) FILTER (WHERE reason = 'suivi_intervention'),
+                  count(*) FILTER (WHERE reason IS NOT NULL)) AS detail
+    FROM calls WHERE queue LIKE 'SAV%'
+
+- id: C11
+  speaker: Responsable service client
+  source: entretiens/04_responsable_service_client.md
+  quote: "Le motif d'appel, les gens ne le remplissent pas. Trop de clics."
+  quote_en: "The call reason, people don't fill it in."
+  metric: "Appels sans motif exploitable (vide ou « autre »)"
+  unit: "%"
+  expect: positive
+  sql: |
+    SELECT round(100.0 * count(*) FILTER (WHERE reason_missing) / count(*), 1) AS value,
+           format('{} appels sur {} sans motif exploitable', count(*) FILTER (WHERE reason_missing), count(*)) AS detail
+    FROM calls
+
+- id: C12
+  speaker: Chargée de clientèle SAV
+  source: entretiens/05_charge_clientele_sav.md
+  quote: "Une demande sur cinq arrive par mail ou WhatsApp, je la recopie."
+  quote_en: "One request out of five arrives by email or WhatsApp, I copy it over."
+  metric: "Demandes de dépannage Paris arrivées par mail ou WhatsApp"
+  unit: "%"
+  claim_value: 20
+  tolerance: 5
+  sql: |
+    SELECT round(100.0 * count(*) FILTER (WHERE channel IN ('email', 'whatsapp')) / count(*), 1) AS value,
+           format('{} demandes mail/WhatsApp sur {} dépannages Paris', count(*) FILTER (WHERE channel IN ('email', 'whatsapp')), count(*)) AS detail
+    FROM interventions WHERE branch = 'IDF' AND visit_type = 'depannage' AND channel IS NOT NULL
+
+- id: C13
+  speaker: Acheteuse pièces et garanties
+  source: entretiens/10_acheteuse_garanties.md
+  quote: "J'ai l'impression qu'on en rate la moitié."
+  quote_en: "I feel like we miss half of them (warranty claims)."
+  metric: "Pièces remplacées sous garantie fabricant (règles du mémo achats) jamais réclamées, délai de 60 jours dépassé"
+  unit: "%"
+  claim_value: 50
+  tolerance: 10
+  sql: |
+    SELECT round(100.0 * count(*) FILTER (WHERE status = 'missed_deadline_passed') / count(*) FILTER (WHERE status <> 'claimable_now'), 1) AS value,
+           format('{} pièces sous garantie non réclamées à temps ({} € HT perdus) ; {} réclamées ; {} encore réclamables ({} € HT)',
+                  count(*) FILTER (WHERE status = 'missed_deadline_passed'),
+                  CAST(round(sum(claimable_value_ht) FILTER (WHERE status = 'missed_deadline_passed')) AS BIGINT),
+                  count(*) FILTER (WHERE status = 'claimed'), count(*) FILTER (WHERE status = 'claimable_now'),
+                  CAST(round(sum(claimable_value_ht) FILTER (WHERE status = 'claimable_now')) AS BIGINT)) AS detail
+    FROM warranty_opportunities
+
+- id: C14
+  speaker: Chargée de recouvrement
+  source: entretiens/11_chargee_recouvrement.md
+  quote: "Je relance d'abord les gros montants. Les petites factures, je n'y arrive jamais."
+  quote_en: "I follow up on the large amounts first. The small invoices, I never get to them."
+  metric: "Relances moyennes sur les factures en retard de moins de 300 € TTC"
+  unit: "relances"
+  sql: |
+    SELECT round(avg(reminders) FILTER (WHERE amount_ttc < 300), 2) AS value,
+           format('Factures en retard < 300 € : {} relances en moyenne ({} factures, {} € TTC) ; > 3 000 € : {} relances',
+                  round(avg(reminders) FILTER (WHERE amount_ttc < 300), 2), count(*) FILTER (WHERE amount_ttc < 300),
+                  CAST(round(sum(amount_ttc) FILTER (WHERE amount_ttc < 300)) AS BIGINT), round(avg(reminders) FILTER (WHERE amount_ttc >= 3000), 2)) AS detail
+    FROM invoices WHERE payment_status = 'overdue'
+
+- id: C15
+  speaker: Commercial terrain
+  source: entretiens/12_commercial_terrain.md
+  quote: "Nos devis partent en 48 h. Enfin, c'était le cas."
+  quote_en: "Our quotes go out in 48 hours. Well, that used to be the case."
+  metric: "Délai médian d'envoi des devis demandés de décembre 2024 à février 2025"
+  unit: "jours"
+  claim_value: 2
+  tolerance: 1
+  sql: |
+    SELECT median(days_to_send) AS value,
+           format('{} devis sur la période ; médiane {} j', count(*), median(days_to_send)) AS detail
+    FROM quotes WHERE requested_on BETWEEN DATE '2024-12-01' AND DATE '2025-02-28' AND days_to_send IS NOT NULL
+
+- id: C16
+  speaker: Directeur commercial (CODIR du 17/09)
+  source: documents/cr_codir_2026-09-17.md
+  quote: "On était à 2 jours, on est plutôt à une semaine."
+  quote_en: "We used to be at 2 days, now we're closer to a week."
+  metric: "Délai médian d'envoi des devis demandés sur les 3 derniers mois"
+  unit: "jours"
+  claim_value: 7
+  tolerance: 2
+  sql: |
+    SELECT median(days_to_send) AS value,
+           format('{} devis demandés depuis le {} ; médiane {} j ; {} devis encore à envoyer ou en attente', count(*),
+                  CAST(DATE '{as_of}' - INTERVAL 91 DAY AS DATE), median(days_to_send),
+                  (SELECT count(*) FROM quotes WHERE status IN ('a_envoyer', 'en_attente'))) AS detail
+    FROM quotes WHERE requested_on > DATE '{as_of}' - INTERVAL 91 DAY AND days_to_send IS NOT NULL
+
+- id: C17
+  speaker: Responsable QHSE
+  source: entretiens/14_responsable_qhse.md
+  quote: "À Lyon, un tiers des charges ne sont pas renseignées."
+  quote_en: "In Lyon, a third of the charges are not filled in."
+  metric: "Équipements frigorifiques de Lyon sans charge de fluide renseignée"
+  unit: "%"
+  claim_value: 33
+  tolerance: 5
+  sql: |
+    SELECT round(100.0 * count(*) FILTER (WHERE charge_kg IS NULL) / count(*), 1) AS value,
+           format('{} équipements à fluide sans charge sur {} à Lyon (Paris : {} %)', count(*) FILTER (WHERE charge_kg IS NULL), count(*),
+                  (SELECT round(100.0 * count(*) FILTER (WHERE charge_kg IS NULL) / count(*), 1) FROM equipment WHERE branch = 'IDF' AND refrigerant IS NOT NULL)) AS detail
+    FROM equipment WHERE branch = 'LYON' AND refrigerant IS NOT NULL
+
+- id: C18
+  speaker: Responsable QHSE
+  source: entretiens/14_responsable_qhse.md
+  quote: "Les clients hors contrat qui ont une grosse chambre froide R404A doivent faire un contrôle par an. On ne le leur propose jamais."
+  quote_en: "Out-of-contract customers with a large R404A cold room must have an inspection once a year. We never offer it to them."
+  metric: "Équipements hors contrat soumis au contrôle d'étanchéité, en retard ou jamais contrôlés"
+  unit: "équipements"
+  expect: positive
+  sql: |
+    SELECT count(*) AS value,
+           format('{} équipements hors contrat soumis au contrôle (seuil 5 t éq. CO2) en retard ou jamais contrôlés, soit {} € HT de forfaits non proposés',
+                  count(*), CAST(sum(CASE WHEN branch = 'LYON' THEN (SELECT amount_ht FROM rule_rates WHERE item = 'leak_check' AND branch = 'LYON')
+                                         ELSE (SELECT amount_ht FROM rule_rates WHERE item = 'leak_check' AND branch = 'IDF') END) AS BIGINT)) AS detail
+    FROM equipment WHERE NOT under_contract AND leak_check_status IN ('overdue', 'never_recorded')
+
+- id: C19
+  speaker: Planificatrice Lyon
+  source: entretiens/07_planificatrice_lyon.md
+  quote: "Il y a deux paires de techniciens avec les mêmes initiales, ça fait des erreurs."
+  quote_en: "There are two pairs of technicians with the same initials, which causes mistakes."
+  metric: "Initiales partagées par plusieurs techniciens en poste à Lyon"
+  unit: "paires"
+  claim_value: 2
+  tolerance: 0
+  sql: |
+    SELECT count(DISTINCT initials) AS value,
+           format('Initiales en double : {} ; {} bons de Lyon restent impossibles à attribuer sans correction humaine',
+                  string_agg(DISTINCT initials, ', '), (SELECT count(*) FROM interventions WHERE branch = 'LYON' AND technician_match = 'ambiguous')) AS detail
+    FROM employees WHERE branch = 'LYON' AND active AND is_field_tech AND initials_shared_on_site
+
+- id: C20
+  speaker: Planificatrice Lyon
+  source: entretiens/07_planificatrice_lyon.md
+  quote: "On facture parfois le déplacement à des clients Confort et ils râlent."
+  quote_en: "We sometimes bill the call-out fee to Confort customers and they complain."
+  metric: "Interventions Lyon facturées alors que le contrat en vigueur couvrait tout (règles des contrats)"
+  unit: "interventions"
+  expect: positive
+  sql: |
+    SELECT count(*) AS value,
+           format('{} interventions Lyon facturées alors que couvertes ({} € HT) ; Paris : {}', count(*), CAST(round(sum(invoiced_ht)) AS BIGINT),
+                  (SELECT count(*) FROM interventions WHERE branch = 'IDF' AND billing_status = 'invoiced_but_covered')) AS detail
+    FROM interventions WHERE branch = 'LYON' AND billing_status = 'invoiced_but_covered'
+
+- id: C21
+  speaker: DAF (note trésorerie)
+  source: documents/note_daf_tresorerie_2026-10.md
+  quote: "Lyon nous coûte du temps : les factures partent avec deux à trois semaines de retard."
+  quote_en: "Lyon invoices go out two to three weeks late."
+  metric: "Délai médian entre l'intervention et la facture, Lyon"
+  unit: "jours"
+  claim_value: 17.5
+  tolerance: 5
+  sql: |
+    SELECT median(days_to_invoice) FILTER (WHERE branch = 'LYON') AS value,
+           format('Lyon : {} j (médiane) ; Paris appli : {} j ; Paris papier : {} j ; saisie des bons Lyon : {} j après l''intervention (médiane)',
+                  median(days_to_invoice) FILTER (WHERE branch = 'LYON'), median(days_to_invoice) FILTER (WHERE source_system = 'idf_app'),
+                  median(days_to_invoice) FILTER (WHERE source_system = 'idf_paper'),
+                  (SELECT median(keying_delay_days) FROM interventions WHERE branch = 'LYON')) AS detail
+    FROM interventions WHERE days_to_invoice IS NOT NULL
+
+- id: C22
+  speaker: Directeur des opérations (note déploiement appli)
+  source: documents/deploiement_app_terrain_2025-10.md
+  quote: "La facturation part à J+2 au lieu d'environ J+15."
+  quote_en: "Invoicing goes out at D+2 instead of around D+15."
+  metric: "Délai médian intervention → facture, Paris avec l'appli"
+  unit: "jours"
+  claim_value: 2
+  tolerance: 2
+  sql: |
+    SELECT median(days_to_invoice) FILTER (WHERE source_system = 'idf_app') AS value,
+           format('Paris appli : {} j ; Paris papier : {} j', median(days_to_invoice) FILTER (WHERE source_system = 'idf_app'),
+                  median(days_to_invoice) FILTER (WHERE source_system = 'idf_paper')) AS detail
+    FROM interventions WHERE days_to_invoice IS NOT NULL
+
+- id: C23
+  speaker: Directeur d'agence Lyon
+  source: entretiens/15_directeur_agence_lyon.md
+  quote: "Lyon est plus rentable que Paris à effectif égal."
+  quote_en: "Lyon is more profitable than Paris for the same headcount."
+  metric: "CA facturé sur 12 mois par technicien en poste, Lyon / Paris (pas de coûts par agence : la rentabilité elle-même n'est pas mesurable)"
+  unit: "ratio"
+  sql: |
+    WITH rev AS (SELECT branch, sum(amount_ht) AS ca FROM invoices WHERE invoiced_on > DATE '{as_of}' - INTERVAL 365 DAY GROUP BY 1),
+         techs AS (SELECT branch, count(*) AS n FROM employees WHERE active AND is_field_tech GROUP BY 1)
+    SELECT round((max(ca / n) FILTER (WHERE branch = 'LYON')) / (max(ca / n) FILTER (WHERE branch = 'IDF')), 2) AS value,
+           format('CA 12 mois par technicien : Lyon {} € HT, Paris {} € HT', CAST(round(max(ca / n) FILTER (WHERE branch = 'LYON')) AS BIGINT),
+                  CAST(round(max(ca / n) FILTER (WHERE branch = 'IDF')) AS BIGINT)) AS detail
+    FROM rev JOIN techs USING (branch)
+
+- id: C24
+  speaker: Directeur d'agence Lyon
+  source: entretiens/15_directeur_agence_lyon.md
+  quote: "Il faut que Paris arrête de créer des doublons de nos clients dans son CRM."
+  quote_en: "Paris should stop creating duplicates of our customers in its CRM."
+  metric: "Clients de Lyon qui ont aussi un compte dans Sellsy (Paris)"
+  unit: "clients"
+  expect: positive
+  sql: |
+    SELECT count(*) AS value, format('{} clients présents dans EBP et dans Sellsy', count(*)) AS detail
+    FROM clients WHERE duplicate_kind = 'cross_branch_duplicate'
+
+- id: C25
+  speaker: Directeur des opérations / Technicien senior IDF
+  source: entretiens/08_technicien_senior_idf.md
+  quote: "Le kit, c'est des thermostats et des joints. Les pannes d'aujourd'hui, c'est des cartes et des ventilateurs EC."
+  quote_en: "The kit is thermostats and gaskets. Today's breakdowns are circuit boards and EC fans."
+  metric: "Part des pièces posées sur 12 mois qui font partie du kit véhicule 2019"
+  unit: "%"
+  sql: |
+    SELECT round(100.0 * count(*) FILTER (WHERE k.part_ref IS NOT NULL) / count(*), 1) AS value,
+           format('{} poses sur 12 mois, dont {} avec une référence du kit 2019 ; {} retours dus à une pièce à commander sur la même période',
+                  count(*), count(*) FILTER (WHERE k.part_ref IS NOT NULL),
+                  (SELECT count(*) FROM interventions WHERE outcome = 'piece_a_commander' AND visit_date > DATE '{as_of}' - INTERVAL 365 DAY)) AS detail
+    FROM part_usage pu JOIN interventions i USING (intervention_id) LEFT JOIN rule_van_kit k ON k.part_ref = pu.part_ref
+    WHERE pu.installed AND i.visit_date > DATE '{as_of}' - INTERVAL 365 DAY
+
+- id: C26
+  speaker: Chargée de clientèle SAV
+  source: entretiens/05_charge_clientele_sav.md
+  quote: "Les clients Premium sont censés passer par le portail, ils appellent quand même."
+  quote_en: "Premium customers are supposed to use the portal, they still call anyway."
+  metric: "Appels SAV de clients ayant un contrat Premium en vigueur (12 derniers mois)"
+  unit: "appels"
+  expect: positive
+  sql: |
+    SELECT count(*) AS value,
+           format('{} appels SAV de clients Premium sur 12 mois, contre {} demandes passées par le portail', count(*),
+                  (SELECT count(*) FROM interventions WHERE channel = 'portail' AND visit_date > DATE '{as_of}' - INTERVAL 365 DAY)) AS detail
+    FROM calls c WHERE c.queue LIKE 'SAV%' AND c.called_at > DATE '{as_of}' - INTERVAL 365 DAY
+      AND c.master_id IN (SELECT master_id FROM contracts WHERE tier = 'Premium' AND active_now)
