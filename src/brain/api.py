@@ -330,6 +330,12 @@ class Brain:
         lookup.set_brain(self)  # ce Brain-ci : pas de 2e connexion DuckDB dans le process
         return lookup.find_client(extraction)
 
+    def find_machine(self, master_id, machine_text):
+        """Van app (#5) : retrouve la machine décrite dans le parc du client. Voir brain.lookup.find_machine."""
+        from . import lookup
+        lookup.set_brain(self)
+        return lookup.find_machine(master_id, machine_text)
+
     def search(self, text: str, limit: int = 8) -> dict:
         t = str(text).strip()
         out: dict[str, list] = {}

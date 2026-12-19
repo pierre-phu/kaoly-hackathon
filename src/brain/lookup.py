@@ -32,9 +32,9 @@ from rapidfuzz import fuzz
 
 from van.models import Candidate, ClientMatch, Extraction, MachineMatch
 
-from .resolve import norm
+from .resolve import norm, parse_equipment_text
 
-__all__ = ["find_client", "find_machine", "get_brain", "set_brain", "ACCEPT_CLIENT"]
+__all__ = ["find_client", "find_machine", "get_brain", "set_brain", "ACCEPT_CLIENT", "ACCEPT_MACHINE"]
 
 ACCEPT_CLIENT = 0.75
 """En dessous, `master_id` reste None et l'intake pose la question « êtes-vous déjà client ? » (#6)."""
@@ -51,12 +51,12 @@ _brain = None
 
 def set_brain(brain) -> None:
     """Réutilise le `Brain` déjà ouvert par l'application (à appeler une fois au démarrage)."""
-    global _brain, _accounts_cache
+    global _brain, _accounts_cache, _brands_cache
     with _lock:
         if brain is _brain:
             return
         _brain = brain
-        _accounts_cache = None
+        _accounts_cache = _brands_cache = None
 
 
 def get_brain():
@@ -287,6 +287,137 @@ def find_client(extraction: Extraction) -> ClientMatch:
 # ---------------------------------------------------------------------------------------------------------------------
 # #5 find_machine
 # ---------------------------------------------------------------------------------------------------------------------
+ACCEPT_MACHINE = 0.5
+"""En dessous, `equipment_id` reste None : la machine est « incertaine », le technicien la confirmera sur place."""
+_WEIGHTS = {"type": 0.45, "brand": 0.3, "location": 0.25}
+
+
+def _compact(s) -> str:
+    return re.sub(r"[^a-z0-9]", "", norm(s))
+
+
+_brands_cache: tuple[object, list[tuple[str, str]]] | None = None
+
+
+def _brands() -> list[tuple[str, str]]:
+    """(clé normalisée, marque) de toutes les marques du parc, pour reconnaître une marque citée même absente chez le client."""
+    global _brands_cache
+    with _lock:
+        b = get_brain()
+        run = (b.q1("SELECT max(run_id) AS r FROM _brain_runs") or {}).get("r")
+        if not _brands_cache or _brands_cache[0] != run:
+            rows = b.q("SELECT DISTINCT brand FROM equipment WHERE brand IS NOT NULL")
+            _brands_cache = (run, [(norm(r["brand"]), r["brand"]) for r in rows if len(norm(r["brand"])) >= 4])
+        return _brands_cache[1]
+
+
+# Mots courants trop proches d'une marque : « machine à glace » n'est pas « Glacéo », « armoire inox » n'est pas « Inoxa »
+_NOT_BRANDS = {"glace", "glaces", "glacon", "glacons", "glacier", "inox", "calda", "chaud", "frigo", "frigos", "polar", "polaire"}
+
+
+def _brand_in_text(text_key: str) -> str | None:
+    """La marque citée, fautes tolérées (« glaceo », « frigonor », « thermalin »)."""
+    words = [w for w in text_key.split() if w not in _NOT_BRANDS]
+    best, best_score = None, 0.0
+    for key, brand in _brands():
+        for w in words:
+            score = fuzz.ratio(w, key) if len(w) >= 4 else 0
+            if score >= 85 and score > best_score:
+                best, best_score = brand, score
+    return best
+
+
+def _machine_label(r: dict) -> str:
+    parts = [r["equipment_type"], " ".join(x for x in (r["brand"], r["model"]) if x)]
+    return " ".join(p for p in parts if p) + (f", {r['location']}" if r.get("location") else "")
+
+
 def find_machine(master_id: str, machine_text: str | None) -> MachineMatch:
-    """Retrouve la machine décrite dans le parc du client (type, marque, modèle). Ticket #5 : pas encore livré."""
-    raise NotImplementedError("find_machine arrive avec le ticket #5")
+    """Retrouve la machine décrite dans le parc du client (type, marque, modèle). Un seul candidat -> on le prend.
+
+    Les règles du brain qui rattachent les descriptions libres des bons de Lyon (`resolve.parse_equipment_text` : type et
+    emplacement) sont reprises telles quelles, avec en plus la marque et le modèle cités dans le mail :
+      id / serial / model   numéro EQ-, numéro de série ou référence du modèle cités : sans ambiguïté
+      type, marque, emplacement   le parc est filtré critère par critère ; un critère cité qui ne correspond à aucune
+                                  machine du parc est une contradiction (pas un filtre) et baisse la confiance
+    Plusieurs machines restent possibles -> equipment_id None, method « incertaine », candidats classés.
+    """
+    if not master_id:
+        return MachineMatch(equipment_id=None, confidence=0.0, method="no_client")
+    park = get_brain().q("""SELECT equipment_id, equipment_type, brand, model, serial_number, location
+                            FROM equipment WHERE master_id = ? ORDER BY equipment_id""", [master_id])
+    if not park:
+        return MachineMatch(equipment_id=None, confidence=0.0, method="no_equipment")
+
+    def cand(r, score, method):
+        return Candidate(id=r["equipment_id"], label=_machine_label(r), score=round(score, 3), method=method)
+
+    text = machine_text or ""
+    key, compact = norm(text), _compact(text)
+    if not key:
+        if len(park) == 1:
+            return MachineMatch(equipment_id=park[0]["equipment_id"], confidence=0.6, method="only_machine",
+                                candidates=[cand(park[0], 0.6, "only_machine")])
+        return MachineMatch(equipment_id=None, confidence=round(1 / len(park), 3), method="incertaine",
+                            candidates=[cand(r, 1 / len(park), "parc") for r in park[:MAX_CANDIDATES]])
+
+    # 1. identifiants exacts
+    for r in park:
+        if r["equipment_id"].lower() in text.lower():
+            return MachineMatch(equipment_id=r["equipment_id"], confidence=1.0, method="id", candidates=[cand(r, 1.0, "id")])
+    for field, method, conf in (("serial_number", "serial", 0.99), ("model", "model", 0.97)):
+        hits = [r for r in park if r[field] and len(_compact(r[field])) >= 5 and _compact(r[field]) in compact]
+        if len(hits) == 1:
+            return MachineMatch(equipment_id=hits[0]["equipment_id"], confidence=conf, method=method,
+                                candidates=[cand(hits[0], conf, method)])
+
+    # 2. type et emplacement (règles du brain), marque
+    etype, loc = parse_equipment_text(text)
+    wanted = {"type": etype, "brand": _brand_in_text(key), "location": loc}
+    field_of = {"type": "equipment_type", "brand": "brand", "location": "location"}
+    mentioned = [k for k, v in wanted.items() if v]
+    if not mentioned:
+        if len(park) == 1:
+            return MachineMatch(equipment_id=park[0]["equipment_id"], confidence=0.5, method="only_machine",
+                                candidates=[cand(park[0], 0.5, "only_machine")])
+        return MachineMatch(equipment_id=None, confidence=round(1 / len(park), 3), method="incertaine",
+                            candidates=[cand(r, 1 / len(park), "parc") for r in park[:MAX_CANDIDATES]])
+
+    def matched(r) -> list[str]:
+        return [k for k in mentioned if r[field_of[k]] == wanted[k]]
+
+    total = sum(_WEIGHTS[k] for k in mentioned)
+    ranked = sorted(park, key=lambda r: (-sum(_WEIGHTS[k] for k in matched(r)), r["equipment_id"]))
+    candidates = [cand(r, sum(_WEIGHTS[k] for k in matched(r)) / total, "+".join(matched(r)) or "parc")
+                  for r in ranked[:MAX_CANDIDATES]]
+
+    pool, used, conflicts = park, [], []
+    for k in ("type", "brand", "location"):
+        if not wanted[k]:
+            continue
+        kept = [r for r in pool if r[field_of[k]] == wanted[k]]
+        if kept:
+            pool, used = kept, used + [k]
+        else:
+            conflicts.append(k)
+
+    if "type" in conflicts:  # « four » chez un client qui n'a pas de four : ne pas prendre une autre machine
+        return MachineMatch(equipment_id=None, confidence=0.0, method="type_absent_du_parc", candidates=candidates)
+    if len(pool) > 1:
+        top = candidates[0].score if candidates else 0.0
+        return MachineMatch(equipment_id=None, confidence=round(min(top, ACCEPT_MACHINE - 0.01), 3), method="incertaine",
+                            candidates=candidates)
+
+    confidence = {1: 0.75, 2: 0.95, 3: 0.98}[len(used)]
+    if used == ["location"]:
+        confidence = 0.6
+    elif used == ["brand"]:
+        confidence = 0.8
+    # un critère cité qui ne colle pas : la marque est un fait (plaque), l'emplacement est souvent écrit approximativement
+    confidence -= sum(0.3 if k == "brand" else 0.15 for k in conflicts)
+    r = pool[0]
+    method = "+".join(used)
+    candidates = [cand(r, confidence, method)] + [c for c in candidates if c.id != r["equipment_id"]][:MAX_CANDIDATES - 1]
+    if confidence < ACCEPT_MACHINE:
+        return MachineMatch(equipment_id=None, confidence=round(confidence, 3), method="incertaine", candidates=candidates)
+    return MachineMatch(equipment_id=r["equipment_id"], confidence=round(confidence, 3), method=method, candidates=candidates)
