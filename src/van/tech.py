@@ -6,7 +6,8 @@
     /tech/api/visits/{id}          le brief d'une visite : client, machine et historique, contrat, pièces probables et où elles sont
     POST /tech/api/visits/{id}/extract   la dictée -> les 4 infos de facturation, ou une question précise sur ce qui manque
     GET  /tech/api/visits/{id}/parts     les pièces proposées pour compléter le récapitulatif
-    POST /tech/api/visits/{id}/validate  le technicien valide les 4 infos : Report.validated_at, puis billing.bill_and_send
+    POST /tech/api/visits/{id}/validate  le technicien valide les 4 infos : Report.validated_at, billing.bill_and_send, puis
+                                         l'événement `intervention_report` dans le brain (#17)
 
 Tout vient du brain (`Brain.technician_day`, `Brain.intervention`) et de l'état partagé de Pierre (`runtime.store` :
 tickets et affectations), lu sans jamais le modifier. `src/van/server.py` inclut `router` en une ligne.
@@ -622,6 +623,25 @@ def _invoice_view(invoice: Invoice | None, fake: bool, error: str | None) -> dic
                      + (f", envoyée à {invoice.to_email}." if sent else (f" ({invoice.error})." if invoice.error else ", calculée.")))}
 
 
+# Champs de la visite planifiée (#8) à reporter : le brain ne garde que le dernier événement d'une visite, en entier
+CARRY_OVER = ("visit_start", "slot", "requested_at", "dispatch_note", "expected_part")
+
+
+def write_brain_event(b, report: Report, brief: dict) -> dict:
+    """#17 : la visite terminée entre dans le brain (Brain.add_event, docs/brain.md) ; stock, facturation attendue et
+    indicateurs suivent au rafraîchissement. Rend l'état de la visite relu dans le brain."""
+    event = report.to_brain_event()
+    planned = brief["intervention"]
+    for k in CARRY_OVER:
+        if event.get(k) is None and planned.get(k) is not None:
+            event[k] = planned[k]
+    event["ts"] = report.validated_at.isoformat(timespec="seconds") if report.validated_at else None
+    b.add_event(event)
+    row = b.q1("SELECT status, outcome FROM interventions WHERE intervention_id = ?", [report.intervention_id]) or {}
+    return {"saved": True, "status": row.get("status"), "status_label": _label(STATUSES, row.get("status")),
+            "url": f"/interventions/{report.intervention_id}"}
+
+
 def build_report(brief: dict, view: dict, ticket: Ticket, a, ctx: Ctx, body: ValidateIn) -> Report:
     """Le compte rendu validé, revérifié contre le brain (parc, catalogue). Lève 422 si une info est fausse."""
     from .runtime import now
@@ -737,7 +757,11 @@ def validate(intervention_id: str, body: ValidateIn = Body(...), b=Depends(get_b
             raise HTTPException(409, "Cette visite est déjà terminée dans le brain")
         report = build_report(brief, view, ticket, a, ctx, body)
         invoice, fake, error = bill(report, ticket, b)
-        result = {"report": report.model_dump(mode="json"), "invoice": invoice.model_dump(mode="json") if invoice else None,
+        try:
+            brain_state = write_brain_event(b, report, brief)
+        except Exception as e:  # la validation et la facture restent acquises ; l'écran signale l'échec
+            brain_state = {"saved": False, "error": f"{type(e).__name__}: {e}"}
+        result = {"brain": brain_state, "report": report.model_dump(mode="json"), "invoice": invoice.model_dump(mode="json") if invoice else None,
                   "billing_fake": fake, "billing_error": error, "invoice_view": _invoice_view(invoice, fake, error),
                   "summary": {"machine": next((m["label"] for m in ctx.park if m["equipment_id"] == report.equipment_id), None),
                               "onsite": _duration(report.onsite_min), "outcome": _label(OUTCOMES, report.outcome),

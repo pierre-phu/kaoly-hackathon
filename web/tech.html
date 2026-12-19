@@ -444,7 +444,9 @@ async function renderDone(id) {
       ${inv.lines && inv.lines.length ? `<ul class="plain small">${inv.lines.map(l =>
         `<li>${esc(l.label)} : <b>${l.covered ? 'couvert par le contrat' : esc(l.total_ht) + ' HT'}</b></li>`).join('')}</ul>` : ''}
     </div>
-    <div id="brainstate"></div>`;
+    <div class="card"><h2>Brain de Brévane</h2><p style="margin:0">${val.brain && val.brain.saved
+      ? `Visite enregistrée : ${esc((val.brain.status_label || 'terminée').toLowerCase())}. Le stock et l'historique de la machine sont à jour.`
+      : `Visite pas encore enregistrée dans le brain${val.brain && val.brain.error ? ' (' + esc(val.brain.error) + ')' : ''}.`}</p></div>`;
   setCta('<a class="btn" href="#">Retour à ma journée</a>');
 }
 

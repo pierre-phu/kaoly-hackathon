@@ -298,3 +298,37 @@ def test_validation_sans_billing_dans_main(client, monkeypatch):
     assert r["billing_fake"] and r["invoice"]["lines"] == [] and r["invoice_view"]["state"] == "pending"
     v = client.get(f"/tech/api/visits/{DEMO_VISIT}").json()
     assert v["done"] and v["validated"]["summary"]["parts"] == []
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# #17 : la visite validée est écrite dans le brain (en dernier : ce test modifie le brain de test)
+# --------------------------------------------------------------------------------------------------------------------
+
+
+def test_visite_enregistree_dans_le_brain(client, env, monkeypatch):
+    from brain import server as brain_server
+
+    from van import tech
+
+    monkeypatch.setattr(tech, "REPORTS", {})
+    b = env["brain"]
+    before = b.intervention(DEMO_VISIT)["intervention"]
+    assert before["status"] == "planifiee"
+
+    r = _validate(client, GOOD).json()
+    assert r["brain"] == {"saved": True, "status": "terminee", "status_label": "Terminée", "url": f"/interventions/{DEMO_VISIT}"}
+
+    # visible sur /interventions/{id}, l'endpoint du brain
+    monkeypatch.setitem(brain_server.STATE, "brain", b)
+    i = TestClient(brain_server.app).get(f"/interventions/{DEMO_VISIT}").json()["intervention"]
+    assert i["status"] == "terminee" and i["outcome"] == "resolu" and i["onsite_min"] == 45
+    assert i["equipment_id"] == DEMO_MACHINE and i["master_id"] == DEMO_CLIENT and i["technician_id"] == DEMO_TECH
+    assert i["report_text"] == GOOD["report_text"] and i["report_medium"] == "dictee"
+    assert "POMPE-GLA-100" in (i["parts_installed"] or [])
+    # ce que la visite planifiée (#8) savait n'est pas perdu
+    assert i["visit_start"] == before["visit_start"] and i["slot"] == before["slot"] and i["dispatch_note"] == before["dispatch_note"]
+    # l'écran suit : visite terminée dans la journée, plus de compte rendu possible
+    day = client.get(f"/tech/api/day/{DEMO_TECH}").json()
+    assert next(v for v in day["visits"] if v["intervention_id"] == DEMO_VISIT)["done"]
+    monkeypatch.setattr(tech, "REPORTS", {})
+    assert _validate(client, GOOD).status_code == 409  # même après un redémarrage : le brain dit « terminée »
