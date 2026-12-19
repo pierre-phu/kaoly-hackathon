@@ -105,23 +105,11 @@ Refresh times measured on a laptop:
 
 ## Deploy (our Railway setup, see docs/deploy.md)
 
-The current container serves the Streamlit app only. Two ways to use the brain:
+The container serves the van app (`van.server`, see `deploy/start.sh`), which embeds the brain in its own process
+(`van.runtime.start_brain`). To expose the brain on its own, run it as a separate HTTP API (second service, same repo): start
+command `uv run brain serve` (listens on `0.0.0.0:$PORT`, CORS open, health check `/health`).
 
-1. **Inside the Streamlit app** (no infra change): create it once per process.
-   ```python
-   import streamlit as st
-   from brain import Brain
-
-   @st.cache_resource
-   def get_brain():
-       b = Brain()        # builds or refreshes brain_store/ (~10 s the first time)
-       b.start_watch()    # picks up file changes
-       return b
-   ```
-2. **As a separate HTTP API** (second service, same repo): start command `uv run brain serve` (listens on `0.0.0.0:$PORT`, CORS open).
-   Careful: `railway.json` sets the health check to `/_stcore/health` (Streamlit); the API service needs `/health` instead.
-
-The two ways do not share writes: each process has its own database and its own `brain_live/`.
+Two processes do not share writes: each has its own database and its own `brain_live/`.
 
 - `brain_store/` is not committed. The server builds it at startup (~10 s, longer on a small CPU), then opens the port. Hit `/status` once before the demo.
 - **One worker only**: DuckDB allows a single writing process, so do not run several uvicorn or gunicorn workers.

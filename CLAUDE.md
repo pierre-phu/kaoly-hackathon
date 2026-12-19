@@ -30,7 +30,7 @@ Never ship localhost-only apps, hardcoded fake Brévane outputs, or dead buttons
 | `analyses/` | Our analysis scripts (`analyses/brevane.py` → `reports/brevane_opportunities.json`, rebuilt at deploy) |
 | `src/brain/` | Company brain for agents (`uv run brain …`), not shown in the app · generated `brain_store/`, `brain_live/` git-ignored |
 | `src/hackkit/` | Our toolkit: `load.py` (any CSV/JSONL), `profile.py`, `scan.py`, `roi.py`, `data.py` (repo root + Brévane tables), `ai/llm.py` (Claude wrapper), `desk/mailbox.py` (Gmail inbox) |
-| `app/` | Streamlit app deployed on Railway (`app/demo.py`) |
+| `src/van/` | The product deployed on Railway: FastAPI service (`van.server`), pages `/` (live feed, dispatcher), `/qr`, `/tech/{id}` (technician phone, `web/tech.html`), `/replay` |
 | `examples/`, `scripts/`, `templates/` | Official kit: loader example, `check_submission.py`, README + chart templates |
 | `work/`, `reports/` | Generated, git-ignored |
 
