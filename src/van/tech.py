@@ -5,6 +5,8 @@
     /tech/api/day/{technician_id}  la journée du technicien (visites du brain, dont celles insérées par l'affectation #8)
     /tech/api/visits/{id}          le brief d'une visite : client, machine et historique, contrat, pièces probables et où elles sont
     POST /tech/api/visits/{id}/extract   la dictée -> les 4 infos de facturation, ou une question précise sur ce qui manque
+    GET  /tech/api/visits/{id}/parts     les pièces proposées pour compléter le récapitulatif
+    POST /tech/api/visits/{id}/validate  le technicien valide les 4 infos : Report.validated_at, puis billing.bill_and_send
 
 Tout vient du brain (`Brain.technician_day`, `Brain.intervention`) et de l'état partagé de Pierre (`runtime.store` :
 tickets et affectations), lu sans jamais le modifier. `src/van/server.py` inclut `router` en une ligne.
@@ -12,7 +14,9 @@ tickets et affectations), lu sans jamais le modifier. `src/van/server.py` inclut
 
 from __future__ import annotations
 
+import inspect
 import re
+import threading
 import unicodedata
 from datetime import date
 from pathlib import Path as FilePath
@@ -24,7 +28,7 @@ from pydantic import BaseModel, Field
 
 from hackkit.ai import llm
 
-from .models import SIMULATED_TODAY, Outcome, PartOrigin
+from .models import SIMULATED_TODAY, Invoice, Outcome, PartLine, PartOrigin, Report, Ticket
 
 router = APIRouter()
 
@@ -558,7 +562,87 @@ def _visit_ctx(b, store, intervention_id: str):
     if ticket is None or a is None:
         raise HTTPException(409, "Compte rendu possible seulement pour une visite affectée depuis un mail (ticket)")
     view = build_brief(b, brief, ticket, a)
-    return view, ticket, a, Ctx(b, view, brief["intervention"].get("branch") or ticket.branch)
+    return brief, view, ticket, a, Ctx(b, view, brief["intervention"].get("branch") or ticket.branch)
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Validation par le technicien (#14)
+# --------------------------------------------------------------------------------------------------------------------
+
+
+class ValidateIn(BaseModel):
+    """Les 4 infos telles que le technicien les valide sur le récapitulatif."""
+
+    equipment_id: str | None = None
+    onsite_min: int = Field(ge=1, le=12 * 60)
+    parts: list[PartIn] = Field(default_factory=list)
+    outcome: Outcome
+    report_text: str = ""
+    transcript: str | None = None
+
+
+REPORTS: dict[str, dict] = {}  # comptes rendus validés depuis le démarrage, par intervention_id
+_validate_lock = threading.Lock()  # un double tap ne facture pas deux fois
+
+
+def fake_bill_and_send(report: Report, ticket: Ticket) -> Invoice:
+    """Remplaçant de `billing.bill_and_send` tant que billing.py n'est pas dans main : aucune ligne, aucun montant inventé."""
+    return Invoice(invoice_id=f"VAN-FA-{report.intervention_id.rsplit('-', 1)[-1]}", intervention_id=report.intervention_id,
+                   ticket_id=ticket.ticket_id, master_id=ticket.master_id, contract_id=ticket.contract_id, lines=[],
+                   total_ht=0, vat=0, total_ttc=0, to_email=ticket.from_email, status="draft",
+                   error="Module de facturation pas encore branché")
+
+
+def bill(report: Report, ticket: Ticket, b) -> tuple[Invoice | None, bool, str | None]:
+    """(facture, facturation factice ?, erreur). Le point de jonction convenu : billing.bill_and_send(report, ticket)."""
+    try:
+        from .billing import bill_and_send
+    except ModuleNotFoundError as e:
+        if e.name != "van.billing":
+            raise
+        return fake_bill_and_send(report, ticket), True, None
+    try:
+        if "brain" in inspect.signature(bill_and_send).parameters:  # le brain du process : jamais une 2e base DuckDB
+            return bill_and_send(report, ticket, brain=b), False, None
+        return bill_and_send(report, ticket), False, None
+    except Exception as e:  # la visite reste validée ; la facture est à reprendre
+        return None, False, f"{type(e).__name__}: {e}"
+
+
+def _invoice_view(invoice: Invoice | None, fake: bool, error: str | None) -> dict:
+    if fake:
+        return {"state": "pending", "text": "La facture sera calculée par le module de facturation (pas encore branché)."}
+    if invoice is None or error:
+        return {"state": "error", "text": f"Facture non calculée : {error}"}
+    sent = invoice.status == "sent"
+    return {"state": invoice.status, "invoice_id": invoice.invoice_id, "total_ttc": _eur(invoice.total_ttc),
+            "total_ht": _eur(invoice.total_ht), "lines": [{"label": l.label, "total_ht": _eur(l.total_ht),
+                                                           "covered": l.covered_by_contract} for l in invoice.lines],
+            "text": (f"Facture {invoice.invoice_id} : {_eur(invoice.total_ttc)} TTC"
+                     + (f", envoyée à {invoice.to_email}." if sent else (f" ({invoice.error})." if invoice.error else ", calculée.")))}
+
+
+def build_report(brief: dict, view: dict, ticket: Ticket, a, ctx: Ctx, body: ValidateIn) -> Report:
+    """Le compte rendu validé, revérifié contre le brain (parc, catalogue). Lève 422 si une info est fausse."""
+    from .runtime import now
+
+    if ctx.park_ids and body.equipment_id not in ctx.park_ids:
+        raise HTTPException(422, "Choisissez la machine dans le parc du client")
+    parts = []
+    for p in body.parts:
+        info = ctx.part(p.part_ref)
+        if info is None:
+            raise HTTPException(422, f"Référence inconnue du catalogue : {p.part_ref}")
+        parts.append(PartLine(part_ref=info["part_ref"], qty=p.qty, origin=p.origin or _origin(ctx.by_ref.get(info["part_ref"]))))
+    i = brief["intervention"]
+    return Report(
+        intervention_id=i["intervention_id"], ticket_id=ticket.ticket_id, technician_id=a.technician_id,
+        client_id=ticket.master_id, client_name=view["client"]["name"], branch=ticket.branch,
+        visit_type=i.get("visit_type") if i.get("visit_type") in VISIT_TYPES else "depannage",
+        priority=ticket.priority, symptom=ticket.symptom or i.get("symptom"), equipment_id=body.equipment_id,
+        visit_date=a.visit_date, onsite_min=body.onsite_min, parts=parts, outcome=body.outcome,
+        report_text=body.report_text.strip(), transcript=(body.transcript or "").strip() or None, validated_at=now(),
+    )
 
 
 def _summary(v: dict, store) -> dict:
@@ -569,7 +653,7 @@ def _summary(v: dict, store) -> dict:
             "client_name": c.get("name") or i.get("client_name"), "address": c.get("address"), "city": c.get("city"),
             "machine": _machine_label(e), "visit_type": _label(VISIT_TYPES, i.get("visit_type")), "priority": i.get("priority"),
             "priority_label": _label(PRIORITIES, i.get("priority")), "status_label": _label(STATUSES, i.get("status")),
-            "done": i.get("status") == "terminee", "is_new": a is not None, "ticket_id": ticket.ticket_id if ticket else None}
+            "done": i.get("status") == "terminee" or i["intervention_id"] in REPORTS, "is_new": a is not None, "ticket_id": ticket.ticket_id if ticket else None}
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -614,7 +698,10 @@ def visit_brief(intervention_id: str, b=Depends(get_brain), store=Depends(get_st
     if brief is None:
         raise HTTPException(404, "Visite inconnue du brain")
     ticket, a = store.by_intervention(intervention_id)
-    return build_brief(b, brief, ticket, a)
+    view = build_brief(b, brief, ticket, a)
+    view["validated"] = REPORTS.get(intervention_id)
+    view["done"] = view["done"] or view["validated"] is not None
+    return view
 
 
 @router.post("/tech/api/visits/{intervention_id}/extract")
@@ -623,9 +710,40 @@ def extract(intervention_id: str, body: ExtractIn = Body(...), b=Depends(get_bra
     text = body.transcript.strip()
     if not text:
         raise HTTPException(422, "Dictez ou écrivez d'abord votre compte rendu")
-    _, _, _, ctx = _visit_ctx(b, store, intervention_id)
+    *_, ctx = _visit_ctx(b, store, intervention_id)
     read, mode, notice = read_transcript(text, ctx)
     return {"mode": mode, "notice": notice, **finalize(read, ctx, body.known)}
+
+
+@router.get("/tech/api/visits/{intervention_id}/parts")
+def part_choices(intervention_id: str, equipment_id: str | None = None, b=Depends(get_brain), store=Depends(get_store)) -> list[dict]:
+    """Les pièces à proposer : celles de la marque de la machine et les universelles, les probables et le camion d'abord."""
+    *_, ctx = _visit_ctx(b, store, intervention_id)
+    brand = ctx.machine_brand(equipment_id or ctx.default_equipment)
+    rows = [p for p in ctx.catalogue if p.get("brand") in (brand, None)] if brand else ctx.catalogue
+    rows = sorted(rows, key=lambda p: (p["part_ref"] not in ctx.preferred, -(p.get("in_van") or 0), p.get("label") or ""))
+    return [{"part_ref": p["part_ref"], "label": p.get("label"), "in_van": int(p.get("in_van") or 0),
+             "depot": int(p.get("depot") or 0), "probable": p["part_ref"] in ctx.preferred, "origin": _origin(p)} for p in rows]
+
+
+@router.post("/tech/api/visits/{intervention_id}/validate")
+def validate(intervention_id: str, body: ValidateIn = Body(...), b=Depends(get_brain), store=Depends(get_store)) -> dict:
+    """Le geste du technicien : le compte rendu est validé (validated_at), puis la facture part (billing.bill_and_send)."""
+    with _validate_lock:
+        if intervention_id in REPORTS:
+            raise HTTPException(409, "Ce compte rendu est déjà validé")
+        brief, view, ticket, a, ctx = _visit_ctx(b, store, intervention_id)
+        if view["done"]:
+            raise HTTPException(409, "Cette visite est déjà terminée dans le brain")
+        report = build_report(brief, view, ticket, a, ctx, body)
+        invoice, fake, error = bill(report, ticket, b)
+        result = {"report": report.model_dump(mode="json"), "invoice": invoice.model_dump(mode="json") if invoice else None,
+                  "billing_fake": fake, "billing_error": error, "invoice_view": _invoice_view(invoice, fake, error),
+                  "summary": {"machine": next((m["label"] for m in ctx.park if m["equipment_id"] == report.equipment_id), None),
+                              "onsite": _duration(report.onsite_min), "outcome": _label(OUTCOMES, report.outcome),
+                              "parts": [_part_view(ctx, PartIn(**p.model_dump())) for p in report.parts]}}
+        REPORTS[intervention_id] = result
+        return result
 
 
 def _page() -> HTMLResponse:

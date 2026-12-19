@@ -220,3 +220,81 @@ def test_claude_en_panne_lecture_simple(client, monkeypatch):
 def test_extraction_refusee(client):
     assert _extract(client, "   ").status_code == 422
     assert _extract(client, "réparé", visit="PLAN-2026-0062").status_code == 409  # pas de ticket : pas de facture
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# #14 : le technicien valide les 4 infos ; la validation remplit validated_at et appelle billing.bill_and_send
+# --------------------------------------------------------------------------------------------------------------------
+
+GOOD = {"equipment_id": DEMO_MACHINE, "onsite_min": 45, "outcome": "resolu", "report_text": "Pompe de vidange remplacée, essais OK.",
+        "parts": [{"part_ref": "pompe-gla-100", "qty": 1}], "transcript": "pompe changée 45 minutes réparé"}
+
+
+def _validate(client, body, visit=DEMO_VISIT):
+    return client.post(f"/tech/api/visits/{visit}/validate", json=body)
+
+
+def test_validation_refuse_les_infos_fausses(client):
+    assert _validate(client, {**GOOD, "equipment_id": "EQ-205646"}).status_code == 422  # pas dans le parc du client
+    assert "INVENTEE-1" in _validate(client, {**GOOD, "parts": [{"part_ref": "INVENTEE-1"}]}).json()["detail"]
+    assert _validate(client, {**GOOD, "onsite_min": 0}).status_code == 422
+    assert _validate(client, {**GOOD, "outcome": "client_absent"}).status_code == 422  # hors Outcome
+    assert _validate(client, GOOD, visit="PLAN-2026-0062").status_code == 409
+
+
+def test_validation_appelle_la_facturation(client, env, monkeypatch):
+    import sys
+    import types
+
+    from van import tech
+    from van.models import Invoice, InvoiceLine
+
+    seen = {}
+
+    def bill_and_send(report, ticket, brain=None):
+        seen.update(report=report, ticket=ticket, brain=brain)
+        line = InvoiceLine(kind="travel", label="Déplacement", qty=1, unit_price_ht=79, total_ht=79)
+        return Invoice(invoice_id="VAN-FA-0001", intervention_id=report.intervention_id, master_id=ticket.master_id, lines=[line],
+                       total_ht=79, vat=15.8, total_ttc=94.8, to_email=ticket.from_email, status="sent")
+
+    monkeypatch.setitem(sys.modules, "van.billing", types.SimpleNamespace(bill_and_send=bill_and_send))
+    monkeypatch.setattr(tech, "REPORTS", {})
+    monkeypatch.setattr(tech, "write_brain_event", lambda b, report, brief: None, raising=False)  # #17 testé à part
+    r = _validate(client, GOOD).json()
+    rep = seen["report"]
+    assert rep.validated_at is not None and rep.validated_at.date().isoformat() == "2026-12-01"
+    assert rep.intervention_id == DEMO_VISIT and rep.ticket_id == "TK-0001" and rep.client_id == DEMO_CLIENT
+    assert rep.technician_id == DEMO_TECH and rep.equipment_id == DEMO_MACHINE and rep.onsite_min == 45
+    assert [(p.part_ref, p.origin) for p in rep.parts] == [("POMPE-GLA-100", "magasin")]
+    assert seen["ticket"].ticket_id == "TK-0001" and seen["brain"] is env["brain"]  # le brain du process, pas un 2e
+    assert r["invoice"]["total_ttc"] == 94.8 and r["invoice_view"]["text"].startswith("Facture VAN-FA-0001 : 94,80 € TTC")
+    assert not r["billing_fake"] and r["summary"]["outcome"] == "Réparé"
+    assert _validate(client, GOOD).status_code == 409  # un double tap ne facture pas deux fois
+
+
+def test_facturation_en_erreur_n_empeche_pas_la_validation(client, monkeypatch):
+    import sys
+    import types
+
+    from van import tech
+
+    def bill_and_send(report, ticket):
+        raise ValueError("règle introuvable")
+
+    monkeypatch.setitem(sys.modules, "van.billing", types.SimpleNamespace(bill_and_send=bill_and_send))
+    monkeypatch.setattr(tech, "REPORTS", {})
+    monkeypatch.setattr(tech, "write_brain_event", lambda b, report, brief: None, raising=False)
+    r = _validate(client, GOOD).json()
+    assert r["invoice"] is None and r["invoice_view"]["state"] == "error" and "règle introuvable" in r["invoice_view"]["text"]
+    assert r["report"]["validated_at"]
+
+
+def test_validation_sans_billing_dans_main(client, monkeypatch):
+    from van import tech
+
+    monkeypatch.setattr(tech, "REPORTS", {})
+    monkeypatch.setattr(tech, "write_brain_event", lambda b, report, brief: None, raising=False)
+    r = _validate(client, {**GOOD, "parts": [], "outcome": "non_resolu"}).json()
+    assert r["billing_fake"] and r["invoice"]["lines"] == [] and r["invoice_view"]["state"] == "pending"
+    v = client.get(f"/tech/api/visits/{DEMO_VISIT}").json()
+    assert v["done"] and v["validated"]["summary"]["parts"] == []
