@@ -6,7 +6,7 @@ builds the ROI report if `analyses/brevane.py` exists, and serves the Streamlit 
 ## Our deployment
 
 - **URL: https://demo-production-629760cc.up.railway.app**
-- Railway project `kaoly-hackathon`, service `demo`, port 8080. The old volume on `/app/work` is no longer needed (delete it in the dashboard).
+- Railway project `kaoly-hackathon`, service `demo`, port 8080. Volume `demo-volume` on `/app/work`: keeps the Claude cache and cost ledger across redeploys.
 - **Not linked to GitHub:** a push does NOT redeploy. Deploy the local folder with the project token in `.env`:
 
   ```bash
@@ -20,6 +20,9 @@ builds the ROI report if `analyses/brevane.py` exists, and serves the Streamlit 
 
 | Variable | Value | Why |
 |---|---|---|
+| `ANTHROPIC_API_KEY` | the key | ticket qualification by Claude |
+| `HACKKIT_BUDGET_USD` | `1.50` | hard cap for the hosted app |
+| `DESK_EMAIL`, `DESK_PASSWORD`, `DESK_REPLY` | as in `.env` | the live inbox (alvea.agent@gmail.com) |
 | `HACKKIT_DATA` | default `data` | Brévane data room |
 | `HACKKIT_DATA_URL` | optional | a .zip/.tar.gz of the data folder, if it is not in the image |
 

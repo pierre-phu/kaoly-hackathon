@@ -17,6 +17,10 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn>=0.30",
     "pyyaml>=6",
+    "anthropic>=2.23.0",
+    "python-dotenv>=1.2.4",
+    "imapclient>=4.3.0",
+    "pydantic>=2.14.4",
 ]
 
 [project.scripts]

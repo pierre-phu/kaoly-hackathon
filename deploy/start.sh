@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
 # Container entrypoint: build the ROI report if there is an analysis script, serve the app.
 # Config comes from the host's environment variables (never from a committed .env):
+#   ANTHROPIC_API_KEY, HACKKIT_BUDGET_USD, DESK_EMAIL/DESK_PASSWORD/DESK_REPLY (live inbox),
 #   HACKKIT_DATA (default: the Brévane data room), HACKKIT_DATA_URL (optional .zip/.tar.gz of the data folder), PORT (set by the host).
 set -euo pipefail
 cd /app
 export PATH="/app/.venv/bin:$PATH"
 DATA="${HACKKIT_DATA:-data}"
-
-# 0. Rehearsal leftovers on the old /app/work volume (Claude cache, cost ledger, desk DB): delete them.
-rm -rf work/llm_cache work/llm_usage.jsonl work/desk.db* work/desk_drop work/desk_qr.png work/erp_import work/demo_video 2>/dev/null || true
 
 # 1. Data: in the image, else downloaded.
 if [ ! -d "$DATA" ] && [ -n "${HACKKIT_DATA_URL:-}" ]; then

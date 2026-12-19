@@ -29,10 +29,13 @@ Never ship localhost-only apps, hardcoded fake Brévane outputs, or dead buttons
 | `docs/00-kaoly-brief.md`, `docs/01…06` | Official brief and rules · `docs/deploy.md`: our Railway deployment |
 | `analyses/` | Our analysis scripts (`analyses/brevane.py` → `reports/brevane_opportunities.json`, rebuilt at deploy) |
 | `src/brain/` | Company brain for agents (`uv run brain …`), not shown in the app · generated `brain_store/`, `brain_live/` git-ignored |
-| `src/hackkit/` | Our toolkit: `load.py` (any CSV/JSONL), `profile.py`, `scan.py`, `roi.py`, `data.py` (repo root + Brévane tables) |
+| `src/hackkit/` | Our toolkit: `load.py` (any CSV/JSONL), `profile.py`, `scan.py`, `roi.py`, `data.py` (repo root + Brévane tables), `ai/llm.py` (Claude wrapper), `desk/mailbox.py` (Gmail inbox) |
 | `app/` | Streamlit app deployed on Railway (`app/demo.py`) |
 | `examples/`, `scripts/`, `templates/` | Official kit: loader example, `check_submission.py`, README + chart templates |
 | `work/`, `reports/` | Generated, git-ignored |
 
-Conventions: `uv run …` for everything Python; **no Claude / LLM API calls in the product** (no API key, no
-`anthropic` dependency: removed on purpose); every number shown in the app must come from `data/`.
+Conventions: `uv run …` for everything Python; Claude calls only through `hackkit.ai.llm` (disk cache, cost
+ledger, hard cap `HACKKIT_BUDGET_USD`; Haiku by default; credit is small: ask before paid batch runs). Claude is
+used to **read and qualify incoming tickets**; decisions (routing, billing) are made in code from `data/` via the
+brain. Live inbox: `hackkit.desk.mailbox` (alvea.agent@gmail.com, IMAP IDLE + SMTP). Every number shown in the
+app must come from `data/`.
