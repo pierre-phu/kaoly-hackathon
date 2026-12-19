@@ -29,8 +29,9 @@ VAN_DIR = Path(os.getenv("VAN_DIR", WORK / "van"))
 def now() -> datetime:
     """Maintenant, transposé au 1er décembre 2026 (sans fuseau, comme les dates du brain).
 
-    `VAN_CLOCK=HH:MM` fige l'heure (répétition, vidéo). Avant 7 h ou après 19 h, on se place à 9 h : la démo a toujours une
-    journée de travail devant elle.
+    `VAN_CLOCK=HH:MM` fige l'heure (répétition, vidéo). Les tournées finissent à 18 h : à partir de 16 h, l'heure réelle
+    est reculée de 7 h (17 h 35 → 10 h 35, 20 h 15 → 13 h 15) pour que la démo ait toujours une journée de travail devant
+    elle, sans saut d'heure pendant le jugement et la finale. Avant 7 h, on se place à 9 h.
     """
     fixed = os.getenv("VAN_CLOCK")
     if fixed:
@@ -38,7 +39,9 @@ def now() -> datetime:
     else:
         t = datetime.now(PARIS)
         h, m = t.hour, t.minute
-        if not 7 <= h < 19:
+        if h >= 16:
+            h -= 7
+        elif h < 7:
             h, m = 9, 0
     return datetime(SIMULATED_TODAY.year, SIMULATED_TODAY.month, SIMULATED_TODAY.day, h, m)
 

@@ -2,6 +2,39 @@
 # Rejouer : uv run python notes/test_mails/run.py [--url http://localhost:8765]
 # `expect` : ce que la chaîne doit produire. `reply` : la réponse du client à « êtes-vous déjà client ? ».
 
+- id: 0-qr-bagel-corner
+  why: "Le mail du QR code, mot pour mot (client de démo depuis le 19/12 : Bagel Corner, contrat Essentiel qui arrive à échéance)."
+  from: ceo.test0@example.com
+  subject: Vitrine réfrigérée en panne
+  body: |
+    Bonjour,
+
+    Notre vitrine réfrigérée Frigonord au comptoir ne refroidit plus depuis ce matin, les produits sont à 12 °C. On a le rush de midi.
+
+    Bagel Corner Gare 44
+    77 cours Lafayette, 75009 Paris
+
+    Merci d'envoyer quelqu'un vite.
+  expect: {master_id: CLI-11885, equipment_id: EQ-126856, priority: P1, contract_tier: Essentiel, status: confirmed, skill: froid}
+
+- id: 0b-jure-bagel-corner-libre
+  why: "Un juré réécrit le mail de démo à sa façon : fautes, abréviations, sans marque ni « Gare 44 »."
+  from: ceo.test0b@example.com
+  subject: urgent frigo comptoir
+  body: |
+    bjr, la vitrine frigo du comptoir chauffe, tout est a 12 degres, on a le rush de midi. venez vite svp
+    Bagel Corner, 77 crs Lafayette 75009
+  expect: {master_id: CLI-11885, equipment_id: EQ-126856, priority: P1, contract_tier: Essentiel, status: confirmed, skill: froid}
+
+- id: 0c-jure-bagel-corner-minimal
+  why: "Variante minimale : nom de l'établissement et code postal seulement, aucune adresse."
+  from: ceo.test0c@example.com
+  subject: Panne vitrine réfrigérée
+  body: |
+    Bonjour, notre vitrine réfrigérée ne fait plus de froid, merci d'intervenir rapidement.
+    Bagel Corner Gare 44 (75009)
+  expect: {master_id: CLI-11885, equipment_id: EQ-126856, priority: P1, contract_tier: Essentiel, status: confirmed, skill: froid}
+
 - id: 1-fautes-demo
   why: "Le client de démo, avec fautes de frappe et abréviations, sans SIRET ni téléphone."
   from: ceo.test1@example.com

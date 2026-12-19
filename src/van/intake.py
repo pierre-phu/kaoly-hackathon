@@ -119,12 +119,22 @@ def _regex_extract(text: str) -> Extraction:
     )
 
 
+def _tidy(ex: Extraction) -> Extraction:
+    """Une « adresse » sans rue (« 44 ») est la fin du nom : « Bagel Corner Gare 44 (75009) » lu en nom « Bagel Corner Gare »
+    + adresse « 44 ». Le numéro revient au nom, où il départage les sites d'une même enseigne."""
+    if ex.address and not re.search(r"[A-Za-zÀ-ÿ]{3,}", ex.address):
+        if ex.establishment and re.fullmatch(r"\s*\d{1,4}\s*", ex.address) and ex.address.strip() not in ex.establishment:
+            ex.establishment = f"{ex.establishment} {ex.address.strip()}"
+        ex.address = None
+    return ex
+
+
 def read_email(subject: str, body: str, task: str = "van_intake") -> tuple[Extraction, str]:
     """(extraction, méthode) : Claude si possible, sinon expressions régulières."""
     text = f"Objet : {subject}\n\n{body}".strip()
     if llm.available() or llm.is_cached(SYSTEM, text, Extraction):
         try:
-            return llm.structured(task, SYSTEM, text, Extraction, max_tokens=1500, cache_system=True), "claude"
+            return _tidy(llm.structured(task, SYSTEM, text, Extraction, max_tokens=1500, cache_system=True)), "claude"
         except Exception as e:
             print(f"[van] Claude indisponible ({e}), lecture de secours")
     return _regex_extract(text), "regex"
