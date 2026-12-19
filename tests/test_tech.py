@@ -2,7 +2,8 @@
 
     uv run --with pytest pytest tests/test_tech.py -q
 
-Aucun appel Claude payant : HACKKIT_OFFLINE=1 pour toute la session de tests.
+Aucun appel Claude payant : HACKKIT_OFFLINE=1 pour toute la session de tests. Aucun mail : DESK_REPLY=0, et les PDF de
+facture vont dans le dossier temporaire du store de test.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import os
 import pytest
 
 os.environ["HACKKIT_OFFLINE"] = "1"
+os.environ["DESK_REPLY"] = "0"  # bill_and_send n'envoie jamais la facture depuis les tests
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -317,6 +319,8 @@ def test_validation_avec_la_vraie_facturation(client, env, monkeypatch):
     price = env["brain"].q1("SELECT sell_price FROM parts WHERE part_ref = 'POMPE-GLA-100'")["sell_price"]
     assert part["unit_price_ht"] == pytest.approx(price) and inv["total_ttc"] > inv["total_ht"] > 0
     assert r["invoice_view"]["text"].startswith(f"Facture {inv['invoice_id']}")
+    assert inv["status"] == "draft" and inv["pdf_path"]  # rien n'est parti ; PDF écrit à côté du store de test
+    assert str(env["store"].folder) in inv["pdf_path"]
 
 
 # --------------------------------------------------------------------------------------------------------------------

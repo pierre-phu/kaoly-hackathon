@@ -596,7 +596,7 @@ def fake_bill_and_send(report: Report, ticket: Ticket) -> Invoice:
                    error="Module de facturation pas encore branché")
 
 
-def bill(report: Report, ticket: Ticket, b) -> tuple[Invoice | None, bool, str | None]:
+def bill(report: Report, ticket: Ticket, b, store=None) -> tuple[Invoice | None, bool, str | None]:
     """(facture, facturation factice ?, erreur). Le point de jonction convenu : billing.bill_and_send(report, ticket)."""
     try:
         from .billing import bill_and_send
@@ -605,9 +605,13 @@ def bill(report: Report, ticket: Ticket, b) -> tuple[Invoice | None, bool, str |
             raise
         return fake_bill_and_send(report, ticket), True, None
     try:
-        if "brain" in inspect.signature(bill_and_send).parameters:  # le brain du process : jamais une 2e base DuckDB
-            return bill_and_send(report, ticket, brain=b), False, None
-        return bill_and_send(report, ticket), False, None
+        params = inspect.signature(bill_and_send).parameters
+        kw = {}
+        if "brain" in params:  # le brain du process : jamais une 2e base DuckDB
+            kw["brain"] = b
+        if "store" in params and store is not None:  # les PDF vont à côté des tickets de ce store
+            kw["store"] = store
+        return bill_and_send(report, ticket, **kw), False, None
     except Exception as e:  # la visite reste validée ; la facture est à reprendre
         if type(e).__name__ == "BillingError":  # message en français, écrit pour le technicien
             return None, False, str(e)
@@ -765,7 +769,7 @@ def validate(intervention_id: str, body: ValidateIn = Body(...), b=Depends(get_b
         if view["done"]:
             raise HTTPException(409, "Cette visite est déjà terminée dans le brain")
         report = build_report(brief, view, ticket, a, ctx, body)
-        invoice, fake, error = bill(report, ticket, b)
+        invoice, fake, error = bill(report, ticket, b, store)
         try:
             brain_state = write_brain_event(b, report, brief)
         except Exception as e:  # la validation et la facture restent acquises ; l'écran signale l'échec

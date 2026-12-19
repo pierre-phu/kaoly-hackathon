@@ -7,7 +7,7 @@
   affectations du #8. `seed_demo()` l'enregistre comme le fait Pierre (`routing.write_planned_visit`).
 * `make_app(brain, store)` : une petite app FastAPI qui monte `van.tech.router`, comme `server.py`.
 
-Lancer l'écran à la main, sur cette copie (aucun appel payant : Claude est coupé) :
+Lancer l'écran à la main, sur cette copie (Claude et l'envoi des factures sont coupés) :
 
     uv run python tests/tech_demo.py        # puis http://127.0.0.1:8765/tech/E065
 """
@@ -102,6 +102,7 @@ if __name__ == "__main__":
     import uvicorn
 
     os.environ["HACKKIT_OFFLINE"] = "1"  # jamais d'appel Claude payant depuis le banc d'essai
+    os.environ["DESK_REPLY"] = "0"  # ni mail de facture
     from van.runtime import Store
 
     tmp = Path(tempfile.mkdtemp(prefix="kh-tech-"))
