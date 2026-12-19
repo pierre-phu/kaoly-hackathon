@@ -178,8 +178,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 def _page(title: str, body: str, head: str = "") -> str:
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)} · Brévane</title><style>{CSS}</style>{head}</head><body>
-<div class="banner"><span id="banner">{html.escape(banner())}</span><span>Données Brévane (synthétiques) · <a style="color:#fff" href="/">fil en direct</a> · <a style="color:#fff" href="/qr">QR code</a> · <a style="color:#fff" href="/tech">techniciens</a> · <a style="color:#fff" href="/replay">journées rejouées</a></span></div>
+<div class="banner"><span id="banner">{html.escape(banner())}</span><span>Données Brévane (synthétiques) · <span id="demo-nav"></span></span></div><script src="/nav.js" defer></script>
 <main>{body}</main></body></html>"""
+
+
+@app.get("/nav.js")
+def nav_js() -> FileResponse:
+    """La navigation discrète entre les pages de la démo, partagée par toutes les pages."""
+    return FileResponse(WEB / "nav.js", media_type="text/javascript")
 
 
 @app.get("/replay", response_class=HTMLResponse)

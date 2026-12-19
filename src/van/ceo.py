@@ -377,7 +377,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 #tip{position:fixed;pointer-events:none;background:#0f172a;color:#fff;font-size:12.5px;padding:7px 9px;border-radius:7px;max-width:320px;z-index:1000;display:none}
 input[type=search]{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;min-width:220px}
 </style></head><body>
-<div class="banner"><span id="banner">__BANNER__</span><span>Données Brévane (synthétiques) · <a href="/">fil des demandes</a> · <a href="/tech">écran technicien</a> · <a href="/qr">QR code</a></span></div>
+<div class="banner"><span id="banner">__BANNER__</span><span>Données Brévane (synthétiques) · <span id="demo-nav"></span></span></div><script src="/nav.js" defer></script>
 <main>
 <section class="card">
   <div class="head">
