@@ -79,12 +79,13 @@ flowchart LR
 ## 3. Try it in 60 seconds
 
 1. **Send an email** from your own address to **alvea.agent@gmail.com**, posing as the sandwich shop *Bagel Corner Gare 44*,
-   77 cours Lafayette, 75009 Paris: « notre vitrine réfrigérée Frigonord au comptoir ne refroidit plus ». (Or scan the QR code on
+   77 cours Lafayette, 75009 Paris: « notre chambre froide négative Frigonord dans la réserve ne descend plus en température, le ventilateur est pris dans la glace ». (Or scan the QR code on
    [`/qr`](https://demo-production-629760cc.up.railway.app/qr): the email is pre-written.)
 2. **Watch the [live feed](https://demo-production-629760cc.up.railway.app/):** Claude's reading, the client `CLI-11885` and machine
-   `EQ-126856` found from your text, the chosen technician on the map with the route before / after.
+   `EQ-126848` found from your text, the chosen technician on the map with the route before / after.
    You receive a confirmation with the arrival time (simulated day: Tuesday 1 Dec 2026, shown in the banner).
-3. **Open the technician screen** on [`/tech`](https://demo-production-629760cc.up.railway.app/tech): the brief warns that the client's
+3. **Open the technician screen** on [`/tech`](https://demo-production-629760cc.up.railway.app/tech): the brief shows the machine's
+   real history (24 Apr: noisy condenser fan noted at the preventive visit; 29 May: iced-up fan, **not resolved**), and warns that the client's
    Essentiel contract `CT-IDF-1554` **ends on 10 Dec 2026** and is not renewed automatically (express renewal, the proposal was
    due on 10 Nov). One tap sends **you** the renewal proposal (223 such contracts already lapsed: €306k a year).
 4. **Dictate the report** « condenseur encrassé, nettoyé, pas de pièce, une heure sur place, c'est réparé », confirm the 4 facts:

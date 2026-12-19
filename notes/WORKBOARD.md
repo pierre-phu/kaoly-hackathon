@@ -21,8 +21,9 @@ Timeline: build 10:00 → **17:30 submission on BuilderBase** (check at 17:00) �
      anything missing → **the technician validates them by hand**.
   5. **Billing computed in code** (contract from the brain + rate card + catalogue, no AI) → **PDF invoice emailed to the sender**; the visit
      is written back to the brain.
-- **Demo client (changed 19 Dec, QR code): Bagel Corner Gare 44** `CLI-11885`, 77 cours Lafayette 75009, vitrine réfrigérée
-  Frigonord `EQ-126856` au comptoir. Essentiel contract `CT-IDF-1554` in **express renewal, ends 10/12/2026**, proposal was due
+- **Demo client (changed 19 Dec, QR code): Bagel Corner Gare 44** `CLI-11885`, 77 cours Lafayette 75009, chambre froide
+  négative Frigonord `EQ-126848` in the réserve (changed 17:20 for its real history: 24/04 preventive « ventilo condenseur bruyant à
+  surveiller », 29/05 breakdown « glace sur le ventilo », not resolved; the vitrine `EQ-126856` has none). Essentiel contract `CT-IDF-1554` in **express renewal, ends 10/12/2026**, proposal was due
   10/11: the technician's brief shows it and one tap emails the renewal proposal to the sender of the breakdown email (who also gets
   the invoice). Source: `src/van/renewal.py`; 223 express contracts already lapsed (€306k/yr, `contracts.status = 'expired_not_renewed'`).
   Demo dictation: « condenseur encrassé, nettoyé, pas de pièce, une heure, réparé » → €92 HT labour, travel included.

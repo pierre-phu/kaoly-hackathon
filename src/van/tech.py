@@ -229,7 +229,8 @@ def build_brief(b, brief: dict, ticket=None, assignment=None) -> dict:
                    "commissioned_year": (e.get("commissioned_on") or "")[:4] or None}
     history = [{"date": _date_fr(h.get("visit_date")), "type": _label(VISIT_TYPES, h.get("visit_type")),
                 "outcome": _label(OUTCOMES, h.get("outcome")), "technician": h.get("technician"), "report": h.get("report")}
-               for h in eqv.get("history") or [] if h.get("intervention_id") != iid][:5]
+               for h in eqv.get("history") or []
+               if h.get("intervention_id") != iid and h.get("status") != "planifiee"][:5]  # visites passées seulement
     hints = [h for h in brief.get("hints") or [] if not h.startswith(("Contrat ", "Hors contrat"))]
     notes = [n["text"] for n in (brief.get("client_notes") or []) + (brief.get("notes") or []) if n.get("text")]
     status = i.get("status")

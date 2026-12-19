@@ -139,13 +139,15 @@ def inbound(m: InboundMail) -> dict:
 # QR code (#3)
 # --------------------------------------------------------------------------------------------------------------------
 
-# Client de démo : Bagel Corner Gare 44 (CLI-11885), contrat Essentiel CT-IDF-1554 qui se termine le 10/12/2026 sans
+# Client de démo : Bagel Corner Gare 44 (CLI-11885), chambre froide négative EQ-126848 (vrai historique : ventilateur
+# bruyant en préventive le 24/04, glace sur le ventilateur non résolue le 29/05), contrat Essentiel CT-IDF-1554 qui se termine le 10/12/2026 sans
 # reconduction tacite. Le technicien voit l'échéance et envoie la proposition de renouvellement (src/van/renewal.py) à
 # l'expéditeur de ce mail, qui reçoit aussi la facture après l'intervention.
-DEMO_SUBJECT = "Vitrine réfrigérée en panne"
+DEMO_SUBJECT = "Chambre froide négative en panne"
 DEMO_BODY = """Bonjour,
 
-Notre vitrine réfrigérée Frigonord au comptoir ne refroidit plus depuis ce matin, les produits sont à 12 °C. On a le rush de midi.
+Notre chambre froide négative Frigonord dans la réserve ne descend plus en température : -6 °C ce matin au lieu de -18 °C,
+et le ventilateur est pris dans la glace. Toute la marchandise du rush de midi est dedans.
 
 Bagel Corner Gare 44
 77 cours Lafayette, 75009 Paris
