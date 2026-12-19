@@ -131,7 +131,7 @@ def _mailto() -> str:
 
 @app.get("/qr.svg")
 def qr_svg() -> HTMLResponse:
-    svg = segno.make(_mailto(), error="m").svg_inline(scale=6, dark="#0f172a", light="#ffffff")
+    svg = segno.make(_mailto(), error="m").svg_inline(scale=6, dark="#202C38", light="#ffffff")
     return HTMLResponse(svg, media_type="image/svg+xml")
 
 
@@ -142,7 +142,7 @@ def qr_page() -> str:
 <section class="card qr">
   <h1>Signalez une panne</h1>
   <p>Scannez : votre téléphone ouvre un mail déjà rédigé pour <b>{to}</b>. Envoyez-le, puis regardez le fil en direct.</p>
-  <div class="qrbox">{segno.make(_mailto(), error="m").svg_inline(scale=7, dark="#0f172a", light="#ffffff", omitsize=True)}</div>
+  <div class="qrbox">{segno.make(_mailto(), error="m").svg_inline(scale=7, dark="#202C38", light="#ffffff", omitsize=True)}</div>
   <p class="muted">Ou écrivez votre propre mail à <b>{to}</b> : nom de l'établissement, adresse, machine, problème.</p>
   <p><a class="btn" href="{html.escape(_mailto())}">Ouvrir le mail sur cet appareil</a> <a class="btn ghost" href="/">Voir le fil en direct</a></p>
   <details><summary>Le mail de démo</summary><pre>{html.escape(DEMO_SUBJECT)}\n\n{html.escape(DEMO_BODY)}</pre></details>
@@ -154,32 +154,56 @@ def qr_page() -> str:
 # --------------------------------------------------------------------------------------------------------------------
 
 CSS = """
-:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0369a1;--ai:#7c3aed;--ok:#16a34a;--warn:#d97706;--bad:#dc2626}
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-.banner{background:#0f172a;color:#fff;padding:8px 16px;font-size:14px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
-.banner b{color:#fde68a}main{max-width:1200px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
-h1{font-size:22px;margin:0 0 8px}h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted)}
+*{box-sizing:border-box}body{margin:0;font-size:15.5px;line-height:1.5}
+main{max-width:1200px;margin:0 auto;padding:20px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+h1{font-size:24px;margin:0 0 8px;line-height:1.25}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
-.feed{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}.feed li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
-.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:#e0f2fe;color:#075985;margin-right:6px}
-.tag.lecture,.tag.question,.tag.réponse{background:#f3e8ff;color:#5b21b6}.tag.affectation{background:#fef3c7;color:#92400e}
-.tag.erreur{background:#fee2e2;color:#991b1b}.tag.confirmation,.tag.brain{background:#dcfce7;color:#166534}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.feed{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}.feed li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--info-bg);color:var(--info);margin-right:6px}
+.tag.lecture,.tag.question,.tag.réponse{background:var(--miel-pale);color:var(--miel-fonce)}.tag.affectation{background:var(--nuit);color:var(--ivoire)}
+.tag.erreur{background:var(--bad-bg);color:var(--bad)}.tag.confirmation,.tag.brain{background:var(--ok-bg);color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
 .p1{color:var(--bad);font-weight:600}.p2{color:var(--warn);font-weight:600}.p3{color:var(--muted);font-weight:600}
-#map{height:420px;border-radius:10px}.btn{display:inline-block;background:var(--accent);color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;margin:4px 4px 0 0}
-.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}.qr{text-align:center;max-width:560px;margin:0 auto}
-.qrbox svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}pre{white-space:pre-wrap;text-align:left;background:#f1f5f9;padding:10px;border-radius:8px}
-.kpi{display:flex;gap:16px;flex-wrap:wrap}.kpi div{background:#f1f5f9;border-radius:8px;padding:8px 12px}.kpi b{font-size:20px;display:block}
-.why{border-left:3px solid var(--ai);padding-left:10px;margin:8px 0}
+#map{height:420px;border-radius:10px;border:1px solid var(--line);margin-top:10px}
+.btn{display:inline-block;padding:10px 18px;border-radius:10px;text-decoration:none;margin:4px 4px 0 0}
+.qr{text-align:center;max-width:560px;margin:0 auto}
+.qrbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px auto;max-width:450px}
+.qrbox svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+pre{white-space:pre-wrap;text-align:left;background:var(--soft);padding:12px;border-radius:10px;font-size:14px}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.kpi div{background:var(--soft);border-radius:10px;padding:10px 14px;color:var(--muted);font-size:14px;border-left:4px solid var(--miel)}
+.kpi b{font-family:var(--font-title);font-size:24px;display:block;color:var(--ink);font-variant-numeric:tabular-nums}
+.why{border-left:4px solid var(--miel);background:var(--miel-pale);padding:8px 12px;margin:10px 0;border-radius:0 8px 8px 0}
 """
 
 
 def _page(title: str, body: str, head: str = "") -> str:
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)} · Brévane</title><style>{CSS}</style>{head}</head><body>
-<div class="banner"><span id="banner">{html.escape(banner())}</span><span>Données Brévane (synthétiques) · <span id="demo-nav"></span></span></div><script src="/nav.js" defer></script>
+<title>{html.escape(title)} · Brévane</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/alvea/alvea.css"><style>{CSS}</style>{head}</head><body>
+{BANNER.replace("__BANNER__", html.escape(banner()))}<script src="/nav.js" defer></script>
 <main>{body}</main></body></html>"""
+
+
+# Le bandeau Alvéa des pages à bandeau (/ceo et /replay en ont une copie : garder les trois alignés)
+BANNER = """<div class="banner"><a class="brand" href="/"><img src="/alvea/logo-ivoire.svg" alt="Alvéa"><span>Brévane Froid &amp; Cuisine<small>van app · données synthétiques</small></span></a>
+<div class="meta"><span id="banner">__BANNER__</span><br><span id="demo-nav"></span></div></div>"""
+
+ALVEA = {"alvea.css": "text/css", "logo-ivoire.svg": "image/svg+xml", "symbole-ivoire.svg": "image/svg+xml"}
+
+
+@app.get("/alvea/{name}", include_in_schema=False)
+def alvea_asset(name: str) -> FileResponse:
+    """Charte Alvéa : feuille de style commune et logos (liste fermée, aucun chemin libre)."""
+    if name not in ALVEA:
+        raise HTTPException(404)
+    return FileResponse(WEB / "alvea" / name, media_type=ALVEA[name])
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> FileResponse:
+    return FileResponse(WEB / "alvea" / "favicon.ico", media_type="image/x-icon")
 
 
 @app.get("/nav.js")
@@ -224,8 +248,8 @@ function drawMap(a){
   if(!map){map=L.map('map');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);}
   layers.forEach(l=>map.removeLayer(l));layers=[];
   const line=(stops,color,dash)=>{const l=L.polyline(stops.map(s=>[s.lat,s.lon]),{color,weight:4,dashArray:dash,opacity:.85}).addTo(map);layers.push(l);return l};
-  line(a.route_before,'#94a3b8','6 6');const after=line(a.route_after,'#0369a1');
-  a.route_after.forEach((s,i)=>{const m=L.circleMarker([s.lat,s.lon],{radius:s.is_new?10:6,color:s.is_new?'#dc2626':'#0369a1',fillOpacity:.9}).addTo(map)
+  line(a.route_before,'#8A95A0','6 6');const after=line(a.route_after,'#202C38');
+  a.route_after.forEach((s,i)=>{const m=L.circleMarker([s.lat,s.lon],{radius:s.is_new?11:6,color:'#202C38',weight:s.is_new?3:2,fillColor:s.is_new?'#F5A900':'#202C38',fillOpacity:.95}).addTo(map)
      .bindTooltip(`${i?i+'. ':''}${esc(s.label)} ${hm(s.arrival)}`);layers.push(m)});
   map.fitBounds(after.getBounds(),{padding:[20,20]});
 }
@@ -245,7 +269,7 @@ async function tick(){
   if(last){const a=A[last.ticket_id];
     document.getElementById('last').innerHTML=`<b>${esc(a.technician_name)}</b> arrive à <b>${hm(a.eta)}</b> chez ${esc((last.extraction||{}).establishment||last.master_id)} (${esc(a.intervention_id)})`+
       (a.min_saved!=null?` · <b>${Math.round(a.min_saved)} min</b> et <b>${a.km_saved} km</b> de détour en moins que le 2<sup>e</sup> choix`:'')+
-      `<div class="why">${esc(a.justification)}</div><span class="muted">Pointillés : tournée avant · trait plein : après · rouge : la nouvelle visite</span>`;
+      `<div class="why">${esc(a.justification)}</div><span class="muted">Pointillés gris : tournée avant · trait plein : après · point miel : la nouvelle visite</span>`;
     if(shown!==a.intervention_id){shown=a.intervention_id;drawMap(a)}}
 }
 tick();setInterval(tick,2000);

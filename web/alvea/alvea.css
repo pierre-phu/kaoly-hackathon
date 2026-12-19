@@ -1,0 +1,52 @@
+/* Charte Alvéa « Ciel de nuit » adaptée à une application : bandeaux nuit, contenu sur ivoire, un seul accent (le miel).
+   Lisibilité d'abord : texte nuit sur fond clair (contraste > 12:1), gris secondaire > 5,5:1, le miel en aplat
+   (boutons, filets, page en cours) et jamais en texte sur fond clair (miel foncé #8A5F00 à la place).
+   Chargée par toutes les pages avant leur propre <style>, qui n'utilise que ces variables. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap');
+
+:root{
+  --nuit:#202C38;--nuit-haut:#2A3B4D;--nuit-bas:#141C25;
+  --miel:#F5A900;--miel-fonce:#8A5F00;--miel-pale:#FDF3D6;
+  --ivoire:#F8F5EE;--ivoire-2:#F1ECE1;
+  --bg:var(--ivoire);--card:#fff;--ink:var(--nuit);--muted:#56616C;--line:#E4DED2;--soft:var(--ivoire-2);
+  --accent:var(--nuit);--link:#2B5A87;
+  /* couleurs d'état (données, pas de marque) : lisibles en texte sur leur fond pâle */
+  --ok:#1D7044;--ok-bg:#E2F1E7;--warn:#9A5700;--warn-bg:#FCEFD2;--bad:#B3261E;--bad-bg:#FBE6E3;--info:#2B5A87;--info-bg:#E3ECF5;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-title:'Sora','Inter',system-ui,sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.title{font-family:var(--font-title);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--miel);outline-offset:2px}
+b,strong{font-weight:600}
+
+/* Bandeau commun (/, /qr, /ceo, /replay) : dégradé Ciel de nuit, logo ivoire en haut à gauche */
+.banner{background:linear-gradient(180deg,var(--nuit-haut),var(--nuit-bas));color:var(--ivoire);
+  padding:8px 20px;font-size:14px;display:flex;gap:10px 20px;justify-content:space-between;align-items:center;flex-wrap:wrap;
+  border-bottom:3px solid var(--miel)}
+.banner .brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ivoire)}
+.banner .brand img{width:100px;height:auto;display:block}  /* 100 px : taille minimale du logo complet */
+.banner .brand span{border-left:1px solid rgba(248,245,238,.3);padding-left:14px;line-height:1.3}
+.banner .brand small{display:block;color:rgba(248,245,238,.72);font-size:12.5px}
+.banner .meta{color:rgba(248,245,238,.85);text-align:right;line-height:1.5}
+.banner .meta>span:first-child{font-variant-numeric:tabular-nums}
+.banner a{color:var(--ivoire)}
+.banner .demo-nav a{opacity:.85}
+.banner .demo-nav b{color:var(--miel);font-weight:600}
+nav.demo-nav.foot{color:var(--muted)}
+nav.demo-nav.foot a{opacity:1}
+nav.demo-nav.foot b{color:var(--ink)}
+
+/* Boutons : miel plein, texte nuit (contraste 7,6:1) */
+.btn{background:var(--miel);color:var(--nuit);font-weight:600;border:2px solid var(--miel)}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent;color:var(--nuit);border:2px solid var(--nuit)}
+
+/* Cartes : filet miel discret sous le titre de section */
+.card{border-color:var(--line)}
+.card>h2:first-child::after,.card .head h2::after{content:"";display:block;width:28px;height:3px;background:var(--miel);border-radius:2px;margin-top:6px}
+
+/* Leaflet : mêmes polices dans les infobulles */
+.leaflet-container{font-family:var(--font)}
+.leaflet-tooltip{font-size:13px;color:var(--nuit)}

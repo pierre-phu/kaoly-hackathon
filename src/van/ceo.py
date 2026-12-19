@@ -337,47 +337,48 @@ def ceo_page() -> str:
 
 PAGE = r"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tour de contrôle · Brévane</title>
+<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/alvea/alvea.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
-:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0369a1;
---s-terminee:#16a34a;--s-sur_place:#0369a1;--s-creneau:#7dd3fc;--s-a_venir:#cbd5e1;--s-sans_nouvelles:#d97706;--s-probleme:#dc2626}
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-.banner{background:#0f172a;color:#fff;padding:8px 16px;font-size:14px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
-.banner a{color:#fff}main{max-width:1320px;margin:0 auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
-h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 8px}.muted{color:var(--muted)}.src{color:var(--muted);font-size:12px}
+/* couleurs d'état : texte blanc lisible sur les foncées (> 4,5:1), texte nuit sur les claires */
+:root{--s-terminee:#2D7D4F;--s-sur_place:#2B5A87;--s-creneau:#A9C8E4;--s-a_venir:#D5DBE1;--s-sans_nouvelles:#B35C00;--s-probleme:#B3261E}
+*{box-sizing:border-box}body{margin:0;font-size:14.5px;line-height:1.5}
+main{max-width:1320px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted)}.src{color:var(--muted);font-size:12.5px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;background:#fff;padding:7px 14px;font:inherit;cursor:pointer;color:var(--ink)}
-.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--ink);color:#fff}
-.clock{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;background:#fff;padding:8px 16px;font:inherit;font-weight:500;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--nuit);color:var(--ivoire);box-shadow:inset 0 -3px 0 var(--miel)}
+.clock{font-family:var(--font-title);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:12px}
-.tile{background:#f1f5f9;border-radius:10px;padding:9px 11px;border-left:4px solid transparent}.tile b{display:block;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
-.tile span{font-size:12.5px;color:var(--muted)}
+.tile{background:var(--soft);border-radius:10px;padding:10px 12px;border-left:4px solid var(--line)}.tile b{display:block;font-family:var(--font-title);font-weight:600;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}@media(max-width:960px){.grid{grid-template-columns:1fr}}
 #map{height:430px;border-radius:10px}
-.alerts{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto}.alerts li{padding:8px 10px;border-radius:8px;margin-bottom:6px;background:#fff7ed;border-left:4px solid var(--s-sans_nouvelles)}
-.alerts li.l0{background:#fef2f2;border-left-color:var(--s-probleme)}.alerts li b{display:block}.alerts .ok{background:#f0fdf4;border-left-color:var(--s-terminee)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+.alerts{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto}.alerts li{padding:8px 10px;border-radius:8px;margin-bottom:6px;background:var(--warn-bg);border-left:4px solid var(--s-sans_nouvelles)}
+.alerts li.l0{background:var(--bad-bg);border-left-color:var(--s-probleme)}.alerts li b{display:block}.alerts .ok{background:var(--ok-bg);border-left-color:var(--s-terminee)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0 10px}
 .gantt{position:relative}.grow{display:grid;grid-template-columns:270px minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line);min-height:34px}
 .gname{font-size:13px;padding:4px 8px 4px 0;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gname a{color:var(--ink);text-decoration:none}.gname a:hover{text-decoration:underline}
 .gname small{color:var(--muted)}.gtrack{position:relative;height:34px}
-.blk{position:absolute;top:6px;height:22px;border-radius:5px;font-size:11.5px;line-height:22px;padding:0 6px;color:#fff;overflow:hidden;white-space:nowrap;cursor:default;border:2px solid #fff}
-.blk.s-a_venir,.blk.s-creneau{color:#0f172a}.blk.p1{box-shadow:inset 0 -3px 0 #7f1d1d}.blk.new{outline:2px dashed #7c3aed;outline-offset:-2px}
-.now{position:absolute;top:0;bottom:0;width:2px;background:#dc2626;z-index:2}.now span{position:absolute;top:-18px;left:-18px;font-size:11px;color:#dc2626;font-weight:600}
-.axis{display:grid;grid-template-columns:270px minmax(0,1fr);font-size:11px;color:var(--muted);height:20px}.axis div{position:relative}.axis span{position:absolute;transform:translateX(-50%)}
-.avail{font-size:11px;padding:1px 6px;border-radius:99px;margin-left:4px;background:#f1f5f9;color:var(--muted)}.avail.disponible{background:#dcfce7;color:#166534}.avail.absent{background:#f1f5f9;color:#94a3b8}.avail.sans_nouvelles{background:#ffedd5;color:#9a3412}.avail.occupe{background:#e0f2fe;color:#075985}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 2px}.chips a{font-size:12.5px;background:#dcfce7;color:#166534;border-radius:99px;padding:2px 9px;text-decoration:none}
-.more{border:0;background:none;color:var(--accent);cursor:pointer;font:inherit;padding:4px 0}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;font-size:12px}
-.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;color:#fff;white-space:nowrap}.badge.s-a_venir,.badge.s-creneau{color:#0f172a}
-.p1t{color:#dc2626;font-weight:600}.feed{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}.feed li{padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
-.tag{display:inline-block;font-size:11.5px;padding:0 7px;border-radius:99px;background:#e0f2fe;color:#075985;margin-right:5px}
-#tip{position:fixed;pointer-events:none;background:#0f172a;color:#fff;font-size:12.5px;padding:7px 9px;border-radius:7px;max-width:320px;z-index:1000;display:none}
+.blk{position:absolute;top:6px;height:22px;border-radius:5px;font-size:12px;font-weight:500;line-height:22px;padding:0 6px;color:#fff;overflow:hidden;white-space:nowrap;cursor:default;border:2px solid #fff}
+.blk.s-a_venir,.blk.s-creneau{color:var(--nuit)}.blk.p1{box-shadow:inset 0 -4px 0 var(--bad)}.blk.new{outline:3px dashed var(--miel);outline-offset:-3px}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--nuit);z-index:2}
+.axis{display:grid;grid-template-columns:270px minmax(0,1fr);font-size:12px;color:var(--muted);height:20px}.axis div{position:relative}.axis span{position:absolute;transform:translateX(-50%)}
+.avail{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:99px;margin-left:4px;background:var(--soft);color:var(--muted)}.avail.disponible{background:var(--ok-bg);color:var(--ok)}.avail.absent{background:var(--soft);color:var(--muted)}.avail.sans_nouvelles{background:var(--warn-bg);color:var(--warn)}.avail.occupe{background:var(--info-bg);color:var(--info)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 2px}.chips a{font-size:13px;font-weight:500;background:var(--ok-bg);color:var(--ok);border-radius:99px;padding:2px 9px;text-decoration:none}
+.more{border:0;background:none;color:var(--link);font-weight:600;cursor:pointer;font:inherit;padding:4px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:#fff}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;color:#fff;white-space:nowrap}.badge.s-a_venir,.badge.s-creneau{color:var(--nuit)}
+.p1t{color:var(--bad);font-weight:600}.feed{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}.feed li{padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:0 7px;border-radius:99px;background:var(--miel-pale);color:var(--miel-fonce);margin-right:5px}
+#tip{position:fixed;pointer-events:none;background:var(--nuit);color:var(--ivoire);font-size:13px;line-height:1.45;padding:8px 10px;border-left:3px solid var(--miel);border-radius:7px;max-width:320px;z-index:1000;display:none}
 input[type=search]{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;min-width:220px}
 </style></head><body>
-<div class="banner"><span id="banner">__BANNER__</span><span>Données Brévane (synthétiques) · <span id="demo-nav"></span></span></div><script src="/nav.js" defer></script>
+<div class="banner"><a class="brand" href="/"><img src="/alvea/logo-ivoire.svg" alt="Alvéa"><span>Brévane Froid &amp; Cuisine<small>van app · données synthétiques</small></span></a>
+<div class="meta"><span id="banner">__BANNER__</span><br><span id="demo-nav"></span></div></div><script src="/nav.js" defer></script>
 <main>
 <section class="card">
   <div class="head">
@@ -422,7 +423,7 @@ document.querySelectorAll('#sites button').forEach(b=>b.onclick=()=>{branch=b.da
 document.getElementById('q').oninput=()=>render();
 const inB=x=>branch==='all'||x.branch===branch;
 function legend(id){document.getElementById(id).innerHTML=Object.entries(D.states).map(([k,l])=>`<span><i class="dot" style="background:var(--s-${k})"></i>${esc(l)}</span>`).join('')+
-  (id==='legend2'?'<span>▁ trait foncé : urgence P1</span><span style="color:#7c3aed">┅ pointillé : créée par la van app aujourd\'hui</span>':'')}
+  (id==='legend2'?'<span><i class="dot" style="border-radius:2px;height:4px;background:var(--bad)"></i>trait rouge en bas : urgence P1</span><span><i class="dot" style="border-radius:3px;background:none;outline:3px dashed var(--miel);outline-offset:-3px"></i>pointillé miel : créée par la van app aujourd\'hui</span>':'')}
 function vtip(v){return `<b>${esc(v.client||'')}</b>${v.postcode?' ('+esc(v.postcode)+')':''}<br>${esc(v.type)} · ${esc(v.priority||'')} · créneau ${esc(v.slot||'')}<br>`+
   `${esc(v.tech_name||v.tech_id||'non affecté')}<br><b>${esc(v.state_label)}</b> : ${esc(v.detail)}`+(v.symptom?`<br>${esc(v.symptom)}`:'')+
   (v.note?`<br><i>${esc(v.note)}</i>`:'')+(v.invoice_ht!=null?`<br>Facture ${eur(v.invoice_ht)} HT (${esc(v.invoice_status)})`:'')}
