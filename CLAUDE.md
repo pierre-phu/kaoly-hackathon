@@ -19,10 +19,10 @@ Never ship localhost-only apps, hardcoded fake Brévane outputs, or dead buttons
 | `data/` | Official Brévane data room (public, 100% synthetic): never edit, never contact anyone in it |
 | `docs/00-kaoly-brief.md`, `docs/01…06` | Official brief and rules · `docs/deploy.md`: our Railway deployment |
 | `analyses/` | Our analysis scripts (`analyses/brevane.py` → `reports/brevane_opportunities.json`, rebuilt at deploy) |
-| `src/hackkit/` | Our toolkit: `load.py` (any CSV/JSONL), `profile.py`, `scan.py`, `roi.py`, `ai/llm.py` (Claude wrapper: cache, cost ledger, budget cap), `ai/ask.py` (question → SQL), `ai/data.py` (data wiring) |
+| `src/hackkit/` | Our toolkit: `load.py` (any CSV/JSONL), `profile.py`, `scan.py`, `roi.py`, `data.py` (repo root + Brévane tables) |
 | `app/` | Streamlit app deployed on Railway (`app/demo.py`) |
 | `examples/`, `scripts/`, `templates/` | Official kit: loader example, `check_submission.py`, README + chart templates |
 | `work/`, `reports/` | Generated, git-ignored |
 
-Conventions: `uv run …` for everything Python; LLM calls go through `hackkit.ai.llm` (budget is small: Haiku
-by default, ask before paid batch runs); every number shown in the app must come from `data/`.
+Conventions: `uv run …` for everything Python; **no Claude / LLM API calls in the product** (no API key, no
+`anthropic` dependency: removed on purpose); every number shown in the app must come from `data/`.

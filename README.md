@@ -34,11 +34,10 @@
 
 ## 6. Architecture & credits
 
-- Hosting: Railway (Docker, Streamlit) · Models: Claude (Anthropic API) · Data: Brévane data room (100% synthetic, Kaoly).
+- Hosting: Railway (Docker, Streamlit) · No LLM API calls in the product · Data: Brévane data room (100% synthetic, Kaoly).
 - Deployment notes: [`docs/deploy.md`](docs/deploy.md). Official brief: [`docs/00-kaoly-brief.md`](docs/00-kaoly-brief.md).
 
 ## Built before vs during the event
 
-Before the day we had a small generic toolkit (`src/hackkit/`: data loader/profiler, ROI helpers, Claude wrapper
-with cache and budget cap, ask-your-data) and the deploy setup. Everything Brévane-specific was built on
+Before the day we had a small generic toolkit (`src/hackkit/`: data loader/profiler, ROI helpers) and the deploy setup. Everything Brévane-specific was built on
 19 Dec: `git log --since="2026-12-19 10:00"`.

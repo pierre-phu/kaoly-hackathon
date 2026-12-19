@@ -1,12 +1,9 @@
-"""Pitch demo: one app, two tabs.
+"""Brévane 2.0 app (skeleton).
 
     uv run streamlit run app/demo.py
 
-1. Opportunities   ROI ranking from reports/<company>_opportunities.json (no API calls)
-2. Ask your data   plain-language question -> SQL -> answer + chart
-
-Paid calls are OFF by default: Claude answers already in work/llm_cache replay for free
-(marked ⚡), everything else uses the free method. Flip the sidebar toggle to spend.
+Opportunities: ROI ranking from reports/brevane_opportunities.json (built by analyses/brevane.py).
+No external AI calls: everything is computed from data/.
 """
 
 from __future__ import annotations
@@ -20,16 +17,14 @@ import pandas as pd
 import streamlit as st
 import style
 
-from hackkit.ai import llm
-
-ROOT = llm.ROOT
+from hackkit.data import ROOT
 BLUE = "#257de0"  # single-series colour (dataviz reference palette, slot 1)
 
 st.set_page_config(page_title="AI-native roadmap", page_icon="⚡", layout="wide")
 style.apply()
 
 # --------------------------------------------------------------------------- #
-# Sidebar: company, budget guard
+# Sidebar
 # --------------------------------------------------------------------------- #
 data_root = ROOT / os.getenv("HACKKIT_DATA", "data")
 company = "brevane"  # analyses/brevane.py writes reports/brevane_opportunities.json
@@ -38,16 +33,6 @@ report_path = ROOT / os.getenv("HACKKIT_REPORT", f"reports/{company}_opportuniti
 
 with st.sidebar:
     st.markdown(f"### {display_name}")
-    # Hosted demo: HACKKIT_PAID_DEFAULT=1 so judges get live Claude answers (the budget cap still applies).
-    paid = st.toggle("Allow paid Claude calls", value=os.getenv("HACKKIT_PAID_DEFAULT", "0") == "1",
-                     help="Off: only answers already in the cache (⚡) are replayed, for free. "
-                          "Everything else uses the free method.")
-    os.environ["HACKKIT_CACHE_ONLY"] = "0" if paid else "1"
-    u = llm.usage_summary()
-    st.progress(min(u["spent_usd"] / u["budget_usd"], 1.0),
-                text=f"Spent ${u['spent_usd']:.4f} of ${u['budget_usd']:.2f} cap")
-    st.caption(f"Model `{u['model']}` · effort `{u['effort']}`"
-               + ("" if os.getenv("ANTHROPIC_API_KEY") else " · **no API key**"))
     scenario = st.radio("ROI scenario", ["conservative", "base", "ambitious"], index=1, horizontal=True)
 
 
@@ -55,15 +40,8 @@ def eur(x: float) -> str:
     return f"€{x / 1000:,.0f}k" if abs(x) >= 10_000 else f"€{x:,.0f}"
 
 
-def llm_fallback_note(e: Exception) -> None:
-    if isinstance(e, llm.CacheMiss):
-        st.info("Not cached and paid calls are off → free method used. Flip the sidebar toggle to ask Claude.", icon="💤")
-    else:
-        st.warning(f"Claude unavailable ({e}) → free method used.", icon="⚠️")
-
-
 style.bar(display_name, "AI-native roadmap", "Every number from the company's own data")
-tab_roi, tab_ask = st.tabs(["📈 Opportunities", "💬 Ask your data"])
+tab_roi, = st.tabs(["📈 Opportunities"])
 
 # --------------------------------------------------------------------------- #
 # 1. Opportunities
@@ -125,47 +103,3 @@ with tab_roi:
                 a, b = st.columns(2)
                 a.markdown("**Evidence**\n" + "\n".join(f"- {e}" for e in o["evidence"]))
                 b.markdown("**Assumptions**\n" + "\n".join(f"- {e}" for e in o["assumptions"]))
-
-# --------------------------------------------------------------------------- #
-# 2. Ask your data
-# --------------------------------------------------------------------------- #
-with tab_ask:
-    from hackkit.ai import ask
-
-    st.markdown("## Ask your data")
-    st.caption("Plain-language question → SQL on the company's data (read-only) → short answer. The SQL is shown, "
-               "so every number can be checked.")
-    suggestions = [
-        "Which 5 customers owe Brévane the most money right now?",
-        "How many interventions per month, Paris vs Lyon?",
-        "Which equipment types break down most often?",
-    ]
-    cols = st.columns(len(suggestions))
-    for col, q in zip(cols, suggestions):
-        if col.button(("⚡ " if ask.ask_cached(q) else "") + q, width="stretch"):
-            st.session_state["question"] = q
-    q = st.text_input("Your question", key="question", placeholder="e.g. Which technicians have the most repeat visits?")
-    if q:
-        try:
-            with st.spinner("Writing SQL…"):
-                r = ask.ask(q)
-        except llm.BudgetExceeded as e:
-            llm_fallback_note(e) if isinstance(e, llm.CacheMiss) else st.warning(str(e))
-            st.caption("Ask-your-data has no free fallback: it needs Claude to write the SQL.")
-        except Exception as e:
-            st.error(f"Could not answer: {e}")
-        else:
-            with st.container(border=True):
-                st.markdown(r.answer)
-            if r.chart != "none" and r.x and r.y:
-                mark = alt.Chart(r.data).mark_line(color=BLUE, strokeWidth=2, point=alt.OverlayMarkDef(size=60, color=BLUE)) \
-                    if r.chart == "line" else alt.Chart(r.data).mark_bar(color=BLUE, cornerRadiusEnd=4)
-                xenc = alt.X(f"{r.x}:T" if pd.api.types.is_datetime64_any_dtype(r.data[r.x]) else f"{r.x}:N",
-                             sort=None if r.chart == "line" else "-y", title=r.x)
-                st.altair_chart(mark.encode(x=xenc, y=alt.Y(f"{r.y}:Q", title=r.y),
-                                            tooltip=list(r.data.columns)).properties(height=320),
-                                width="stretch")
-            st.dataframe(r.data, hide_index=True, width="stretch")
-            with st.expander("SQL"):
-                st.code(r.sql, language="sql")
-                st.caption(r.explanation)

@@ -1,7 +1,7 @@
 [project]
 name = "hackkit"
 version = "0.1.0"
-description = "Kaoly hackathon toolkit: load, profile and AI-enable an unknown company's data in one day"
+description = "Kaoly hackathon toolkit: load, profile and size Brévane's data (no external AI calls)"
 requires-python = ">=3.11"
 dependencies = [
     "pandas>=2.2",
@@ -11,10 +11,6 @@ dependencies = [
     "duckdb>=1.0",
     "typer>=0.12",
     "rich>=13",
-    "anthropic>=2.22.0",
-    "python-dotenv>=1.2.4",
-    "scikit-learn>=1.9.1",
-    "rapidfuzz>=3.14.7",
     "streamlit>=1.68.0",
 ]
 

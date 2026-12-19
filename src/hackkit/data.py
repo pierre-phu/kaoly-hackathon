@@ -1,6 +1,6 @@
 """Company-specific wiring: the ONLY place to edit when the data changes.
 
-Set HACKKIT_DATA in .env to point at another company folder.
+HACKKIT_DATA (env var) points at another folder; default: the Brévane data room in data/.
 """
 
 from __future__ import annotations
@@ -13,8 +13,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from ..load import load_folder
-from .llm import ROOT
+from .load import load_folder
+
+ROOT = Path(__file__).resolve().parents[2]  # repo root
 
 # Table / column names for Brévane: fill in as the product needs them (see data/SCHEMA.json).
 

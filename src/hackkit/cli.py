@@ -5,8 +5,6 @@
     hackkit sql data "SELECT ..."  # ad-hoc SQL over every table
     hackkit export data            # typed parquet + DuckDB file in work/
 
-    hackkit ai ask "Which customers owe us the most?"
-    hackkit ai usage                                  # $ spent vs budget
 
     hackkit wipe [--data]                             # after the event: delete work/, reports/ (and data/)
 """
@@ -88,61 +86,19 @@ def export(data_dir: Path, out_dir: Path = typer.Option(None, help="default work
     console.print(f"Exported {len(ds.tables)} tables to {out_dir}")
 
 
-# --------------------------------------------------------------------------- #
-# AI building blocks (data folder = HACKKIT_DATA in .env)
-# --------------------------------------------------------------------------- #
-ai = typer.Typer(no_args_is_help=True, help="AI building blocks (Claude + free fallbacks)")
-app.add_typer(ai, name="ai")
-
-
-def _cost_line():
-    from .ai import llm
-
-    u = llm.usage_summary()
-    console.print(f"[dim]{u['model']} · effort {u['effort']} · spent ${u['spent_usd']:.4f} / ${u['budget_usd']:.2f}[/dim]")
-
-
-@ai.command("ask")
-def ai_ask(question: str):
-    """Ask a business question in plain language."""
-    from .ai.ask import ask
-
-    r = ask(question)
-    console.print(f"[dim]{r.sql}[/dim]\n")
-    console.print(r.data.head(20).to_string(index=False))
-    console.print(f"\n[bold]{r.answer}[/bold]")
-    _cost_line()
-
-
-@ai.command("usage")
-def ai_usage():
-    """LLM spend vs budget, per task."""
-    from .ai import llm
-
-    u = llm.usage_summary()
-    t = Table(title=f"{u['model']} · ${u['spent_usd']:.4f} spent of ${u['budget_usd']:.2f}")
-    for c in ("task", "calls", "tokens in", "tokens out", "$"):
-        t.add_column(c, justify="right")
-    for k, v in u["by_task"].items():
-        t.add_row(k, str(v["calls"]), f"{v['in']:,}", f"{v['out']:,}", f"{v['cost_usd']:.4f}")
-    console.print(t)
-
-
 @app.command()
 def wipe(
-    data: bool = typer.Option(False, "--data", help="Also delete every company folder in data/"),
     yes: bool = typer.Option(False, "--yes", help="Skip the confirmation"),
 ):
     """After the event: delete everything derived from company data.
 
-    Always: work/ (Claude answer cache, cost ledger, exports) and reports/. With --data: data/ too.
-    .env (API key) is left alone: revoke it separately.
+    work/ (exports) and reports/. The official data room in data/ is never touched.
     """
     import shutil
 
-    from .ai.llm import ROOT
+    from .data import ROOT
 
-    targets = [ROOT / "work", ROOT / "reports"] + ([ROOT / "data"] if data else [])
+    targets = [ROOT / "work", ROOT / "reports"]
     targets = [t for t in targets if t.exists()]
     if not targets:
         console.print("Nothing to delete.")
@@ -158,7 +114,7 @@ def wipe(
         raise typer.Abort()
     for t in targets:
         shutil.rmtree(t)
-    console.print("Deleted. Rotate the API key by hand if it was shared.")
+    console.print("Deleted.")
 
 
 if __name__ == "__main__":
