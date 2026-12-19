@@ -247,7 +247,8 @@ def build_brief(b, brief: dict, ticket=None, assignment=None) -> dict:
         "technician": brief.get("technician"),
         "client": {"master_id": c.get("master_id"), "name": c.get("name") or i.get("client_name"), "address": c.get("address"),
                    "postal_code": c.get("postal_code"), "city": c.get("city"), "phone": c.get("phone"),
-                   "contact_name": c.get("contact_name"), "segment": c.get("segment")},
+                   "contact_name": c.get("contact_name"), "segment": c.get("segment"),
+                   "point": _point(c)},
         "machine": machine,
         "contract": _contract(b, eqv.get("contract"), branch, ticket),
         "parts": _parts(b, brief, ticket, branch),
@@ -801,6 +802,15 @@ def validate(intervention_id: str, body: ValidateIn = Body(...), b=Depends(get_b
                               "parts": [_part_view(ctx, PartIn(**p.model_dump())) for p in report.parts]}}
         REPORTS[intervention_id] = result
         return result
+
+
+def _point(c: dict) -> list[float] | None:
+    """[lat, lon] du client tel que la tournée l'a géocodé (cache, sans réseau) : l'itinéraire va là où l'heure d'arrivée
+    a été calculée. Le nom de l'établissement, fictif, ne doit pas servir de recherche Google Maps."""
+    from .routing import cached_point
+
+    p = cached_point(c.get("address"), c.get("postal_code"), c.get("city"))
+    return list(p) if p else None
 
 
 def _page() -> HTMLResponse:

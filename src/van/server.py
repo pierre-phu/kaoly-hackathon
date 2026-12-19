@@ -141,7 +141,7 @@ def qr_page() -> str:
 <section class="card qr">
   <h1>Signalez une panne</h1>
   <p>Scannez : votre téléphone ouvre un mail déjà rédigé pour <b>{to}</b>. Envoyez-le, puis regardez le fil en direct.</p>
-  <div class="qrbox">{segno.make(_mailto(), error="m").svg_inline(scale=7, dark="#0f172a", light="#ffffff")}</div>
+  <div class="qrbox">{segno.make(_mailto(), error="m").svg_inline(scale=7, dark="#0f172a", light="#ffffff", omitsize=True)}</div>
   <p class="muted">Ou écrivez votre propre mail à <b>{to}</b> : nom de l'établissement, adresse, machine, problème.</p>
   <p><a class="btn" href="{html.escape(_mailto())}">Ouvrir le mail sur cet appareil</a> <a class="btn ghost" href="/">Voir le fil en direct</a></p>
   <details><summary>Le mail de démo</summary><pre>{html.escape(DEMO_SUBJECT)}\n\n{html.escape(DEMO_BODY)}</pre></details>
@@ -168,7 +168,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 .p1{color:var(--bad);font-weight:600}.p2{color:var(--warn);font-weight:600}.p3{color:var(--muted);font-weight:600}
 #map{height:420px;border-radius:10px}.btn{display:inline-block;background:var(--accent);color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;margin:4px 4px 0 0}
 .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}.qr{text-align:center;max-width:560px;margin:0 auto}
-.qrbox svg{max-width:100%;height:auto}pre{white-space:pre-wrap;text-align:left;background:#f1f5f9;padding:10px;border-radius:8px}
+.qrbox svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}pre{white-space:pre-wrap;text-align:left;background:#f1f5f9;padding:10px;border-radius:8px}
 .kpi{display:flex;gap:16px;flex-wrap:wrap}.kpi div{background:#f1f5f9;border-radius:8px;padding:8px 12px}.kpi b{font-size:20px;display:block}
 .why{border-left:3px solid var(--ai);padding-left:10px;margin:8px 0}
 """

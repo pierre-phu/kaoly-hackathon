@@ -101,6 +101,23 @@ def test_brief_de_la_visite(client, env):
     assert "_" not in (v["visit_type"] + v["status_label"])
 
 
+def test_brief_donne_le_point_de_la_tournee_pour_l_itineraire(client, env, monkeypatch):
+    # « Itinéraire » : le point géocodé par la tournée (cache, sans réseau), pas une recherche du nom fictif
+    from van import routing
+
+    c = env["brain"].q1("SELECT address, postal_code, city FROM clients WHERE master_id = ?", [DEMO_CLIENT])
+    key = f"{c['address'] or ''}|{c['postal_code'] or ''}|{c['city'] or ''}".lower()
+    monkeypatch.setattr(routing, "_geo", {key: [48.8727, 2.3125]})
+    assert client.get(f"/tech/api/visits/{DEMO_VISIT}").json()["client"]["point"] == [48.8727, 2.3125]
+    monkeypatch.setattr(routing, "_geo", {})
+    assert client.get(f"/tech/api/visits/{DEMO_VISIT}").json()["client"]["point"] is None
+
+
+def test_page_itineraire_sans_le_nom_de_l_etablissement(client):
+    html = client.get(f"/tech/{DEMO_TECH}").text
+    assert "maps/dir/?api=1" in html and "c.point" in html and "c.name, c.address" not in html
+
+
 def test_brief_d_une_visite_deja_planifiee(client):
     v = client.get("/tech/api/visits/PLAN-2026-0062").json()
     assert v["ticket_id"] is None and v["client"]["name"] and v["visit_type"] == "Retour chez le client"
