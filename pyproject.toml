@@ -16,15 +16,6 @@ dependencies = [
     "scikit-learn>=1.9.1",
     "rapidfuzz>=3.14.7",
     "streamlit>=1.68.0",
-    "segno>=1.6.6",
-    "imapclient>=4.3.0",
-]
-
-[project.optional-dependencies]
-synthetic = ["faker>=25"]
-record = [
-    "imageio-ffmpeg>=0.8.2",
-    "playwright>=1.66.0",
 ]
 
 [project.scripts]

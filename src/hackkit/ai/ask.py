@@ -23,13 +23,7 @@ from ..load import is_texty
 # Business vocabulary the model can't guess from column names. Fill it in on the day
 # from the CEO interview: it is the cheapest accuracy gain there is.
 GLOSSARY = """
-- Data runs from 2024-01-01 to 2025-12-31 (export date). Amounts in euros. HT = excl. VAT, TTC = incl. VAT.
-- Revenue = invoices "Montant HT" (compta__factures_export) or qty × unit_price_ht on erp__order_lines.
-- Order status values: 'livrée' (delivered), 'livrée partiellement' (partially delivered), 'annulée' (cancelled).
-- Late payment: "Date règlement" > "Échéance". Unpaid: "Date règlement" IS NULL.
-- DSO = average days between "Date facture" and "Date règlement".
-- order channel 'email' / 'téléphone' / 'web' / 'commercial' (sales rep).
-- Customers may appear twice under slightly different names (known duplicates).
+- Brévane Froid & Cuisine: TODO, fill from data/SCHEMA.json and data/context-en/ (statuses, amounts HT/TTC, date range).
 """
 
 

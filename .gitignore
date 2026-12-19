@@ -1,5 +1,5 @@
-# Company data must NEVER be committed (real or generated)
-data/
+# data/ = the public Brévane data room from Kaoly (100% synthetic): committed on purpose.
+# Generated outputs stay out:
 reports/
 *.duckdb
 
@@ -10,3 +10,4 @@ __pycache__/
 .ipynb_checkpoints/
 work/
 node_modules/
+.DS_Store

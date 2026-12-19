@@ -1,0 +1,161 @@
+matricule,prenom,nom,initiales,poste,service,site,manager,date_entree,date_sortie,contrat,temps_travail_pct,niveau_technique,cout_annuel_charge_tranche,email
+E001,Marion,Kone,MKO,Présidente-directrice générale,Direction,Gennevilliers,,2009-09-01,,CDI,100,,> 120 k€,marion.kone@brevane-fc.fr
+E002,Lina,Poirier,LPO,Directeur administratif et financier,Direction,Gennevilliers,E001,2017-03-01,,CDI,100,,90-100 k€,lina.poirier@brevane-fc.fr
+E003,Julie,Laine,JLA,Directeur des opérations,Direction,Gennevilliers,E001,2012-01-09,,CDI,100,,85-95 k€,julie.laine@brevane-fc.fr
+E004,Rachid,Masson,RMA,Directrice commerciale,Commerce,Gennevilliers,E001,2021-05-03,,CDI,100,,85-95 k€,rachid.masson@brevane-fc.fr
+E005,Laurent,Olivier,LOL,Directeur d'agence Lyon,Direction,Vénissieux,E001,2023-04-01,,CDI,100,,75-85 k€,laurent.olivier@brevane-fc.fr
+E006,Anaïs,Dumont,ADU,Responsable RH,RH,Gennevilliers,E002,2010-08-18,,CDI,100,,60-65 k€,anais.dumont@brevane-fc.fr
+E007,Sébastien,Leclerc,SLE,Chargée RH et paie,RH,Gennevilliers,E006,2012-03-26,,CDI,100,,40-45 k€,sebastien.leclerc@brevane-fc.fr
+E008,Amandine,Dumas,ADU,Assistante RH (alternance),RH,Gennevilliers,E006,2025-09-01,,Alternance,100,,< 25 k€,amandine.dumas@brevane-fc.fr
+E009,Stéphane,Julien,SJU,Commercial terrain,Commerce,Gennevilliers,E004,2022-12-10,,CDI,100,,55-65 k€,stephane.julien@brevane-fc.fr
+E010,Sophie,Diallo,SDI,Commercial terrain,Commerce,Gennevilliers,E004,1999-04-16,,CDI,100,,55-65 k€,sophie.diallo@brevane-fc.fr
+E011,Franck,Maillard,FMA,Commercial terrain,Commerce,Gennevilliers,E004,1999-12-01,,CDI,100,,55-65 k€,franck.maillard@brevane-fc.fr
+E012,Julien,Rey,JRE,Commercial terrain,Commerce,Gennevilliers,E004,2014-12-04,,CDI,100,,55-65 k€,julien.rey@brevane-fc.fr
+E013,Bruno,Guillot,BGU,Commercial terrain,Commerce,Gennevilliers,E004,2010-06-18,,CDI,100,,55-65 k€,bruno.guillot@brevane-fc.fr
+E014,Lucas,Benoit,LBE,Commercial terrain,Commerce,Gennevilliers,E004,1998-05-20,,CDI,100,,55-65 k€,lucas.benoit@brevane-fc.fr
+E015,Yasmine,Aubert,YAU,Commercial terrain,Commerce,Vénissieux,E005,2024-10-21,,CDI,100,,50-60 k€,yasmine.aubert@brevane-fc.fr
+E016,Mathilde,Mendy,MME,Commercial terrain,Commerce,Vénissieux,E005,2017-06-15,,CDI,100,,50-60 k€,mathilde.mendy@brevane-fc.fr
+E017,Thomas,Dumont,TDU,Commercial terrain,Commerce,Vénissieux,E005,2013-02-03,,CDI,100,,50-60 k€,thomas.dumont@brevane-fc.fr
+E018,Antoine,Simon,ASI,Responsable grands comptes,Commerce,Gennevilliers,E004,2016-10-03,,CDI,100,,65-75 k€,antoine.simon@brevane-fc.fr
+E019,Romain,Guillaume,RGU,Responsable grands comptes,Commerce,Gennevilliers,E004,2002-01-16,,CDI,100,,65-75 k€,romain.guillaume@brevane-fc.fr
+E020,Loïc,Riviere,LRI,Assistante administration des ventes (devis),Commerce,Gennevilliers,E004,1996-07-20,,CDI,100,,38-42 k€,loic.riviere@brevane-fc.fr
+E021,Jérémy,Dumas,JDU,Assistante administration des ventes (devis),Commerce,Gennevilliers,E004,2024-05-01,,CDI,100,,38-42 k€,jeremy.dumas@brevane-fc.fr
+E022,Karine,Laine,KLA,Assistante administration des ventes (devis),Commerce,Gennevilliers,E004,2003-11-14,,CDI,100,,38-42 k€,karine.laine@brevane-fc.fr
+E023,Bastien,François,BFR,Chargée marketing,Commerce,Gennevilliers,E004,1997-03-26,,CDI,100,,40-45 k€,bastien.francois@brevane-fc.fr
+E024,Nadia,Pierre,NPI,Responsable service client,Service client,Gennevilliers,E003,2012-07-07,,CDI,100,,50-55 k€,nadia.pierre@brevane-fc.fr
+E025,Nadia,Poirier,NPO,Chargé(e) de clientèle SAV,Service client,Gennevilliers,E024,2001-04-21,,CDI,100,,32-36 k€,nadia.poirier@brevane-fc.fr
+E026,Chloé,Renaud,CRE,Chargé(e) de clientèle SAV,Service client,Gennevilliers,E024,2015-05-05,,CDI,100,,32-36 k€,chloe.renaud@brevane-fc.fr
+E027,Fatou,Laurent,FLA,Chargé(e) de clientèle SAV,Service client,Gennevilliers,E024,2020-03-21,,CDI,100,,32-36 k€,fatou.laurent@brevane-fc.fr
+E028,Nadia,Bensaid,NBE,Chargé(e) de clientèle SAV,Service client,Gennevilliers,E024,2024-02-16,,CDI,100,,32-36 k€,nadia.bensaid@brevane-fc.fr
+E029,Leïla,André,LAN,Chargé(e) de clientèle SAV,Service client,Gennevilliers,E024,2010-08-18,,CDI,100,,32-36 k€,leila.andre@brevane-fc.fr
+E030,Nadia,Lemaire,NLE,Chargé(e) de clientèle SAV,Service client,Gennevilliers,E024,2020-06-08,,CDI,100,,32-36 k€,nadia.lemaire@brevane-fc.fr
+E031,Émilie,Robin,ÉRO,Chargé(e) de clientèle SAV,Service client,Gennevilliers,E024,2019-01-23,,CDI,100,,32-36 k€,emilie.robin@brevane-fc.fr
+E032,Adrien,Denis,ADE,Chargé(e) de clientèle SAV,Service client,Gennevilliers,E024,2013-09-25,,CDI,100,,32-36 k€,adrien.denis@brevane-fc.fr
+E033,Émilie,Menard,ÉME,Chargé(e) de clientèle SAV,Service client,Gennevilliers,E024,2021-01-27,,CDI,100,,32-36 k€,emilie.menard@brevane-fc.fr
+E034,Hélène,Mercier,HME,Chargée de clientèle SAV,Service client,Vénissieux,E005,2004-07-16,,CDI,100,,32-36 k€,helene.mercier@brevane-fc.fr
+E035,Rachid,Nguyen,RNG,Chargé de clientèle SAV (intérim),Service client,Gennevilliers,E024,2026-06-01,,Intérim,100,,34-38 k€,rachid.nguyen@brevane-fc.fr
+E036,Sébastien,Poirier,SPO,Responsable planification,Planification,Gennevilliers,E003,2016-10-07,,CDI,100,,48-52 k€,sebastien.poirier@brevane-fc.fr
+E037,Isabelle,Renault,IRE,Planificateur / dispatch,Planification,Gennevilliers,E036,2014-02-20,,CDI,100,,36-40 k€,isabelle.renault@brevane-fc.fr
+E038,Valérie,Dumont,VDU,Planificateur / dispatch,Planification,Gennevilliers,E036,2012-09-07,,CDI,100,,36-40 k€,valerie.dumont@brevane-fc.fr
+E039,Stéphane,Rolland,SRO,Planificateur / dispatch,Planification,Gennevilliers,E036,2023-09-25,,CDI,100,,36-40 k€,stephane.rolland@brevane-fc.fr
+E040,Mélanie,François,MFR,Planificatrice / dispatch,Planification,Vénissieux,E005,2020-11-21,,CDI,100,,36-40 k€,melanie.francois@brevane-fc.fr
+E041,Leïla,Martinez,LMA,Assistante d'exploitation (saisie des rapports),Planification,Vénissieux,E005,1996-04-19,,CDI,100,,30-34 k€,leila.martinez@brevane-fc.fr
+E042,Laurent,Marty,LMA,Chef d'équipe technique,Technique,Gennevilliers,E003,2022-10-07,,CDI,100,,50-55 k€,laurent.marty@brevane-fc.fr
+E043,Isabelle,Collet,ICO,Chef d'équipe technique,Technique,Gennevilliers,E003,2017-08-10,,CDI,100,,50-55 k€,isabelle.collet@brevane-fc.fr
+E044,Cédric,Paris,CPA,Chef d'équipe technique,Technique,Gennevilliers,E003,1999-08-27,,CDI,100,,50-55 k€,cedric.paris@brevane-fc.fr
+E045,Leïla,Lopez,LLO,Chef d'équipe technique,Technique,Gennevilliers,E003,2003-06-06,,CDI,100,,50-55 k€,leila.lopez@brevane-fc.fr
+E046,Océane,Fernandez,OFE,Chef d'équipe technique,Technique,Vénissieux,E005,2024-04-15,,CDI,100,,50-55 k€,oceane.fernandez@brevane-fc.fr
+E047,Nathan,Morin,NMO,Chef d'équipe technique,Technique,Vénissieux,E005,2005-01-20,,CDI,100,,50-55 k€,nathan.morin@brevane-fc.fr
+E048,Maxime,Dupuis,MDU,Technicien frigoriste,Technique,Gennevilliers,E043,2006-07-23,,CDI,100,junior,36-40 k€,maxime.dupuis@brevane-fc.fr
+E049,Antoine,Lemaire,ALE,Technicien frigoriste,Technique,Gennevilliers,E045,2021-11-05,,CDI,100,senior,48-55 k€,antoine.lemaire@brevane-fc.fr
+E050,Chloé,Arnaud,CAR,Technicien frigoriste,Technique,Gennevilliers,E044,2000-10-21,,CDI,100,senior,48-55 k€,chloe.arnaud@brevane-fc.fr
+E051,Yasmine,Julien,YJU,Technicien frigoriste,Technique,Gennevilliers,E044,2002-01-18,,CDI,100,confirmé,42-48 k€,yasmine.julien@brevane-fc.fr
+E052,Maxime,Carre,MCA,Technicien frigoriste,Technique,Gennevilliers,E044,1996-10-09,,CDI,100,confirmé,42-48 k€,maxime.carre@brevane-fc.fr
+E053,Claire,Brunet,CBR,Technicien frigoriste,Technique,Gennevilliers,E043,2025-11-20,,CDI,100,junior,36-40 k€,claire.brunet@brevane-fc.fr
+E054,Alexis,Rodriguez,ARO,Technicien frigoriste,Technique,Gennevilliers,E044,2014-03-17,,CDI,100,junior,36-40 k€,alexis.rodriguez@brevane-fc.fr
+E055,Amandine,Gaillard,AGA,Technicien frigoriste,Technique,Gennevilliers,E045,2005-11-10,,CDI,100,confirmé,42-48 k€,amandine.gaillard@brevane-fc.fr
+E056,Enzo,Moreau,EMO,Technicien cuisine professionnelle,Technique,Gennevilliers,E043,2025-04-16,,CDI,100,junior,36-40 k€,enzo.moreau@brevane-fc.fr
+E057,Aurélie,Dupont,ADU,Technicien frigoriste,Technique,Gennevilliers,E042,2001-06-12,,CDI,100,confirmé,42-48 k€,aurelie.dupont@brevane-fc.fr
+E058,Sandrine,Henry,SHE,Technicien frigoriste,Technique,Gennevilliers,E042,2018-07-11,,CDI,100,senior,48-55 k€,sandrine.henry@brevane-fc.fr
+E059,Stéphane,Paris,SPA,Technicien frigoriste,Technique,Gennevilliers,E043,2023-10-09,,CDI,100,confirmé,42-48 k€,stephane.paris@brevane-fc.fr
+E060,Anthony,Henry,AHE,Technicien frigoriste,Technique,Gennevilliers,E043,1997-05-16,,CDI,100,senior,48-55 k€,anthony.henry@brevane-fc.fr
+E061,Thomas,Huet,THU,Technicien frigoriste,Technique,Gennevilliers,E045,2020-08-07,,CDI,100,confirmé,42-48 k€,thomas.huet@brevane-fc.fr
+E062,Maxime,Bourgeois,MBO,Technicien cuisine professionnelle,Technique,Gennevilliers,E045,2021-01-23,,CDI,100,senior,48-55 k€,maxime.bourgeois@brevane-fc.fr
+E063,Bruno,Dupuis,BDU,Technicien frigoriste,Technique,Gennevilliers,E043,2008-08-19,,CDI,100,junior,36-40 k€,bruno.dupuis@brevane-fc.fr
+E064,Émilie,Breton,ÉBR,Technicien cuisine professionnelle,Technique,Gennevilliers,E043,2002-07-05,,CDI,100,confirmé,42-48 k€,emilie.breton@brevane-fc.fr
+E065,Mélanie,Dufour,MDU,Technicien frigoriste,Technique,Gennevilliers,E043,1999-02-22,,CDI,100,senior,48-55 k€,melanie.dufour@brevane-fc.fr
+E066,Samir,Michel,SMI,Technicien cuisine professionnelle,Technique,Gennevilliers,E045,2021-10-14,,CDI,100,junior,36-40 k€,samir.michel@brevane-fc.fr
+E067,Émilie,Leroy,ÉLE,Technicien frigoriste,Technique,Gennevilliers,E042,2019-06-04,,CDI,100,senior,48-55 k€,emilie.leroy@brevane-fc.fr
+E068,Charlotte,Garnier,CGA,Technicien frigoriste,Technique,Gennevilliers,E042,2011-07-23,,CDI,100,junior,36-40 k€,charlotte.garnier@brevane-fc.fr
+E069,Anthony,Schneider,ASC,Technicien cuisine professionnelle,Technique,Gennevilliers,E045,2018-09-26,,CDI,100,senior,48-55 k€,anthony.schneider@brevane-fc.fr
+E070,Océane,Perrot,OPE,Technicien frigoriste,Technique,Gennevilliers,E042,1996-02-28,,CDI,100,senior,48-55 k€,oceane.perrot@brevane-fc.fr
+E071,Inès,Rey,IRE,Technicien frigoriste,Technique,Gennevilliers,E043,2018-02-04,,CDI,100,confirmé,42-48 k€,ines.rey@brevane-fc.fr
+E072,Julien,Dufour,JDU,Technicien cuisine professionnelle,Technique,Gennevilliers,E044,2000-05-01,,CDI,100,senior,48-55 k€,julien.dufour@brevane-fc.fr
+E073,Charlotte,Laine,CLA,Technicien cuisine professionnelle,Technique,Gennevilliers,E044,2025-04-15,,CDI,100,junior,36-40 k€,charlotte.laine@brevane-fc.fr
+E074,Cédric,Robin,CRO,Technicien frigoriste,Technique,Gennevilliers,E042,2009-12-04,,CDI,100,senior,48-55 k€,cedric.robin@brevane-fc.fr
+E075,Bruno,Dumas,BDU,Technicien cuisine professionnelle,Technique,Gennevilliers,E045,2026-05-18,,CDI,100,junior,36-40 k€,bruno.dumas@brevane-fc.fr
+E076,Romain,Leroy,RLE,Technicien frigoriste,Technique,Gennevilliers,E045,2004-02-25,,CDI,100,confirmé,42-48 k€,romain.leroy@brevane-fc.fr
+E077,Benoît,Ferreira,BFE,Technicien frigoriste,Technique,Gennevilliers,E043,2007-04-25,,CDI,100,confirmé,42-48 k€,benoit.ferreira@brevane-fc.fr
+E078,Rachid,Lecomte,RLE,Technicien frigoriste,Technique,Gennevilliers,E043,2015-04-13,,CDI,100,junior,36-40 k€,rachid.lecomte@brevane-fc.fr
+E079,Valérie,Nicolas,VNI,Technicien frigoriste,Technique,Gennevilliers,E043,2022-07-24,,CDI,100,senior,48-55 k€,valerie.nicolas@brevane-fc.fr
+E080,Pascal,Denis,PDE,Technicien frigoriste,Technique,Gennevilliers,E044,2022-07-17,,CDI,100,senior,48-55 k€,pascal.denis@brevane-fc.fr
+E081,Franck,Blanchard,FBL,Technicien frigoriste,Technique,Gennevilliers,E043,2020-07-08,,CDI,100,confirmé,42-48 k€,franck.blanchard@brevane-fc.fr
+E082,Karim,Vincent,KVI,Technicien cuisine professionnelle,Technique,Gennevilliers,E045,2004-10-19,,CDI,100,senior,48-55 k€,karim.vincent@brevane-fc.fr
+E083,Pascal,Deschamps,PDE,Technicien cuisine professionnelle,Technique,Gennevilliers,E043,2011-05-22,,CDI,100,confirmé,42-48 k€,pascal.deschamps@brevane-fc.fr
+E084,Lucas,Muller,LMU,Technicien frigoriste,Technique,Gennevilliers,E042,2004-12-12,,CDI,100,senior,48-55 k€,lucas.muller@brevane-fc.fr
+E085,Mathieu,Chevalier,MCH,Technicien frigoriste,Technique,Gennevilliers,E045,2005-12-15,,CDI,100,confirmé,42-48 k€,mathieu.chevalier@brevane-fc.fr
+E086,Julien,Moreau,JMO,Technicien cuisine professionnelle,Technique,Gennevilliers,E044,1996-10-20,,CDI,100,senior,48-55 k€,julien.moreau@brevane-fc.fr
+E087,Océane,Bernard,OBE,Technicien frigoriste,Technique,Gennevilliers,E044,1997-06-03,,CDI,100,junior,36-40 k€,oceane.bernard@brevane-fc.fr
+E088,Alexis,Blanc,ABL,Technicien frigoriste,Technique,Gennevilliers,E045,2025-08-10,,CDI,100,junior,36-40 k€,alexis.blanc@brevane-fc.fr
+E089,Mathieu,Fernandez,MFE,Technicien cuisine professionnelle,Technique,Gennevilliers,E044,2016-07-11,,CDI,100,senior,48-55 k€,mathieu.fernandez@brevane-fc.fr
+E090,Nadia,Dumas,NDU,Technicien frigoriste,Technique,Gennevilliers,E044,2026-07-23,,CDI,100,junior,36-40 k€,nadia.dumas@brevane-fc.fr
+E091,Sarah,Carre,SCA,Technicien frigoriste,Technique,Gennevilliers,E045,2019-01-25,,CDI,100,senior,48-55 k€,sarah.carre@brevane-fc.fr
+E092,Lucas,Maillard,LMA,Technicien frigoriste,Technique,Vénissieux,E046,2005-09-15,,CDI,100,confirmé,42-48 k€,lucas.maillard@brevane-fc.fr
+E093,Hélène,Dumas,HDU,Technicien frigoriste,Technique,Vénissieux,E047,2015-06-20,,CDI,100,senior,48-55 k€,helene.dumas@brevane-fc.fr
+E094,David,Deschamps,DDE,Technicien frigoriste,Technique,Vénissieux,E047,2024-11-13,,CDI,100,senior,48-55 k€,david.deschamps@brevane-fc.fr
+E095,Leïla,Dufour,LDU,Technicien cuisine professionnelle,Technique,Vénissieux,E046,2021-03-28,,CDI,100,senior,48-55 k€,leila.dufour@brevane-fc.fr
+E096,Charlotte,Nicolas,CNI,Technicien frigoriste,Technique,Vénissieux,E046,2020-12-25,,CDI,100,senior,48-55 k€,charlotte.nicolas@brevane-fc.fr
+E097,Laurent,Maillard,LMA,Technicien cuisine professionnelle,Technique,Vénissieux,E046,2016-11-02,,CDI,100,confirmé,42-48 k€,laurent.maillard2@brevane-fc.fr
+E098,Inès,Caron,ICA,Technicien cuisine professionnelle,Technique,Vénissieux,E046,2022-01-28,,CDI,100,senior,48-55 k€,ines.caron@brevane-fc.fr
+E099,Sébastien,Fournier,SFO,Technicien cuisine professionnelle,Technique,Vénissieux,E047,2017-05-13,,CDI,100,senior,48-55 k€,sebastien.fournier@brevane-fc.fr
+E100,Laura,Menard,LME,Technicien frigoriste,Technique,Vénissieux,E046,2026-05-17,,CDI,100,junior,36-40 k€,laura.menard@brevane-fc.fr
+E101,Dylan,Deschamps,DDE,Technicien frigoriste,Technique,Vénissieux,E047,2013-06-28,,CDI,100,confirmé,42-48 k€,dylan.deschamps2@brevane-fc.fr
+E102,Élodie,François,ÉFR,Technicien cuisine professionnelle,Technique,Vénissieux,E046,1996-01-06,,CDI,100,junior,36-40 k€,elodie.francois@brevane-fc.fr
+E103,Sarah,Fleury,SFL,Technicien cuisine professionnelle,Technique,Vénissieux,E047,2003-08-20,,CDI,100,confirmé,42-48 k€,sarah.fleury@brevane-fc.fr
+E104,Romain,Maillard,RMA,Technicien frigoriste,Technique,Vénissieux,E046,2007-12-05,,CDI,100,junior,36-40 k€,romain.maillard@brevane-fc.fr
+E105,Sandrine,Boyer,SBO,Technicien frigoriste,Technique,Vénissieux,E046,2016-02-26,,CDI,100,confirmé,42-48 k€,sandrine.boyer@brevane-fc.fr
+E106,Manon,François,MFR,Technicien frigoriste,Technique,Vénissieux,E047,2010-06-27,,CDI,100,confirmé,42-48 k€,manon.francois@brevane-fc.fr
+E107,Thomas,Gaillard,TGA,Technicien cuisine professionnelle,Technique,Vénissieux,E047,2025-04-01,,CDI,100,junior,36-40 k€,thomas.gaillard@brevane-fc.fr
+E108,Thomas,Marie,TMA,Technicien frigoriste,Technique,Vénissieux,E046,2026-01-13,,CDI,100,junior,36-40 k€,thomas.marie@brevane-fc.fr
+E109,Sophie,Leclercq,SLE,Technicien frigoriste,Technique,Vénissieux,E046,2012-10-12,,CDI,100,confirmé,42-48 k€,sophie.leclercq@brevane-fc.fr
+E110,Chloé,Giraud,CGI,Technicien frigoriste,Technique,Gennevilliers,E044,2022-09-01,2025-09-08,CDI,100,confirmé,42-48 k€,chloe.giraud@brevane-fc.fr
+E111,Inès,Le,ILE,Technicien cuisine professionnelle,Technique,Gennevilliers,E042,2017-09-01,2025-05-04,CDI,100,senior,48-55 k€,ines.le@brevane-fc.fr
+E112,Nadia,Rodriguez,NRO,Technicien frigoriste,Technique,Gennevilliers,E044,2016-05-01,2025-07-09,CDI,100,confirmé,42-48 k€,nadia.rodriguez@brevane-fc.fr
+E113,Anthony,Roux,ARO,Technicien frigoriste,Technique,Gennevilliers,E042,2021-10-01,2025-04-29,CDI,100,confirmé,42-48 k€,anthony.roux@brevane-fc.fr
+E114,Élodie,Lucas,ÉLU,Technicien frigoriste,Technique,Gennevilliers,E042,2020-08-01,2025-05-04,CDI,100,junior,36-40 k€,elodie.lucas@brevane-fc.fr
+E115,Marion,Rolland,MRO,Technicien frigoriste,Technique,Gennevilliers,E045,2022-06-01,2025-06-18,CDI,100,senior,48-55 k€,marion.rolland@brevane-fc.fr
+E116,David,Duval,DDU,Technicien cuisine professionnelle,Technique,Gennevilliers,E045,2022-09-01,2025-07-24,CDI,100,confirmé,42-48 k€,david.duval@brevane-fc.fr
+E117,Sarah,Blanc,SBL,Technicien frigoriste,Technique,Vénissieux,E046,2022-08-01,2026-07-16,CDI,100,junior,36-40 k€,sarah.blanc@brevane-fc.fr
+E118,Karim,Giraud,KGI,Technicien frigoriste,Technique,Vénissieux,E046,2019-03-01,2025-06-09,CDI,100,junior,36-40 k€,karim.giraud@brevane-fc.fr
+E119,Antoine,Aubry,AAU,Technicien cuisine professionnelle,Technique,Vénissieux,E047,2020-06-01,2025-02-13,CDI,100,senior,48-55 k€,antoine.aubry@brevane-fc.fr
+E120,Alexis,Traoré,ATR,Responsable atelier et installations,Installation,Gennevilliers,E003,2009-01-15,,CDI,100,,55-60 k€,alexis.traore@brevane-fc.fr
+E121,Nadia,Muller,NMU,Monteur frigoriste installation,Installation,Gennevilliers,E120,1998-10-27,,CDI,100,,40-46 k€,nadia.muller@brevane-fc.fr
+E122,Océane,Diallo,ODI,Monteur frigoriste installation,Installation,Gennevilliers,E120,2001-03-17,,CDI,100,,40-46 k€,oceane.diallo@brevane-fc.fr
+E123,Romain,Mercier,RME,Monteur frigoriste installation,Installation,Gennevilliers,E120,1999-05-04,,CDI,100,,40-46 k€,romain.mercier@brevane-fc.fr
+E124,Valérie,Brunet,VBR,Monteur frigoriste installation,Installation,Gennevilliers,E120,2007-06-16,,CDI,100,,40-46 k€,valerie.brunet@brevane-fc.fr
+E125,Rachid,Guillot,RGU,Monteur frigoriste installation,Installation,Gennevilliers,E120,2024-02-02,,CDI,100,,40-46 k€,rachid.guillot@brevane-fc.fr
+E126,Benoît,Marie,BMA,Monteur frigoriste installation,Installation,Gennevilliers,E120,2021-06-21,,CDI,100,,40-46 k€,benoit.marie@brevane-fc.fr
+E127,Alexis,Rousseau,ARO,Monteur frigoriste installation,Installation,Gennevilliers,E120,2021-07-09,,CDI,100,,40-46 k€,alexis.rousseau@brevane-fc.fr
+E128,Mélanie,Renard,MRE,Monteur frigoriste installation,Installation,Gennevilliers,E120,2019-07-14,,CDI,100,,40-46 k€,melanie.renard@brevane-fc.fr
+E129,Amandine,Caron,ACA,Monteur frigoriste installation,Installation,Gennevilliers,E120,2024-08-08,,CDI,100,,40-46 k€,amandine.caron@brevane-fc.fr
+E130,Anthony,Faure,AFA,Monteur frigoriste installation,Installation,Gennevilliers,E120,1999-02-03,,CDI,100,,40-46 k€,anthony.faure@brevane-fc.fr
+E131,Dylan,Leroy,DLE,Monteur frigoriste installation,Installation,Vénissieux,E005,2014-10-07,,CDI,100,,40-46 k€,dylan.leroy@brevane-fc.fr
+E132,Antoine,Leroux,ALE,Monteur frigoriste installation,Installation,Vénissieux,E005,2016-12-08,,CDI,100,,40-46 k€,antoine.leroux@brevane-fc.fr
+E133,Florian,Roux,FRO,Monteur frigoriste installation,Installation,Vénissieux,E005,2006-12-04,,CDI,100,,40-46 k€,florian.roux@brevane-fc.fr
+E134,Élodie,Roux,ÉRO,Responsable bureau d'études,Bureau d'études,Gennevilliers,E003,2006-06-04,,CDI,100,,60-65 k€,elodie.roux@brevane-fc.fr
+E135,Karine,Vincent,KVI,Dessinateur-projeteur,Bureau d'études,Gennevilliers,E003,2018-02-20,,CDI,100,,45-50 k€,karine.vincent@brevane-fc.fr
+E136,Lucie,Roy,LRO,Chargé d'affaires installation,Bureau d'études,Gennevilliers,E003,2005-05-19,,CDI,100,,50-55 k€,lucie.roy@brevane-fc.fr
+E137,Hélène,Dupuis,HDU,Chargé d'affaires installation,Bureau d'études,Gennevilliers,E003,2004-11-23,,CDI,100,,50-55 k€,helene.dupuis@brevane-fc.fr
+E138,Jérémy,Mercier,JME,Responsable logistique et achats,Logistique,Gennevilliers,E003,2006-07-23,,CDI,100,,50-55 k€,jeremy.mercier@brevane-fc.fr
+E139,Bruno,Schneider,BSC,Acheteur pièces détachées,Logistique,Gennevilliers,E138,2023-12-27,,CDI,100,,40-44 k€,bruno.schneider@brevane-fc.fr
+E140,Valérie,Barre,VBA,Acheteuse pièces et garanties,Logistique,Gennevilliers,E138,2006-01-20,,CDI,100,,38-42 k€,valerie.barre@brevane-fc.fr
+E141,Laura,Guillaume,LGU,Magasinier,Logistique,Gennevilliers,E138,2009-07-21,,CDI,100,,30-34 k€,laura.guillaume@brevane-fc.fr
+E142,Nathalie,Diallo,NDI,Magasinier,Logistique,Gennevilliers,E138,1997-07-21,,CDI,100,,30-34 k€,nathalie.diallo@brevane-fc.fr
+E143,Yasmine,Renaud,YRE,Magasinier,Logistique,Gennevilliers,E138,2013-05-20,,CDI,100,,30-34 k€,yasmine.renaud@brevane-fc.fr
+E144,Romain,Lucas,RLU,Magasinier,Logistique,Gennevilliers,E138,2024-01-26,,CDI,100,,30-34 k€,romain.lucas@brevane-fc.fr
+E145,Laurent,Dupuis,LDU,Magasinier,Logistique,Vénissieux,E005,2009-11-14,,CDI,100,,30-34 k€,laurent.dupuis@brevane-fc.fr
+E146,Yasmine,Moulin,YMO,Magasinier,Logistique,Vénissieux,E005,2005-11-06,,CDI,100,,30-34 k€,yasmine.moulin@brevane-fc.fr
+E147,Camille,Faure,CFA,Gestionnaire de flotte et outillage,Logistique,Gennevilliers,E138,2010-12-25,,CDI,100,,36-40 k€,camille.faure@brevane-fc.fr
+E148,Julien,Nguyen,JNG,Responsable comptable,Finance,Gennevilliers,E002,2014-09-15,,CDI,100,,55-60 k€,julien.nguyen@brevane-fc.fr
+E149,Adrien,Faure,AFA,Comptable,Finance,Gennevilliers,E148,2015-01-12,,CDI,100,,38-42 k€,adrien.faure@brevane-fc.fr
+E150,Bastien,Girard,BGI,Comptable,Finance,Gennevilliers,E148,2013-01-08,,CDI,100,,38-42 k€,bastien.girard@brevane-fc.fr
+E151,Anthony,Traoré,ATR,Chargée de recouvrement,Finance,Gennevilliers,E148,2003-04-05,,CDI,100,,36-40 k€,anthony.traore@brevane-fc.fr
+E152,Maxime,Rodriguez,MRO,Comptable (agence Lyon),Finance,Vénissieux,E005,2007-08-24,,CDI,100,,36-40 k€,maxime.rodriguez@brevane-fc.fr
+E153,Océane,Benali,OBE,Contrôleur de gestion,Finance,Gennevilliers,E002,1998-05-24,,CDI,100,,55-60 k€,oceane.benali@brevane-fc.fr
+E154,Laura,Lefebvre,LLE,Assistante facturation,Finance,Gennevilliers,E148,2020-02-28,,CDI,100,,32-36 k€,laura.lefebvre@brevane-fc.fr
+E155,Lucas,Vidal,LVI,Responsable informatique,Informatique,Gennevilliers,E002,2018-04-23,,CDI,100,,60-65 k€,lucas.vidal@brevane-fc.fr
+E156,Bruno,Roche,BRO,Alternant informatique,Informatique,Gennevilliers,E002,2025-09-01,,Alternance,100,,< 25 k€,bruno.roche@brevane-fc.fr
+E157,Céline,Vincent,CVI,Responsable QHSE et fluides frigorigènes,Qualité,Gennevilliers,E003,2004-06-19,,CDI,100,,50-55 k€,celine.vincent@brevane-fc.fr
+E158,Stéphane,Remy,SRE,Assistante de direction,Direction,Gennevilliers,E001,1998-06-08,,CDI,100,,38-42 k€,stephane.remy@brevane-fc.fr
+E159,Julie,Fabre,JFA,Office manager et accueil,Direction,Gennevilliers,E002,2007-09-01,,CDI,100,,30-34 k€,julie.fabre@brevane-fc.fr
+E160,Bastien,Caron,BCA,Gestionnaire contrats de maintenance,Commerce,Gennevilliers,E004,1998-04-27,,CDI,100,,38-42 k€,bastien.caron@brevane-fc.fr

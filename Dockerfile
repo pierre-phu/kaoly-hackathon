@@ -1,4 +1,4 @@
-# One container = the whole product: the desk worker (background) + the Streamlit app (foreground).
+# One container = the whole product: the Streamlit app.
 # Used by Railway (railway.json) and works as-is on Render / Fly / any Docker host.
 FROM python:3.12-slim
 
@@ -9,9 +9,9 @@ WORKDIR /app
 # Dependencies first (cached layer), then the code. The project is installed editable:
 # hackkit finds data/, work/ and reports/ relative to the repo root (/app).
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project --extra synthetic
+RUN uv sync --frozen --no-install-project
 COPY . .
-RUN uv sync --frozen --extra synthetic && chmod +x deploy/start.sh
+RUN uv sync --frozen && chmod +x deploy/start.sh
 
 EXPOSE 8501
 CMD ["deploy/start.sh"]

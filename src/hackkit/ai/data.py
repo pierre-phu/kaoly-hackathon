@@ -16,22 +16,11 @@ import pandas as pd
 from ..load import load_folder
 from .llm import ROOT
 
-# Table / column names for the rehearsal company. Adapt on the day.
-CATALOGUE = {"table": "erp__catalogue_produits", "sku": "SKU", "label": "Désignation", "family": "Famille"}
-CUSTOMERS = {"table": "erp__customers", "id": "customer_id", "name": "company_name"}
-ORDERS = {"table": "erp__orders", "id": "order_id", "customer": "customer_id"}
-ORDER_LINES = {"table": "erp__order_lines", "order": "order_id", "sku": "sku"}
-TICKETS = {"table": "support__tickets", "id": "ticket_id", "text": "body", "label": "category"}
-INBOX = "inbox"
+# Table / column names for Brévane: fill in as the product needs them (see data/SCHEMA.json).
 
 
 def data_dir() -> Path:
-    return ROOT / os.getenv("HACKKIT_DATA", "data/example_company")
-
-
-def ground_truth_dir() -> Path:
-    d = data_dir()
-    return d.parent / f"{d.name}_ground_truth"
+    return ROOT / os.getenv("HACKKIT_DATA", "data")
 
 
 @lru_cache(maxsize=1)

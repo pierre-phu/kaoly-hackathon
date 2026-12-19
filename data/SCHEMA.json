@@ -1,0 +1,426 @@
+{
+  "_meta": {
+    "company": "Brévane Froid & Cuisine SAS (100% synthetic French refrigeration & kitchen repair SME)",
+    "export_date": "2026-12-01",
+    "history_window": "2024-12-01 to 2026-11-30",
+    "active_schedule_window": "2026-12-01 to 2026-12-05 (interventions/interventions_planifiees.csv + rh/planning_techniciens.csv)",
+    "languages": {
+      "raw_tables_and_messages": "French (authentic messy Paris Sellsy/Sage vs Lyon EBP/paper formats)",
+      "english_context_folder": "data/context-en/ (verified English versions of all 13 company memos + 15 employee interviews)"
+    },
+    "important_quirks": [
+      "Lyon CSVs (clients_lyon_ebp.csv, factures_lyon_ebp.csv, interventions_lyon.csv) use semicolon ';' delimiter, UTF-8 BOM (utf-8-sig), French comma decimals ('1 140,00'), mixed dd/mm/yy and dd/mm/yyyy dates, and 3-letter technician initials (not unique across all staff!).",
+      "messagerie/courriels.jsonl contains 20,113 emails whose pieces_jointes field lists .jpg/.pdf attachment filenames ONLY — no binary image/PDF files exist in the data room.",
+      "Join keys: Paris clients = CLI-xxxxx, Lyon clients = 411LYxxxx (duplicates exist across branches; normalize SIRET by stripping spaces). Equipment = EQ-xxxxxx (or free text in Lyon). Contracts = CT-.... Visits = INT-IDF-... / LYyy-... / PLAN-2026-.... Techs = Exxx or 3-letter initials."
+    ]
+  },
+  "files": [
+    {
+      "path": "commerce/devis.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 4864,
+      "description": "Quotes (requested, sent, accepted/declined/pending)",
+      "columns_fr_to_en": {
+        "devis_id": "Quote ID",
+        "agence": "Branch",
+        "client_ref": "Customer ID",
+        "date_demande": "Request date",
+        "date_envoi": "Sent date",
+        "origine": "Lead source",
+        "objet": "Work type",
+        "montant_ht": "Amount excl. VAT (€)",
+        "statut": "Status (accepte/refuse/sans_reponse/en_attente/a_envoyer)",
+        "date_reponse": "Response date",
+        "redige_par": "Drafted by employee ID",
+        "intervention_liee": "Linked visit ID"
+      }
+    },
+    {
+      "path": "contrats/contrats_maintenance.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 1675,
+      "description": "Maintenance contracts (Essentiel / Confort / Premium)",
+      "columns_fr_to_en": {
+        "contrat_id": "Contract ID",
+        "client_ref": "Customer ID",
+        "formule": "Tier (Essentiel/Confort/Premium)",
+        "date_debut": "Start date",
+        "reconduction": "Renewal clause (expresse/tacite)",
+        "prix_annuel_ht": "Annual price excl. VAT (€)",
+        "nb_equipements": "Covered machines count",
+        "date_fin": "End date",
+        "statut": "Status (actif/échu non renouvelé/résilié)",
+        "dernier_renouvellement": "Last renewal date"
+      }
+    },
+    {
+      "path": "crm/clients_idf_sellsy.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 4152,
+      "description": "Paris/IDF customer CRM (Sellsy)",
+      "columns_fr_to_en": {
+        "id_client": "Customer ID (CLI-xxxxx)",
+        "raison_sociale": "Legal company name",
+        "enseigne_groupe": "Chain/brand name",
+        "segment": "Business segment",
+        "adresse": "Street address",
+        "code_postal": "Postal code",
+        "ville": "City",
+        "siret": "14-digit French business ID",
+        "contact_principal": "Primary contact",
+        "telephone": "Phone",
+        "email": "Email",
+        "commercial_id": "Sales rep ID",
+        "date_creation": "Created date",
+        "statut": "Status"
+      }
+    },
+    {
+      "path": "crm/clients_lyon_ebp.csv",
+      "format": "csv",
+      "delimiter": ";",
+      "utf8_bom": true,
+      "rows": 1229,
+      "description": "Lyon customer CRM (EBP — semicolon, BOM, French decimals)",
+      "columns_fr_to_en": {
+        "Code": "Customer ID (411LYxxxx)",
+        "Nom": "Customer name",
+        "Adresse 1": "Street address",
+        "CP": "Postal code",
+        "Ville": "City",
+        "Tél": "Phone",
+        "Siret": "French SIRET (may have spaces)",
+        "Catégorie": "Business category",
+        "Date création": "Created date (mixed French formats)",
+        "Encours autorisé": "Credit limit (French decimals)",
+        "Actif": "Active (Oui/Non)",
+        "Représentant": "Sales rep 3-letter initials"
+      }
+    },
+    {
+      "path": "finance/factures_idf_sage.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 31663,
+      "description": "Paris/IDF invoices (Sage 100)",
+      "columns_fr_to_en": {
+        "numero": "Invoice number (FA...)",
+        "date_facture": "Invoice date",
+        "client_ref": "Customer ID",
+        "client_libelle": "Customer name fallback",
+        "nature": "Category (contrat/intervention)",
+        "intervention_id": "Linked visit ID",
+        "contrat_id": "Linked contract ID",
+        "montant_ht": "Excl. VAT (€)",
+        "tva": "VAT (€)",
+        "montant_ttc": "Incl. VAT (€)",
+        "date_echeance": "Due date",
+        "date_reglement": "Paid date (blank=unpaid)",
+        "nb_relances": "Payment reminders sent"
+      }
+    },
+    {
+      "path": "finance/factures_lyon_ebp.csv",
+      "format": "csv",
+      "delimiter": ";",
+      "utf8_bom": true,
+      "rows": 9661,
+      "description": "Lyon invoices (EBP — semicolon, BOM, French decimals/dates)",
+      "columns_fr_to_en": {
+        "N° pièce": "Invoice number (LY-F...)",
+        "Date": "Invoice date",
+        "Code client": "Customer ID",
+        "Nature": "Category",
+        "Réf. bon": "Linked job sheet ID (sometimes blank)",
+        "Total HT": "Excl. VAT (French format)",
+        "Total TTC": "Incl. VAT (French format)",
+        "Echéance": "Due date",
+        "Réglée le": "Paid date (blank=unpaid)",
+        "Relances": "Reminders count"
+      }
+    },
+    {
+      "path": "interventions/interventions_idf.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 41277,
+      "description": "Paris/IDF historical field visits (Dec 2024–Nov 2026)",
+      "columns_fr_to_en": {
+        "intervention_id": "Visit ID",
+        "date_demande": "Request timestamp",
+        "canal": "Intake channel",
+        "client_ref": "Customer ID",
+        "equipement_id": "Machine ID",
+        "type": "Visit type (depannage/revisite/preventive/controle_etancheite/installation/visite_devis)",
+        "priorite": "P1/P2/P3",
+        "symptome_client": "Reported symptom (French)",
+        "technicien": "Technician ID (Exxx)",
+        "debut_intervention": "Start timestamp",
+        "trajet_min": "Travel minutes",
+        "duree_sur_site_min": "On-site minutes",
+        "statut": "terminee/client_absent/annulee",
+        "resultat": "resolu/piece_a_commander/non_resolu/devis_a_faire",
+        "code_panne": "Fault code",
+        "compte_rendu": "Tech notes (French)",
+        "rapport": "app or papier",
+        "contrat_id": "Recorded contract ID",
+        "intervention_origine": "Parent visit ID",
+        "nb_equipements": "Machines serviced"
+      }
+    },
+    {
+      "path": "interventions/interventions_lyon.csv",
+      "format": "csv",
+      "delimiter": ";",
+      "utf8_bom": true,
+      "rows": 12942,
+      "description": "Lyon historical field visits (re-typed paper slips — semicolon, BOM)",
+      "columns_fr_to_en": {
+        "N° bon": "Job sheet ID (LYyy-...)",
+        "Date demande": "Request timestamp",
+        "Canal": "MAIL/TEL/WhatsApp",
+        "Code client": "Customer ID",
+        "Client": "Customer name",
+        "Matériel": "Machine ID or French free text",
+        "Type": "DEP/RETOUR/PREV/etc.",
+        "Prio": "P1/P2/P3",
+        "Panne signalée": "Reported fault (French)",
+        "Tech": "3-letter initials (not unique!)",
+        "Date interv": "Visit date (mixed formats)",
+        "Durée": "Duration ('1h16' or minutes)",
+        "Etat": "Status",
+        "Résultat": "Outcome",
+        "Observations": "Tech free-text notes (often contains part refs!)",
+        "Saisi le": "Date re-typed from paper"
+      }
+    },
+    {
+      "path": "interventions/interventions_planifiees.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 190,
+      "description": "ACTIVE & UPCOMING scheduled visits for Dec 1–5, 2026 (Paris & Lyon)",
+      "columns_fr_to_en": {
+        "planif_id": "Scheduled job ID (PLAN-2026-xxxx)",
+        "date_prevue": "Scheduled date (2026-12-01 to 2026-12-05)",
+        "creneau_prevu": "Time slot (e.g. 08:00-10:00)",
+        "agence": "Branch (Gennevilliers/Vénissieux)",
+        "client_ref": "Customer ID",
+        "client_nom": "Customer name",
+        "equipement_id": "Machine ID",
+        "type": "depannage/revisite/preventive",
+        "priorite": "P1/P2/P3",
+        "technicien": "Assigned technician ID (Exxx)",
+        "statut": "en_cours (live now) / planifiee (scheduled) / en_attente_piece (awaiting part)",
+        "piece_attendue": "Expected spare part code (if awaiting part)",
+        "intervention_origine": "Original Nov visit ID (for return visits)",
+        "notes_dispatch": "Dispatcher note (French)"
+      }
+    },
+    {
+      "path": "interventions/pieces_utilisees.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 9128,
+      "description": "Spare parts formally logged per visit",
+      "columns_fr_to_en": {
+        "intervention_id": "Visit ID",
+        "ref_piece": "Part code",
+        "quantite": "Quantity used",
+        "origine": "magasin (warehouse) or vehicule (van)"
+      }
+    },
+    {
+      "path": "messagerie/courriels.jsonl",
+      "format": "jsonl",
+      "delimiter": null,
+      "utf8_bom": false,
+      "rows": 37462,
+      "description": "37,462 emails across 7 shared inboxes (JSONL)",
+      "columns_fr_to_en": {
+        "id": "Email ID",
+        "thread": "Thread ID",
+        "boite": "Mailbox (sav@, sav-lyon@, devis@, compta@, achats@, contrats@, direction@)",
+        "date": "ISO timestamp",
+        "de": "From",
+        "a": "To",
+        "objet": "Subject",
+        "corps": "Body text (French)",
+        "pieces_jointes": "Attachment filenames ONLY (no binary files)"
+      }
+    },
+    {
+      "path": "messagerie/teams.jsonl",
+      "format": "jsonl",
+      "delimiter": null,
+      "utf8_bom": false,
+      "rows": 10830,
+      "description": "Internal Microsoft Teams messages across 7 channels (JSONL)",
+      "columns_fr_to_en": {
+        "id": "Message ID",
+        "canal": "Channel (#dispatch-idf, #dispatch-lyon, #magasin, #commerce, #lyon, #direction, #general)",
+        "date": "ISO timestamp",
+        "auteur": "Author employee ID",
+        "texte": "Message text (French)",
+        "reponse_a": "Parent message ID"
+      }
+    },
+    {
+      "path": "parc/parc_equipements.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 28580,
+      "description": "28,580 installed machines at client sites",
+      "columns_fr_to_en": {
+        "equipement_id": "Machine ID (EQ-xxxxxx)",
+        "client_ref": "Customer ID",
+        "agence": "Branch",
+        "type": "Equipment type (French)",
+        "marque": "Brand",
+        "modele": "Model",
+        "numero_serie": "Serial number",
+        "date_mise_en_service": "Install date",
+        "vendu_par_brevane": "Sold by Brévane (oui/non)",
+        "fluide": "Refrigerant gas",
+        "charge_kg": "Refrigerant charge kg (French comma in Lyon)",
+        "contrat_id": "Authoritative contract ID",
+        "dernier_controle_etancheite": "Last regulatory leak check",
+        "localisation": "Room/spot at client"
+      }
+    },
+    {
+      "path": "rh/planning_techniciens.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 30817,
+      "description": "Daily technician roster (Dec 2024 through Dec 5, 2026)",
+      "columns_fr_to_en": {
+        "date": "ISO date",
+        "matricule": "Technician ID",
+        "statut": "travail/conge/maladie/formation",
+        "astreinte": "On-call flag (oui/blank)"
+      }
+    },
+    {
+      "path": "rh/salaries.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 160,
+      "description": "160 employees across 2-year window (150 active)",
+      "columns_fr_to_en": {
+        "matricule": "Employee ID",
+        "prenom": "First name",
+        "nom": "Last name",
+        "initiales": "3-letter initials",
+        "poste": "Job title",
+        "service": "Department",
+        "site": "Gennevilliers/Vénissieux",
+        "manager": "Manager ID",
+        "date_entree": "Hire date",
+        "date_sortie": "Exit date (blank=active)",
+        "contrat": "CDI/Intérim",
+        "temps_travail_pct": "FTE %",
+        "niveau_technique": "Tech seniority",
+        "cout_annuel_charge_tranche": "Annual cost band (€)",
+        "email": "Work email"
+      }
+    },
+    {
+      "path": "stock/catalogue_pieces.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 571,
+      "description": "571 spare parts with buy/sell prices",
+      "columns_fr_to_en": {
+        "ref": "Part code",
+        "libelle": "French description",
+        "famille": "Part family",
+        "marque": "Brand",
+        "prix_achat_ht": "Buy price excl. VAT (€)",
+        "prix_vente_ht": "Sell price excl. VAT (€)"
+      }
+    },
+    {
+      "path": "stock/garanties_constructeur.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 84,
+      "description": "84 manufacturer warranty claims filed",
+      "columns_fr_to_en": {
+        "demande_id": "Claim ID",
+        "intervention_id": "Visit ID",
+        "equipement_id": "Machine ID",
+        "fabricant": "Manufacturer",
+        "ref_piece": "Part code",
+        "date_demande": "Claim date",
+        "montant_reclame_ht": "Claimed amount (€)",
+        "statut": "acceptée/en attente/refusée",
+        "avoir_ht": "Credit note received (€)",
+        "saisi_par": "Filed by employee ID"
+      }
+    },
+    {
+      "path": "stock/stock_magasins.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 571,
+      "description": "Paris & Lyon warehouse quantities",
+      "columns_fr_to_en": {
+        "ref": "Part code",
+        "stock_gennevilliers": "Paris warehouse qty",
+        "stock_venissieux": "Lyon warehouse qty",
+        "seuil_reappro": "Reorder threshold"
+      }
+    },
+    {
+      "path": "stock/stock_vehicules.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 2480,
+      "description": "Nov 2026 van inventory vs 2019 target kit",
+      "columns_fr_to_en": {
+        "technicien": "Technician ID",
+        "ref": "Part code",
+        "quantite": "Actual qty in van",
+        "quantite_cible_kit": "2019 kit target qty"
+      }
+    },
+    {
+      "path": "telephonie/appels_aircall.csv",
+      "format": "csv",
+      "delimiter": ",",
+      "utf8_bom": false,
+      "rows": 93113,
+      "description": "93,113 inbound Aircall phone logs",
+      "columns_fr_to_en": {
+        "date_heure": "Call timestamp",
+        "file": "Call queue",
+        "numero_appelant": "Caller phone",
+        "client_ref": "Matched customer ID",
+        "attente_s": "Wait seconds",
+        "decroche": "Answered (oui/non)",
+        "duree_s": "Talk seconds",
+        "agent": "Agent employee ID",
+        "motif": "Tagged reason (often blank/Autre)",
+        "note": "Agent free-text note"
+      }
+    }
+  ]
+}

@@ -1,11 +1,9 @@
-"""Pitch demo: one app, four tabs.
+"""Pitch demo: one app, two tabs.
 
     uv run streamlit run app/demo.py
 
 1. Opportunities   ROI ranking from reports/<company>_opportunities.json (no API calls)
-2. Order agent     inbox email -> ERP order draft, flagged lines for review
-3. Support copilot ticket -> category -> answer from ERP data or AI draft
-4. Ask your data   plain-language question -> SQL -> answer + chart
+2. Ask your data   plain-language question -> SQL -> answer + chart
 
 Paid calls are OFF by default: Claude answers already in work/llm_cache replay for free
 (marked ⚡), everything else uses the free method. Flip the sidebar toggle to spend.
@@ -33,11 +31,9 @@ style.apply()
 # --------------------------------------------------------------------------- #
 # Sidebar: company, budget guard
 # --------------------------------------------------------------------------- #
-data_root = ROOT / os.getenv("HACKKIT_DATA", "data/example_company")
-company = data_root.name
-brief = data_root / "BRIEF.md"
-display_name = (brief.read_text(encoding="utf-8").splitlines()[0].lstrip("# ").split(" — ")[0]
-                if brief.exists() else company.replace("_", " ").title())
+data_root = ROOT / os.getenv("HACKKIT_DATA", "data")
+company = "brevane"  # analyses/brevane.py writes reports/brevane_opportunities.json
+display_name = "Brévane Froid & Cuisine"
 report_path = ROOT / os.getenv("HACKKIT_REPORT", f"reports/{company}_opportunities.json")
 
 with st.sidebar:
@@ -67,15 +63,14 @@ def llm_fallback_note(e: Exception) -> None:
 
 
 style.bar(display_name, "AI-native roadmap", "Every number from the company's own data")
-tab_roi, tab_orders, tab_support, tab_ask = st.tabs(
-    ["📈 Opportunities", "📧 Order agent", "🎧 Support copilot", "💬 Ask your data"])
+tab_roi, tab_ask = st.tabs(["📈 Opportunities", "💬 Ask your data"])
 
 # --------------------------------------------------------------------------- #
 # 1. Opportunities
 # --------------------------------------------------------------------------- #
 with tab_roi:
     if not report_path.exists():
-        st.error(f"No report at `{report_path.relative_to(ROOT)}`. Run `uv run python analyses/{company}.py` first.")
+        st.info("No ROI report yet: write `analyses/brevane.py` (it saves the opportunities JSON), then reload.")
     else:
         opps = json.loads(report_path.read_text(encoding="utf-8"))
         rows = []
@@ -132,151 +127,7 @@ with tab_roi:
                 b.markdown("**Assumptions**\n" + "\n".join(f"- {e}" for e in o["assumptions"]))
 
 # --------------------------------------------------------------------------- #
-# 2. Order agent
-# --------------------------------------------------------------------------- #
-with tab_orders:
-    from hackkit.ai import orders
-    from hackkit.ai.data import INBOX, data_dir, ground_truth_dir
-
-    st.markdown("## Email → ERP order, in seconds")
-    st.caption("Claude reads the email; product and customer matching is plain code against the catalogue and the "
-               "customer's purchase history. Anything uncertain goes to a human, never silently into the ERP.")
-    files = sorted((data_dir() / INBOX).glob("*.eml"))
-    if not files:
-        st.warning(f"No .eml files in {data_dir() / INBOX}")
-    else:
-        @st.cache_data(show_spinner=False)
-        def cached_names(_files: tuple, key: str) -> set[str]:
-            return {f.name for f in _files if orders.llm_cached(f)}
-
-        n_cache = len(list(llm.CACHE_DIR.glob("*.json"))) if llm.CACHE_DIR.exists() else 0
-        cached = cached_names(tuple(files), f"{llm.model()}:{n_cache}")  # refreshes after each new paid call
-        ordered = sorted(files, key=lambda f: (f.name not in cached, f.name))
-        left, right = st.columns([2, 1])
-        pick = left.selectbox("Inbox", ordered, format_func=lambda f: ("⚡ " if f.name in cached else "") + f.name)
-        engine = right.radio("Reader", ["Claude", "Free rules"], horizontal=True,
-                             help="Free rules = regex on common formats. Claude handles free-form emails.")
-        mail = orders.parse_eml(pick)
-
-        try:
-            draft = orders.process_email(pick, "llm" if engine == "Claude" else "offline")
-        except llm.BudgetExceeded as e:
-            llm_fallback_note(e)
-            draft = orders.process_email(pick, "offline")
-
-        a, b = st.columns([2, 3])
-        with a:
-            st.markdown(f"**From:** {mail['from']}  \n**Subject:** {mail['subject']}")
-            st.code(mail["body"], language=None, wrap_lines=True)
-        with b:
-            status = "⚠️ Needs a human check" if draft.needs_review else "✅ Ready to validate in one click"
-            st.markdown(f"#### {status}")
-            st.markdown(f"**Customer:** {draft.customer_name or '❓ not found'}"
-                        + (f" (`{draft.customer_id}`)" if draft.customer_id else "")
-                        + ("  \n🚨 **Urgent**" if draft.urgent else "")
-                        + (f"  \n**Delivery:** {draft.delivery_notes}" if draft.delivery_notes else ""))
-            lines = pd.DataFrame([{"": "✅" if l.confidence >= 0.8 else "⚠️", "As written": l.mention, "Qty": l.quantity,
-                                   "SKU": l.sku or "—", "Catalogue label": l.label or "—", "Sure": round(100 * l.confidence)} for l in draft.lines])
-            if len(lines):
-                st.dataframe(lines, hide_index=True, width="stretch",
-                             column_config={"Sure": st.column_config.NumberColumn(format="%d%%", help="Match confidence; below 80% goes to review")})
-            for r in draft.review_reasons:
-                st.markdown(f"- ⚠️ {r}")
-            st.caption(f"Read by: {'Claude' if draft.engine == 'llm' else 'free rules'}")
-
-        truth_file = ground_truth_dir() / "email_orders.json"
-        if truth_file.exists():
-            with st.expander("Rehearsal only: compare with the ground truth"):
-                truth = {t["file"]: t for t in json.loads(truth_file.read_text(encoding="utf-8"))}.get(pick.name)
-                if truth:
-                    gold = sorted((l["sku"], l["qty"]) for l in truth["lines"])
-                    pred = sorted((l.sku, l.quantity) for l in draft.lines)
-                    st.write("Exact match ✅" if gold == pred and truth["customer_id"] == draft.customer_id else "Differs ❌",
-                             {"truth": gold, "draft": pred})
-
-        st.divider()
-        st.markdown("#### Whole inbox, free rules (no API cost)")
-
-        @st.cache_data(show_spinner="Processing the inbox…")
-        def inbox_eval() -> dict:
-            return orders.evaluate(n=len(files), engine="offline")
-
-        if truth_file.exists() and st.button("Run on the whole inbox"):
-            r = inbox_eval()
-            m = st.columns(4)
-            m[0].metric("Emails", r["emails"])
-            m[1].metric("Lines exactly right", f"{r['line_recall_exact_sku']:.0%}")
-            m[2].metric("Sent to a human", f"{r['sent_to_review']:.0%}")
-            m[3].metric("Wrong and not flagged", r["silent_errors"],
-                        help="The number that matters: errors that would reach the ERP unnoticed.")
-
-# --------------------------------------------------------------------------- #
-# 3. Support copilot
-# --------------------------------------------------------------------------- #
-with tab_support:
-    from hackkit.ai import tickets
-    from hackkit.ai.data import TICKETS, tables
-
-    st.markdown("## Support copilot")
-    st.caption("A classic classifier trained on tickets the team already labelled handles the easy ones for free; "
-               "Claude only sees the tickets it is unsure about. Invoice and delivery questions are answered "
-               "from ERP data, so no amount or date is ever invented.")
-
-    @st.cache_data(show_spinner="Classifying the backlog…")
-    def backlog() -> pd.DataFrame:
-        t = tables()[TICKETS["table"]]
-        clf = tickets.classifier()
-        proba = clf.predict_proba(tickets._text(t))
-        out = pd.DataFrame({"category": clf.classes_[proba.argmax(1)], "confidence": proba.max(1)})
-        out["order ref"] = t[TICKETS["text"]].fillna("").str.contains(tickets.ORDER_RE)
-        out["auto"] = out["category"].isin(tickets.AUTO_ANSWER) & out["order ref"] & (out["confidence"] >= tickets.CONFIDENCE_THRESHOLD)
-        return out
-
-    bl = backlog()
-    m = st.columns(3)
-    m[0].metric("Tickets", f"{len(bl):,}")
-    m[1].metric("Answerable from ERP data, no human", f"{bl['auto'].mean():.0%}")
-    m[2].metric("Sent to Claude (classifier unsure)", f"{(bl['confidence'] < tickets.CONFIDENCE_THRESHOLD).mean():.0%}")
-    counts = bl.groupby("category").size().reset_index(name="tickets")
-    st.altair_chart(alt.Chart(counts).mark_bar(color=BLUE, cornerRadiusEnd=4, height=20)
-                    .encode(x=alt.X("tickets:Q", title="Tickets"), y=alt.Y("category:N", sort="-x", title=None, axis=alt.Axis(labelLimit=320)),
-                            tooltip=["category", "tickets"]).properties(height=34 * len(counts)),
-                    width="stretch")
-
-    st.markdown("#### Try a ticket")
-    examples = [
-        "Hi, our site manager says the stuff for CMD-004411 never showed up. Can you check?",
-        "La compta me demande le justificatif pour le paiement de la commande CMD-002200",
-        "Le chantier est bloqué, vos spots clignotent dès qu on met le variateur, c est normal ?",
-        "Deux disjoncteurs sur dix ne déclenchent pas au test, on fait quoi ?",
-        "On a commandé trop de goulottes, on peut vous les rendre ?",
-    ]
-    ex = st.selectbox("Example", examples, format_func=lambda t: ("⚡ " if tickets.llm_cached(t) else "") + t)
-    text = st.text_area("Ticket text", ex, height=90)
-    try:
-        cat, conf, used, summary = tickets.classify(text)
-    except llm.BudgetExceeded as e:
-        llm_fallback_note(e)
-        cat, conf, used, summary = tickets.classify(text, engine="ml")
-    label = {"ml": "Classifier (free)", "llm": "Claude", "ml-fallback": "Classifier (unsure)"}[used]
-    c = st.columns([2, 1, 2])
-    c[0].metric("Category", cat)
-    c[1].metric("Confidence", f"{conf:.0%}")
-    c[2].metric("Decided by", label)
-    if summary:
-        st.markdown(f"**Summary:** {summary}")
-    auto = tickets.answer_from_data(cat, text)
-    if auto:
-        st.success(f"**Reply filled from ERP data, ready to send:**\n\n{auto}", icon="✅")
-    elif st.button("Draft a reply with Claude"):
-        try:
-            st.info(tickets.draft_reply(text, cat), icon="✍️")
-            st.caption("Draft only: an agent checks and sends it.")
-        except llm.BudgetExceeded as e:
-            llm_fallback_note(e)
-
-# --------------------------------------------------------------------------- #
-# 4. Ask your data
+# 2. Ask your data
 # --------------------------------------------------------------------------- #
 with tab_ask:
     from hackkit.ai import ask
@@ -285,15 +136,15 @@ with tab_ask:
     st.caption("Plain-language question → SQL on the company's data (read-only) → short answer. The SQL is shown, "
                "so every number can be checked.")
     suggestions = [
-        "Which 5 customers owe us the most money right now (overdue, unpaid)?",
-        "How did monthly revenue evolve in 2025?",
-        "What share of orders arrive by email, and how long do they wait before being entered?",
+        "Which 5 customers owe Brévane the most money right now?",
+        "How many interventions per month, Paris vs Lyon?",
+        "Which equipment types break down most often?",
     ]
     cols = st.columns(len(suggestions))
     for col, q in zip(cols, suggestions):
         if col.button(("⚡ " if ask.ask_cached(q) else "") + q, width="stretch"):
             st.session_state["question"] = q
-    q = st.text_input("Your question", key="question", placeholder="e.g. Which product families have the most backorders?")
+    q = st.text_input("Your question", key="question", placeholder="e.g. Which technicians have the most repeat visits?")
     if q:
         try:
             with st.spinner("Writing SQL…"):
