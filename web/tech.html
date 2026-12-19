@@ -42,6 +42,14 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:8px 0;border-top
 .err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:12px 14px;margin-bottom:12px}
 .empty{text-align:center;padding:28px 16px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--accent)}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:76px;border-radius:16px;border:0;
+  background:var(--accent);color:#fff;font:inherit;font-size:20px;font-weight:700;cursor:pointer;margin:6px 0 4px}
+.mic .dot{width:16px;height:16px;border-radius:50%;background:#fff}
+.mic.on{background:var(--bad)}.mic.on .dot{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+textarea{width:100%;min-height:150px;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);resize:vertical;margin-top:8px}
+textarea:focus{outline:none;border-color:var(--accent)}
+.hint{background:var(--info-bg);border-radius:12px;padding:10px 12px;font-size:15px}
 </style>
 </head>
 <body>
@@ -176,10 +184,82 @@ async function renderBrief(id) {
   setCta(briefCta(v));
 }
 
-function briefCta(v) { return ''; }
+function briefCta(v) {
+  if (v.done || !v.ticket_id) return '';
+  return `<a class="btn" href="#v/${encodeURIComponent(v.intervention_id)}/cr">Faire le compte rendu</a>`;
+}
+
+// ------------------------------------------------------------------ Dictée du compte rendu (#12)
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const MIC_ERRORS = {
+  'not-allowed': 'Micro refusé : autorisez le micro pour ce site, ou écrivez au clavier.',
+  'service-not-allowed': 'Micro refusé : autorisez le micro pour ce site, ou écrivez au clavier.',
+  'audio-capture': 'Aucun micro trouvé sur cet appareil : écrivez au clavier.',
+  'no-speech': 'Je n\'ai rien entendu. Appuyez de nouveau et parlez près du téléphone.',
+  'network': 'La dictée a besoin d\'internet : écrivez au clavier en attendant.',
+};
+let stopDictation = () => {};
+const draftKey = id => `brevane-cr-${id}`;
+
+function setupMic(ta, onChange) {
+  const btn = document.getElementById('mic'), msg = document.getElementById('micmsg');
+  if (!SR || !window.isSecureContext) {
+    btn.hidden = true;
+    msg.textContent = 'La dictée n\'est pas disponible sur ce navigateur : écrivez votre compte rendu au clavier.';
+    return;
+  }
+  let rec = null;
+  const idle = () => { btn.classList.remove('on'); btn.innerHTML = '<span class="dot"></span>Appuyer pour dicter'; };
+  stopDictation = () => { if (rec) { rec.onend = null; try { rec.stop(); } catch (e) {} rec = null; } idle(); };
+  idle();
+  btn.onclick = () => {
+    if (rec) return stopDictation();
+    rec = new SR();
+    rec.lang = 'fr-FR'; rec.continuous = true; rec.interimResults = true;
+    const base = ta.value.trim() ? ta.value.trim() + ' ' : '';
+    rec.onresult = e => {
+      let said = '';
+      for (const r of e.results) said += r[0].transcript;
+      ta.value = base + said.trim();
+      onChange();
+    };
+    rec.onerror = e => {
+      msg.textContent = MIC_ERRORS[e.error] || 'La dictée s\'est arrêtée : réessayez ou écrivez au clavier.';
+      if (e.error !== 'no-speech') stopDictation();
+    };
+    rec.onend = () => { rec = null; idle(); };
+    try { rec.start(); } catch (e) { rec = null; msg.textContent = MIC_ERRORS['audio-capture']; return; }
+    msg.textContent = '';
+    btn.classList.add('on'); btn.innerHTML = '<span class="dot"></span>J\'écoute… appuyer pour arrêter';
+  };
+}
+
+async function renderReport(id) {
+  const v = await loadBrief(id);
+  setHeader('Compte rendu', `${v.client.name || ''}${v.time ? ' · ' + v.time : ''}`, `v/${id}`);
+  if (v.done || !v.ticket_id) { location.hash = `v/${id}`; return; }
+  app.innerHTML = `
+    <div class="card">
+      <p class="hint">Dites ce que vous avez fait : <b>la machine</b>, <b>le temps passé</b>, <b>les pièces posées</b> et <b>si c'est réparé</b>.</p>
+      <button class="mic" id="mic" type="button"></button>
+      <p class="small muted" id="micmsg" role="status"></p>
+      <label class="small muted" for="transcript">Votre compte rendu (vous pouvez corriger au clavier)</label>
+      <textarea id="transcript" placeholder="Exemple : pompe de vidange changée sur la machine à glaçons, 45 minutes sur place, c'est réparé."></textarea>
+    </div>
+    <div id="result"></div>`;
+  const ta = document.getElementById('transcript');
+  ta.value = localStorage.getItem(draftKey(id)) || '';
+  const changed = () => { localStorage.setItem(draftKey(id), ta.value); reportChanged(id, ta.value); };
+  ta.addEventListener('input', changed);
+  setupMic(ta, changed);
+  reportChanged(id, ta.value);
+}
+
+function reportChanged(id, text) {}
 
 // ------------------------------------------------------------------ Navigation
 async function render() {
+  stopDictation();
   window.scrollTo(0, 0);
   const h = decodeURIComponent(location.hash.replace(/^#/, ''));
   try {
@@ -189,7 +269,7 @@ async function render() {
     await renderDay();
   } catch (e) { showError(e); }
 }
-async function renderVisit(id, step) { return renderBrief(id); }
+async function renderVisit(id, step) { return step === 'cr' ? renderReport(id) : renderBrief(id); }
 window.addEventListener('hashchange', render);
 render();
 </script>
