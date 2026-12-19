@@ -1,0 +1,107 @@
+# Ticket #18 : mails de test écrits « comme le CEO ». Clients réels des données (sauf le cas 8, inventé).
+# Rejouer : uv run python notes/test_mails/run.py [--url http://localhost:8765]
+# `expect` : ce que la chaîne doit produire. `reply` : la réponse du client à « êtes-vous déjà client ? ».
+
+- id: 1-fautes-demo
+  why: "Le client de démo, avec fautes de frappe et abréviations, sans SIRET ni téléphone."
+  from: ceo.test1@example.com
+  subject: urgen machine a glacon
+  body: |
+    bonjour
+    notre machine a glacon glaceo fait plu de glace depui ce matin et leau s'evacue pas, on a le service de midi !!
+    Marcher Express, 38 pl du marché 75008
+  expect: {master_id: CLI-11016, equipment_id: EQ-116207, priority: P1, contract_tier: null, status: confirmed, skill: froid}
+
+- id: 2-premium-four-p1
+  why: "Client sous contrat Premium, P1 : heure limite 4 h ouvrées, technicien cuisine."
+  from: ceo.test2@example.com
+  subject: Four en panne avant le service
+  body: |
+    Bonjour,
+    Le four mixte Thermaline du comptoir ne chauffe plus du tout. Nous avons 60 couverts ce midi.
+    La Table du Marché, 82 rue des Écoles, 75002 Paris
+    Merci
+  expect: {master_id: CLI-12014, equipment_id: EQ-128403, priority: P1, contract_tier: Premium, deadline_hours: 4, status: confirmed, skill: cuisine}
+
+- id: 3-confort-p2
+  why: "Client sous contrat Confort, panne gênante mais pas bloquante : heure limite 24 h ouvrées."
+  from: ceo.test3@example.com
+  subject: Bruit vitrine
+  body: |
+    Bonjour, la vitrine réfrigérée dans la cour fait un bruit de claquement depuis hier, elle refroidit encore.
+    Pouvez-vous passer cette semaine ?
+    Le Tacos City, 139 rue Paul Bert 75014
+  expect: {master_id: CLI-11268, equipment_id: EQ-119243, priority_in: [P2, P3], contract_tier: Confort, status: confirmed}
+
+- id: 4-homonyme
+  why: "Deux clients portent exactement ce nom (75007 et 75009) : le code postal tranche."
+  from: ceo.test4@example.com
+  subject: Armoire froide
+  body: |
+    Bonjour,
+    L'armoire réfrigérée Kalda du labo est à 12 °C, toute la marchandise est dedans.
+    Snack Wok Express Gare 76 - 75009 Paris
+  expect: {master_id: CLI-14944, equipment_id: EQ-162074, priority: P1, status: confirmed}
+
+- id: 5-telephone-seul
+  why: "Nom mal orthographié, pas d'adresse, seulement le téléphone."
+  from: ceo.test5@example.com
+  subject: chambre froide
+  body: |
+    Bonjour c'est la Pausa Caffé, la chambre froide négative est en alarme, -5 °C au lieu de -18.
+    Rappelez-moi au 06 39 98 16 55
+  expect: {master_id: CLI-10077, equipment_id: EQ-100625, priority: P1, status: confirmed}
+
+- id: 6-siret-seul
+  why: "Seulement le SIRET, aucune adresse ; lave-vaisselle, pas urgent."
+  from: ceo.test6@example.com
+  subject: Lave-vaisselle
+  body: |
+    Bonjour,
+    Notre lave-vaisselle à capot laisse des traces sur les verres, pas urgent mais à regarder.
+    SIRET 731 854 571 55723
+    Cordialement
+  expect: {master_id: CLI-12014, equipment_id: EQ-128379, priority_in: [P2, P3], contract_tier: Premium, status: confirmed, skill: cuisine}
+
+- id: 7-lyon
+  why: "Client de l'agence de Lyon : routage parmi les techniciens de Lyon."
+  from: ceo.test7@example.com
+  subject: Machine à glaçons comptoir
+  body: |
+    Bonjour,
+    La machine à glaçons Frigonord du comptoir fuit par terre depuis ce matin.
+    Maison Pradel, 40 rue Garibaldi, 69003 Lyon
+  expect: {master_id: 411LY0242, equipment_id: EQ-114485, branch: LYON, status: confirmed}
+
+- id: 8-client-invente
+  why: "Client qui n'existe pas : une seule question, puis « non » → nouveau client à la grille."
+  from: ceo.test8@example.com
+  subject: Chambre froide en panne
+  body: |
+    Bonjour, notre chambre froide positive ne descend plus sous 10 °C.
+    Le Comptoir des Lilas, 5 rue de Paris, 93260 Les Lilas
+  expect_first: {status: awaiting_client}
+  reply: |
+    Non, nous ne sommes pas encore clients chez vous. Le Comptoir des Lilas, 5 rue de Paris 93260 Les Lilas.
+  expect: {master_id: null, is_new_client: true, contract_tier: null, status: confirmed}
+
+- id: 9-client-flou-machine-hors-contrat
+  why: "Client existant mal nommé et sans adresse → question ; la réponse l'identifie. La machine n'est PAS couverte par son contrat Confort : on ne doit pas lui promettre la couverture (le litige « je suis sous contrat »)."
+  from: ceo.test9@example.com
+  subject: Armoire en panne
+  body: |
+    Bonjour, ici Kevin de l'Atelier. L'armoire réfrigérée de la salle ne refroidit plus.
+  expect_first: {status: awaiting_client}
+  reply: |
+    Oui nous sommes clients : L'Atelier des Artistes, 91 avenue Berthelot 75008 Paris.
+  expect: {master_id: CLI-11857, equipment_id: EQ-126530, contract_tier: null, deadline_hours: 24, status: confirmed}
+
+- id: 10-devis-p3
+  why: "Demande de devis, aucune machine en panne : P3, pas d'urgence."
+  from: ceo.test10@example.com
+  subject: Devis nouvelle vitrine
+  body: |
+    Bonjour,
+    Nous voudrions un devis pour remplacer notre vitrine réfrigérée par un modèle plus grand. Rien d'urgent.
+    Au Fournil d'Antan, 55 rue Oberkampf, 75012 Paris
+  expect: {master_id: CLI-11271, priority: P3, contract_tier_in: [Confort, null], status: confirmed}

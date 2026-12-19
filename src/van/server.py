@@ -81,6 +81,15 @@ def get_ticket(ticket_id: str) -> dict:
     return {"ticket": t.model_dump(mode="json"), "assignment": a.model_dump(mode="json") if a else None}
 
 
+@app.get("/api/technicians/{employee_id}")
+def technician(employee_id: str) -> dict:
+    from .runtime import brain
+    row = brain().q1("SELECT employee_id, full_name, skill, site, branch, tech_level FROM employees WHERE employee_id = ?", [employee_id])
+    if row is None:
+        raise HTTPException(404, "technicien inconnu")
+    return row
+
+
 class InboundMail(BaseModel):
     from_email: str
     subject: str = ""
