@@ -324,6 +324,12 @@ class Brain:
                       "UNION ALL SELECT 'in', rel, src_type, src_id, method, confidence FROM links WHERE dst_type = ? AND dst_id = ? LIMIT ?",
                       [etype, eid, etype, eid, limit])
 
+    def find_client(self, extraction):
+        """Van app (#4) : retrouve le client d'après le contenu du mail. Voir brain.lookup.find_client."""
+        from . import lookup
+        lookup.set_brain(self)  # ce Brain-ci : pas de 2e connexion DuckDB dans le process
+        return lookup.find_client(extraction)
+
     def search(self, text: str, limit: int = 8) -> dict:
         t = str(text).strip()
         out: dict[str, list] = {}
