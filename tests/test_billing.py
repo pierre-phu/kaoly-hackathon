@@ -19,8 +19,10 @@ VALIDATED = datetime(2026, 12, 1, 11, 0)
 
 
 @pytest.fixture(scope="module")
-def brain() -> Brain:
-    return Brain()
+def brain():
+    b = Brain()
+    yield b
+    b.engine.con.close()  # libère brain.duckdb : d'autres tests le copient (Windows refuse de copier un fichier ouvert)
 
 
 @pytest.fixture(scope="module")
