@@ -9,7 +9,7 @@
 
 Lancer l'écran à la main, sur cette copie (Claude et l'envoi des factures sont coupés) :
 
-    uv run python tests/tech_demo.py        # puis http://127.0.0.1:8765/tech/E065
+    uv run python tests/tech_demo.py        # puis ouvrir /tech/E065 sur l'adresse affichée (poste local, port 8765)
 """
 
 from __future__ import annotations
@@ -109,5 +109,6 @@ if __name__ == "__main__":
     b = open_test_brain(tmp / "brain")
     st = Store(tmp / "van")
     seed_demo(b, st)
-    print(f"Banc d'essai dans {tmp} : http://127.0.0.1:8765/tech/{DEMO_TECH}")
-    uvicorn.run(make_app(b, st), host="127.0.0.1", port=8765)
+    host, port = os.environ.get("TECH_DEMO_HOST", "127.0.0.1"), int(os.environ.get("TECH_DEMO_PORT", "8765"))
+    print(f"Banc d'essai dans {tmp} : http://{host}:{port}/tech/{DEMO_TECH}")
+    uvicorn.run(make_app(b, st), host=host, port=port)

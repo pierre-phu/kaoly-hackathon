@@ -2,7 +2,7 @@
 
     # serveur isolé, aucun mail réellement envoyé (DESK_REPLY=0), heure figée :
     VAN_WORKER=0 DESK_REPLY=0 VAN_CLOCK=09:30 VAN_DIR=/tmp/van uv run uvicorn van.server:app --port 8765
-    uv run python notes/test_mails/run.py --url http://localhost:8765
+    uv run python notes/test_mails/run.py --url "$VAN_URL"    # l'adresse du serveur isolé ci-dessus
 
 Ne jamais lancer contre la prod avec DESK_REPLY=1 : chaque cas enverrait de vrais mails aux adresses example.com.
 """
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -71,7 +72,8 @@ def check(exp: dict, ticket: dict, assignment: dict | None, base: str) -> list[s
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--url", default="http://localhost:8765")
+    ap.add_argument("--url", default=os.environ.get("VAN_URL"), required="VAN_URL" not in os.environ,
+                    help="adresse du serveur van app à tester (ou variable VAN_URL)")
     ap.add_argument("--only", help="un id de cas")
     args = ap.parse_args()
     base = args.url.rstrip("/")
