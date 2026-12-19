@@ -46,10 +46,10 @@ def open_test_brain(folder: Path):
     return Brain(db_path=db)
 
 
-def demo_ticket():
+def demo_ticket(**update):
     from van.models import Ticket, TicketStatus
 
-    return Ticket(
+    t = Ticket(
         ticket_id="TK-0001", received_at=datetime(2026, 12, 1, 9, 12), from_email="demo@example.com",
         subject="Urgent : machine à glaçons en panne",
         body="Notre machine à glaçons Glacéo ne fait plus de glace depuis ce matin et l'eau ne s'évacue plus.",
@@ -57,23 +57,25 @@ def demo_ticket():
         symptom="La machine à glaçons ne fait plus de glace et l'eau ne s'évacue plus.", likely_parts=["POMPE-GLA-100"],
         status=TicketStatus.CONFIRMED, intervention_id=DEMO_VISIT,
     )
+    return t.model_copy(update=update)
 
 
-def demo_assignment():
+def demo_assignment(**update):
     from van.models import Assignment
 
-    return Assignment(
+    a = Assignment(
         ticket_id="TK-0001", intervention_id=DEMO_VISIT, technician_id=DEMO_TECH, technician_name="Mélanie Dufour",
         eta=datetime(2026, 12, 1, 14, 0), onsite_min_planned=60,
         justification="Affectation de test (banc d'essai de l'écran technicien).",
     )
+    return a.model_copy(update=update)
 
 
-def seed_demo(brain, store) -> None:
+def seed_demo(brain, store, ticket=None, a=None) -> None:
     """Ticket + affectation dans l'état partagé, visite planifiée dans le brain : exactement le chemin du #8."""
     from van import routing
 
-    ticket, a = demo_ticket(), demo_assignment()
+    ticket, a = ticket or demo_ticket(), a or demo_assignment()
     store.put(ticket)
     store.put_assignment(a)
     saved = routing.brain, routing.store

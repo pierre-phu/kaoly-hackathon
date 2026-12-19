@@ -67,6 +67,7 @@ textarea:focus{outline:none;border-color:var(--accent)}
 .choice{min-height:56px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer;color:var(--ink);padding:6px}
 .choice.on{border-color:var(--accent);background:var(--accent);color:#fff}
 .done-card{border-left:6px solid var(--ok)}
+.btn.danger{background:var(--bad)}
 li.missing b{color:var(--warn)}
 </style>
 </head>
@@ -258,6 +259,7 @@ async function renderReport(id) {
   setHeader('Compte rendu', `${v.client.name || ''}${v.time ? ' · ' + v.time : ''}`, `v/${id}`);
   if (v.done || !v.ticket_id) { location.hash = v.validated ? `v/${id}/ok` : `v/${id}`; return; }
   app.innerHTML = `
+    <div class="card" id="absent-box"></div>
     <div class="card">
       <p class="hint">Dites ce que vous avez fait : <b>la machine</b>, <b>le temps passé</b>, <b>les pièces posées</b> et <b>si c'est réparé</b>.</p>
       <button class="mic" id="mic" type="button"></button>
@@ -273,6 +275,7 @@ async function renderReport(id) {
   ta.addEventListener('input', changed);
   setupMic(ta, changed);
   document.getElementById('readbtn').onclick = () => readReport(id, v);
+  drawAbsent(id, v, false);
   reportChanged(id, ta.value);
   setCta('');
   const saved = localStorage.getItem(readKey(id)), form = localStorage.getItem(formKey(id));
@@ -411,6 +414,36 @@ async function drawFields(id, v) {
   document.getElementById('okbtn').onclick = () => validateReport(id);
 }
 
+// ------------------------------------------------------------------ Client absent : la visite est close sans intervention
+function drawAbsent(id, v, confirming) {
+  const box = document.getElementById('absent-box');
+  if (!box) return;
+  box.innerHTML = confirming ? `
+      <p class="big" style="font-size:19px">Personne sur place ?</p>
+      <p class="small muted">La visite sera close sans intervention et facturée selon le contrat du client.</p>
+      <div class="row"><button type="button" class="btn ghost" id="absent-no">Annuler</button>
+        <button type="button" class="btn danger" id="absent-yes">Confirmer : client absent</button></div>`
+    : `<button type="button" class="btn ghost wide" id="absentbtn" style="margin-top:0">Client absent</button>`;
+  if (!confirming) { document.getElementById('absentbtn').onclick = () => drawAbsent(id, v, true); return; }
+  document.getElementById('absent-no').onclick = () => drawAbsent(id, v, false);
+  document.getElementById('absent-yes').onclick = async e => {
+    e.target.disabled = true; e.target.textContent = 'Validation…';
+    stopDictation();
+    try {
+      await api(`/tech/api/visits/${encodeURIComponent(id)}/validate`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({equipment_id: v.machine ? v.machine.equipment_id : null, client_absent: true,
+                              report_text: 'Client absent au rendez-vous.', transcript: localStorage.getItem(draftKey(id)) || ''})});
+      [draftKey, readKey, formKey].forEach(k => localStorage.removeItem(k(id)));
+      delete state.briefs[id];
+      location.hash = `v/${id}/ok`;
+    } catch (err) {
+      box.insertAdjacentHTML('afterbegin', `<div class="err">${esc(err.message)}</div>`);
+      e.target.disabled = false; e.target.textContent = 'Confirmer : client absent';
+    }
+  };
+}
+
 async function validateReport(id) {
   const f = state.form[id], btn = document.getElementById('okbtn');
   btn.disabled = true; btn.textContent = 'Validation…';
@@ -436,8 +469,8 @@ async function renderDone(id) {
     <div class="card done-card"><p class="big">Compte rendu validé</p>
       <ul class="plain">
         <li><span class="muted small">Machine</span><br><b>${esc(s.machine || '')}</b></li>
-        <li><span class="muted small">Temps sur place</span><br><b>${esc(s.onsite)}</b></li>
-        <li><span class="muted small">Pièces posées</span><br><b>${s.parts.length ? s.parts.map(p => `${p.qty} × ${esc(p.label)} (${esc(p.origin_label)})`).join('<br>') : 'Aucune'}</b></li>
+        ${s.client_absent ? '' : `<li><span class="muted small">Temps sur place</span><br><b>${esc(s.onsite)}</b></li>
+        <li><span class="muted small">Pièces posées</span><br><b>${s.parts.length ? s.parts.map(p => `${p.qty} × ${esc(p.label)} (${esc(p.origin_label)})`).join('<br>') : 'Aucune'}</b></li>`}
         <li><span class="muted small">Issue</span><br><b>${esc(s.outcome)}</b></li>
       </ul></div>
     <div class="card"><h2>Facture</h2><p style="margin:0">${esc(inv.text)}</p>

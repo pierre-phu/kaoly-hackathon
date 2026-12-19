@@ -289,15 +289,68 @@ def test_facturation_en_erreur_n_empeche_pas_la_validation(client, monkeypatch):
     assert r["report"]["validated_at"]
 
 
-def test_validation_sans_billing_dans_main(client, monkeypatch):
+def test_validation_sans_module_billing(client, monkeypatch):
+    import sys
+
     from van import tech
 
+    monkeypatch.setitem(sys.modules, "van.billing", None)  # comme avant la fusion de billing.py
     monkeypatch.setattr(tech, "REPORTS", {})
-    monkeypatch.setattr(tech, "write_brain_event", lambda b, report, brief: None, raising=False)
+    monkeypatch.setattr(tech, "write_brain_event", lambda b, report, brief: None)
     r = _validate(client, {**GOOD, "parts": [], "outcome": "non_resolu"}).json()
     assert r["billing_fake"] and r["invoice"]["lines"] == [] and r["invoice_view"]["state"] == "pending"
     v = client.get(f"/tech/api/visits/{DEMO_VISIT}").json()
     assert v["done"] and v["validated"]["summary"]["parts"] == []
+
+
+def test_validation_avec_la_vraie_facturation(client, env, monkeypatch):
+    from van import tech
+
+    monkeypatch.setattr(tech, "REPORTS", {})
+    monkeypatch.setattr(tech, "write_brain_event", lambda b, report, brief: None)
+    r = _validate(client, GOOD).json()
+    assert not r["billing_fake"] and r["billing_error"] is None
+    inv = r["invoice"]
+    kinds = {l["kind"] for l in inv["lines"]}
+    assert {"travel", "labor", "part"} <= kinds  # hors contrat : déplacement + main-d'œuvre + pompe
+    part = next(l for l in inv["lines"] if l["kind"] == "part")
+    price = env["brain"].q1("SELECT sell_price FROM parts WHERE part_ref = 'POMPE-GLA-100'")["sell_price"]
+    assert part["unit_price_ht"] == pytest.approx(price) and inv["total_ttc"] > inv["total_ht"] > 0
+    assert r["invoice_view"]["text"].startswith(f"Facture {inv['invoice_id']}")
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Client absent : bouton de l'écran, Report.client_absent, facturé selon les conditions 2026 (billing.py)
+# --------------------------------------------------------------------------------------------------------------------
+
+
+def test_sans_client_absent_le_temps_et_l_issue_sont_obligatoires(client):
+    assert "temps" in _validate(client, {**GOOD, "onsite_min": None}).json()["detail"]
+    assert "issue" in _validate(client, {**GOOD, "outcome": None}).json()["detail"]
+
+
+def test_client_absent_hors_contrat_paie_le_deplacement(client, env, monkeypatch):
+    from van import tech
+
+    events = []
+    monkeypatch.setattr(tech, "REPORTS", {})
+    monkeypatch.setattr(tech, "write_brain_event", lambda b, report, brief: events.append(report.to_brain_event()))
+    body = {"equipment_id": DEMO_MACHINE, "client_absent": True, "report_text": "Client absent au rendez-vous.",
+            "parts": [{"part_ref": "POMPE-GLA-100"}], "onsite_min": 30}  # ignorés : rien n'a été fait
+    r = _validate(client, body).json()
+    rep = r["report"]
+    assert rep["client_absent"] and rep["parts"] == [] and rep["onsite_min"] == 0 and rep["outcome"] == "non_resolu"
+    travel = env["brain"].q1("SELECT amount_ht FROM rule_rates WHERE branch = 'IDF' AND item = 'travel'")["amount_ht"]
+    lines = r["invoice"]["lines"]
+    assert len(lines) == 1 and lines[0]["kind"] == "travel" and lines[0]["total_ht"] == pytest.approx(travel)
+    assert not lines[0]["covered_by_contract"]  # Marché Express n'a pas de contrat
+    assert r["summary"]["outcome"] == "Client absent" and r["summary"]["client_absent"] and r["summary"]["onsite"] is None
+    assert events[0]["status"] == "client_absent" and events[0]["parts"] == []
+
+
+def test_page_bouton_client_absent(client):
+    html = client.get(f"/tech/{DEMO_TECH}").text
+    assert ">Client absent</button>" in html and "Confirmer : client absent" in html and "client_absent: true" in html
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -332,3 +385,23 @@ def test_visite_enregistree_dans_le_brain(client, env, monkeypatch):
     assert next(v for v in day["visits"] if v["intervention_id"] == DEMO_VISIT)["done"]
     monkeypatch.setattr(tech, "REPORTS", {})
     assert _validate(client, GOOD).status_code == 409  # même après un redémarrage : le brain dit « terminée »
+
+
+def test_client_absent_enregistre_dans_le_brain(client, env, monkeypatch):
+    """Une 2e visite de test (16 h, autre machine à glaçons du même client) : client absent, écrit dans le brain."""
+    from van import tech
+
+    monkeypatch.setattr(tech, "REPORTS", {})
+    visit = "VAN-2026-0002"
+    tech_demo.seed_demo(env["brain"], env["store"],
+                        tech_demo.demo_ticket(ticket_id="TK-0002", intervention_id=visit, equipment_id="EQ-295498", likely_parts=[]),
+                        tech_demo.demo_assignment(ticket_id="TK-0002", intervention_id=visit,
+                                                  eta=tech_demo.demo_assignment().eta.replace(hour=16)))
+    r = _validate(client, {"equipment_id": "EQ-295498", "client_absent": True}, visit=visit).json()
+    assert r["brain"]["saved"] and r["brain"]["status"] == "client_absent" and r["brain"]["status_label"] == "Client absent"
+    i = env["brain"].intervention(visit)["intervention"]
+    assert i["status"] == "client_absent" and i["onsite_min"] == 0 and i["visit_start"].startswith("2026-12-01T16:00")
+    day = client.get(f"/tech/api/day/{DEMO_TECH}").json()
+    assert next(v for v in day["visits"] if v["intervention_id"] == visit)["done"]
+    monkeypatch.setattr(tech, "REPORTS", {})
+    assert _validate(client, {"equipment_id": "EQ-295498", "client_absent": True}, visit=visit).status_code == 409

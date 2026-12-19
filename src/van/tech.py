@@ -68,6 +68,7 @@ STATUSES = {"planifiee": "Prévue", "en_cours": "En cours", "terminee": "Termin�
             "client_absent": "Client absent", "annulee": "Annulée"}
 OUTCOMES = {"resolu": "Réparé", "piece_a_commander": "Pièce à commander", "non_resolu": "Pas réparé",
             "devis_a_faire": "Devis à faire"}
+DONE_STATUSES = ("terminee", "client_absent")  # plus de compte rendu à faire
 PRIORITIES = {"P1": "Urgent", "P2": "Sous 24 h", "P3": "Programmée"}
 MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre",
           "décembre"]
@@ -235,7 +236,7 @@ def build_brief(b, brief: dict, ticket=None, assignment=None) -> dict:
         "slot": i.get("slot"),
         "status": status,
         "status_label": _label(STATUSES, status),
-        "done": status == "terminee",
+        "done": status in DONE_STATUSES,
         "visit_type": _label(VISIT_TYPES, i.get("visit_type")),
         "priority": i.get("priority"),
         "priority_label": _label(PRIORITIES, i.get("priority")),
@@ -575,9 +576,10 @@ class ValidateIn(BaseModel):
     """Les 4 infos telles que le technicien les valide sur le récapitulatif."""
 
     equipment_id: str | None = None
-    onsite_min: int = Field(ge=1, le=12 * 60)
+    onsite_min: int | None = Field(None, ge=0, le=12 * 60)
     parts: list[PartIn] = Field(default_factory=list)
-    outcome: Outcome
+    outcome: Outcome | None = None
+    client_absent: bool = Field(False, description="Client absent au rendez-vous : ni temps, ni pièce, ni issue à saisir")
     report_text: str = ""
     transcript: str | None = None
 
@@ -607,6 +609,8 @@ def bill(report: Report, ticket: Ticket, b) -> tuple[Invoice | None, bool, str |
             return bill_and_send(report, ticket, brain=b), False, None
         return bill_and_send(report, ticket), False, None
     except Exception as e:  # la visite reste validée ; la facture est à reprendre
+        if type(e).__name__ == "BillingError":  # message en français, écrit pour le technicien
+            return None, False, str(e)
         return None, False, f"{type(e).__name__}: {e}"
 
 
@@ -648,8 +652,12 @@ def build_report(brief: dict, view: dict, ticket: Ticket, a, ctx: Ctx, body: Val
 
     if ctx.park_ids and body.equipment_id not in ctx.park_ids:
         raise HTTPException(422, "Choisissez la machine dans le parc du client")
+    if not body.client_absent and not body.onsite_min:
+        raise HTTPException(422, "Indiquez le temps passé sur place")
+    if not body.client_absent and body.outcome is None:
+        raise HTTPException(422, "Indiquez l'issue de la visite")
     parts = []
-    for p in body.parts:
+    for p in [] if body.client_absent else body.parts:  # client absent : rien n'a été posé
         info = ctx.part(p.part_ref)
         if info is None:
             raise HTTPException(422, f"Référence inconnue du catalogue : {p.part_ref}")
@@ -660,7 +668,8 @@ def build_report(brief: dict, view: dict, ticket: Ticket, a, ctx: Ctx, body: Val
         client_id=ticket.master_id, client_name=view["client"]["name"], branch=ticket.branch,
         visit_type=i.get("visit_type") if i.get("visit_type") in VISIT_TYPES else "depannage",
         priority=ticket.priority, symptom=ticket.symptom or i.get("symptom"), equipment_id=body.equipment_id,
-        visit_date=a.visit_date, onsite_min=body.onsite_min, parts=parts, outcome=body.outcome,
+        visit_date=a.visit_date, onsite_min=0 if body.client_absent else body.onsite_min, parts=parts,
+        outcome="non_resolu" if body.client_absent else body.outcome, client_absent=body.client_absent,
         report_text=body.report_text.strip(), transcript=(body.transcript or "").strip() or None, validated_at=now(),
     )
 
@@ -673,7 +682,7 @@ def _summary(v: dict, store) -> dict:
             "client_name": c.get("name") or i.get("client_name"), "address": c.get("address"), "city": c.get("city"),
             "machine": _machine_label(e), "visit_type": _label(VISIT_TYPES, i.get("visit_type")), "priority": i.get("priority"),
             "priority_label": _label(PRIORITIES, i.get("priority")), "status_label": _label(STATUSES, i.get("status")),
-            "done": i.get("status") == "terminee" or i["intervention_id"] in REPORTS, "is_new": a is not None, "ticket_id": ticket.ticket_id if ticket else None}
+            "done": i.get("status") in DONE_STATUSES or i["intervention_id"] in REPORTS, "is_new": a is not None, "ticket_id": ticket.ticket_id if ticket else None}
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -764,7 +773,9 @@ def validate(intervention_id: str, body: ValidateIn = Body(...), b=Depends(get_b
         result = {"brain": brain_state, "report": report.model_dump(mode="json"), "invoice": invoice.model_dump(mode="json") if invoice else None,
                   "billing_fake": fake, "billing_error": error, "invoice_view": _invoice_view(invoice, fake, error),
                   "summary": {"machine": next((m["label"] for m in ctx.park if m["equipment_id"] == report.equipment_id), None),
-                              "onsite": _duration(report.onsite_min), "outcome": _label(OUTCOMES, report.outcome),
+                              "onsite": None if report.client_absent else _duration(report.onsite_min),
+                              "outcome": "Client absent" if report.client_absent else _label(OUTCOMES, report.outcome),
+                              "client_absent": report.client_absent,
                               "parts": [_part_view(ctx, PartIn(**p.model_dump())) for p in report.parts]}}
         REPORTS[intervention_id] = result
         return result
