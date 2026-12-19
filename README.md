@@ -107,19 +107,21 @@ Any client can come in: nothing in the flow depends on this demo client.
 
 ## 5. AI workflow flowchart (how we built it)
 
+![How we built it with AI](docs/how-we-built-it.png)
+
 ```mermaid
 flowchart LR
     subgraph D["10:00-11:45 · Discovery"]
-        K["Official kit + 4 skills<br/>20 tables, 13 memos, 15 interviews"] --> BR["Claude Code builds the<br/>company brain: Paris + Lyon<br/>unified in DuckDB"]
+        K["Official kit + 4 skills<br/>20 tables, 13 memos, 15 interviews"] --> BR["Claude Code builds the<br/>company brain: Paris + Lyon<br/>unified in DuckDB"]:::ai
         BR --> CL["26 interview claims<br/>re-measured on the raw data"]
     end
     subgraph P["11:45-12:45 · Plan"]
-        DEC["Humans pick the product<br/>from the measured gaps"] --> TK["Flow chart + 24 tickets<br/>= 24 GitHub issues"]
+        DEC["Humans pick the product<br/>from the measured gaps"]:::human --> TK["Flow chart + 24 tickets<br/>= 24 GitHub issues"]
         TK --> MD["Shared data contracts<br/>src/van/models.py (#1)"]
     end
     subgraph B["12:45-15:30 · Parallel build"]
-        W1["Pierre + Claude Code<br/>1 git worktree per ticket<br/>inbox, Claude reading, routing"]
-        W2["Thomas + Claude Code<br/>1 git worktree per ticket<br/>brain lookups, tech screen, billing"]
+        W1["Pierre + Claude Code<br/>1 git worktree per ticket<br/>inbox, Claude reading, routing"]:::ai
+        W2["Thomas + Claude Code<br/>1 git worktree per ticket<br/>brain lookups, tech screen, billing"]:::ai
     end
     subgraph V["15:30-17:00 · Verify and ship"]
         TE["5-10 CEO-style test emails (#18)<br/>numbers checked against the brain"] --> RW["Railway auto-deploy<br/>check_submission.py + incognito test"]
@@ -131,6 +133,14 @@ flowchart LR
     BR -.-> W2
     W1 --> TE
     W2 --> TE
+
+    classDef default fill:#F8F5EE,stroke:#2A3B4D,color:#202C38
+    classDef ai fill:#F5A900,stroke:#8A5F00,stroke-width:3px,color:#202C38,font-weight:bold
+    classDef human fill:#202C38,stroke:#202C38,color:#F8F5EE
+    style D fill:#2A3B4D,stroke:#F5A900,color:#F8F5EE
+    style P fill:#2A3B4D,stroke:#F5A900,color:#F8F5EE
+    style B fill:#2A3B4D,stroke:#F5A900,color:#F8F5EE
+    style V fill:#2A3B4D,stroke:#F5A900,color:#F8F5EE
 ```
 
 - **Models & roles:** Claude Code (Opus) for research, architecture and code; **Claude Haiku** in the product, only to read and
