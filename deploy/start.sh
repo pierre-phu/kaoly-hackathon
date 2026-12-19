@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Container entrypoint: build the ROI report if there is an analysis script, serve the app.
+# Container entrypoint: check the data, serve the van app (src/van/server.py).
 # Config comes from the host's environment variables (never from a committed .env):
 #   ANTHROPIC_API_KEY, HACKKIT_BUDGET_USD, DESK_EMAIL/DESK_PASSWORD/DESK_REPLY (live inbox),
 #   HACKKIT_DATA (default: the Brévane data room), HACKKIT_DATA_URL (optional .zip/.tar.gz of the data folder), PORT (set by the host).
@@ -23,10 +23,6 @@ PY
 fi
 [ -d "$DATA" ] || { echo "[start] ERROR: no data at $DATA (commit it, or set HACKKIT_DATA_URL)"; exit 1; }
 
-# 2. ROI report for the first tab (fast, no API calls).
-if [ -f analyses/brevane.py ] && [ ! -f reports/brevane_opportunities.json ]; then
-  python analyses/brevane.py || echo "[start] WARNING: analyses/brevane.py failed, Opportunities tab will be empty"
-fi
-
-# 3. The app, on the host's port, reachable from outside the container.
-exec streamlit run app/demo.py --server.address 0.0.0.0 --server.port "${PORT:-8501}" --server.headless true
+# 2. The van app: one process = API + company brain (DuckDB, built at startup) + inbox watcher (IMAP IDLE).
+#    One worker only: DuckDB allows a single writing process.
+exec uvicorn van.server:app --host 0.0.0.0 --port "${PORT:-8000}" --workers 1 --proxy-headers --forwarded-allow-ips '*'

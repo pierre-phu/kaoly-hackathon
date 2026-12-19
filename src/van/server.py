@@ -1,0 +1,223 @@
+"""Le service unique de la van app (Pierre : #2, #3, #10).
+
+Un seul process : l'API, le brain (une seule instance DuckDB) et la surveillance de la boîte mail (thread).
+
+    uv run uvicorn van.server:app --port 8000          # en local
+    VAN_WORKER=0 ...                                    # sans surveillance de la boîte
+
+Pages : `/` (fil en direct, carte avant / après), `/qr` (QR code du mail de démo), `/tech/...` (Thomas, via son routeur).
+"""
+
+from __future__ import annotations
+
+import html
+import os
+import urllib.parse
+from pathlib import Path
+
+import segno
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
+
+from hackkit.ai import llm
+from hackkit.desk import mailbox
+
+from . import intake, routing
+from .runtime import banner, brain_status, now, start_brain, store
+
+WEB = Path(__file__).resolve().parents[2] / "web"
+
+app = FastAPI(title="Brévane van app", description="Du mail du client à la facture, sans ressaisie.")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+HAS_TECH = False
+try:  # le routeur de Thomas (#11-#17) : la seule ligne commune
+    import importlib
+    app.include_router(importlib.import_module("van.tech").router); HAS_TECH = True
+except ModuleNotFoundError as e:
+    if e.name != "van.tech":
+        raise
+
+
+@app.on_event("startup")
+def _startup() -> None:
+    start_brain()
+    intake.start_worker()
+    import threading
+    threading.Thread(target=routing.warm_geocodes, daemon=True, name="geo-warm").start()
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Santé et état
+# --------------------------------------------------------------------------------------------------------------------
+
+
+@app.get("/health")
+def health() -> dict:
+    """Toujours 200 dès que le serveur écoute (Railway) ; le détail dit si le brain et la boîte sont prêts."""
+    return {"ok": True, "brain": brain_status(), "inbox": {**intake.worker_state, "address": mailbox.address()},
+            "claude": {"available": llm.available(), "spent_usd": round(llm.spent(), 4), "budget_usd": llm.budget()},
+            "simulated_now": now().isoformat(timespec="minutes"), "banner": banner()}
+
+
+@app.get("/api/state")
+def state() -> dict:
+    with store.lock:
+        tickets = sorted(store.tickets.values(), key=lambda t: t.received_at, reverse=True)
+        return {"banner": banner(), "now": now().isoformat(timespec="minutes"),
+                "tickets": [t.model_dump(mode="json") for t in tickets],
+                "assignments": {k: a.model_dump(mode="json") for k, a in store.assignments.items()},
+                "feed": store.feed[-80:][::-1], "inbox": intake.worker_state, "brain": brain_status(), "has_tech": HAS_TECH}
+
+
+@app.get("/api/tickets/{ticket_id}")
+def get_ticket(ticket_id: str) -> dict:
+    t = store.tickets.get(ticket_id)
+    if t is None:
+        raise HTTPException(404, "ticket inconnu")
+    a = store.assignments.get(ticket_id)
+    return {"ticket": t.model_dump(mode="json"), "assignment": a.model_dump(mode="json") if a else None}
+
+
+class InboundMail(BaseModel):
+    from_email: str
+    subject: str = ""
+    body: str
+    in_reply_to: str | None = None
+
+
+@app.post("/api/inbound")
+def inbound(m: InboundMail) -> dict:
+    """Simule un mail entrant (tests #18, et secours si Gmail est indisponible pendant la démo)."""
+    mail = {"from": m.from_email.lower(), "subject": m.subject, "body": m.body, "message_id": None,
+            "in_reply_to": [m.in_reply_to] if m.in_reply_to else [], "auto": False}
+    t = intake.handle_mail(mail)
+    if t is None:
+        return {"ignored": True}
+    return get_ticket(t.ticket_id)
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# QR code (#3)
+# --------------------------------------------------------------------------------------------------------------------
+
+DEMO_SUBJECT = "Urgent : machine à glaçons en panne"
+DEMO_BODY = """Bonjour,
+
+Notre machine à glaçons Glacéo ne fait plus de glace depuis ce matin et l'eau ne s'évacue plus. Nous avons le service de midi, c'est urgent.
+
+Marché Express
+38 place du Marché, 75008 Paris
+
+Merci de nous envoyer quelqu'un rapidement."""
+
+
+def _mailto() -> str:
+    to = mailbox.address() or "alvea.agent@gmail.com"
+    return f"mailto:{to}?" + urllib.parse.urlencode({"subject": DEMO_SUBJECT, "body": DEMO_BODY}, quote_via=urllib.parse.quote)
+
+
+@app.get("/qr.svg")
+def qr_svg() -> HTMLResponse:
+    svg = segno.make(_mailto(), error="m").svg_inline(scale=6, dark="#0f172a", light="#ffffff")
+    return HTMLResponse(svg, media_type="image/svg+xml")
+
+
+@app.get("/qr", response_class=HTMLResponse)
+def qr_page() -> str:
+    to = html.escape(mailbox.address() or "alvea.agent@gmail.com")
+    return _page("Envoyer une panne", f"""
+<section class="card qr">
+  <h1>Signalez une panne</h1>
+  <p>Scannez : votre téléphone ouvre un mail déjà rédigé pour <b>{to}</b>. Envoyez-le, puis regardez le fil en direct.</p>
+  <div class="qrbox">{segno.make(_mailto(), error="m").svg_inline(scale=7, dark="#0f172a", light="#ffffff")}</div>
+  <p class="muted">Ou écrivez votre propre mail à <b>{to}</b> : nom de l'établissement, adresse, machine, problème.</p>
+  <p><a class="btn" href="{html.escape(_mailto())}">Ouvrir le mail sur cet appareil</a> <a class="btn ghost" href="/">Voir le fil en direct</a></p>
+  <details><summary>Le mail de démo</summary><pre>{html.escape(DEMO_SUBJECT)}\n\n{html.escape(DEMO_BODY)}</pre></details>
+</section>""")
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Fil en direct + carte avant / après (#10 bandeau, base du #19)
+# --------------------------------------------------------------------------------------------------------------------
+
+CSS = """
+:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0369a1;--ai:#7c3aed;--ok:#16a34a;--warn:#d97706;--bad:#dc2626}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.banner{background:#0f172a;color:#fff;padding:8px 16px;font-size:14px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.banner b{color:#fde68a}main{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h1{font-size:22px;margin:0 0 8px}h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.feed{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}.feed li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:#e0f2fe;color:#075985;margin-right:6px}
+.tag.lecture,.tag.question,.tag.réponse{background:#f3e8ff;color:#5b21b6}.tag.affectation{background:#fef3c7;color:#92400e}
+.tag.erreur{background:#fee2e2;color:#991b1b}.tag.confirmation,.tag.brain{background:#dcfce7;color:#166534}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.p1{color:var(--bad);font-weight:600}.p2{color:var(--warn);font-weight:600}.p3{color:var(--muted);font-weight:600}
+#map{height:420px;border-radius:10px}.btn{display:inline-block;background:var(--accent);color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;margin:4px 4px 0 0}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}.qr{text-align:center;max-width:560px;margin:0 auto}
+.qrbox svg{max-width:100%;height:auto}pre{white-space:pre-wrap;text-align:left;background:#f1f5f9;padding:10px;border-radius:8px}
+.kpi{display:flex;gap:16px;flex-wrap:wrap}.kpi div{background:#f1f5f9;border-radius:8px;padding:8px 12px}.kpi b{font-size:20px;display:block}
+.why{border-left:3px solid var(--ai);padding-left:10px;margin:8px 0}
+"""
+
+
+def _page(title: str, body: str, head: str = "") -> str:
+    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(title)} · Brévane</title><style>{CSS}</style>{head}</head><body>
+<div class="banner"><span id="banner">{html.escape(banner())}</span><span>Données Brévane (synthétiques) · <a style="color:#fff" href="/">fil en direct</a> · <a style="color:#fff" href="/qr">QR code</a></span></div>
+<main>{body}</main></body></html>"""
+
+
+@app.get("/", response_class=HTMLResponse)
+def dispatch_page() -> str:
+    head = ('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">'
+            '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>')
+    return _page("Fil en direct", """
+<div class="card"><h1>Du mail du client au technicien, en direct</h1>
+<p class="muted">Un mail arrive dans la boîte de Brévane. Claude le lit, le brain retrouve le client, la machine et le contrat,
+l'optimiseur insère la visite dans les tournées du jour, le client reçoit l'heure d'arrivée. <a href="/qr">Envoyer une panne</a></p>
+<div class="kpi" id="kpi"></div></div>
+<div class="grid">
+  <div class="card"><h2>Dernière affectation</h2><div id="last" class="muted">En attente d'un mail…</div><div id="map"></div></div>
+  <div class="card"><h2>Fil en direct</h2><ul class="feed" id="feed"></ul></div>
+</div>
+<div class="card"><h2>Tickets</h2><table><thead><tr><th>Ticket</th><th>Reçu</th><th>Client</th><th>Machine</th><th>Priorité</th><th>Statut</th><th>Technicien</th></tr></thead><tbody id="tickets"></tbody></table></div>
+<script>
+const esc=s=>(s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hm=s=>s?s.slice(11,16):'';
+let map,layers=[],shown=null;
+function drawMap(a){
+  if(!window.L) return;
+  if(!map){map=L.map('map');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);}
+  layers.forEach(l=>map.removeLayer(l));layers=[];
+  const line=(stops,color,dash)=>{const l=L.polyline(stops.map(s=>[s.lat,s.lon]),{color,weight:4,dashArray:dash,opacity:.85}).addTo(map);layers.push(l);return l};
+  line(a.route_before,'#94a3b8','6 6');const after=line(a.route_after,'#0369a1');
+  a.route_after.forEach((s,i)=>{const m=L.circleMarker([s.lat,s.lon],{radius:s.is_new?10:6,color:s.is_new?'#dc2626':'#0369a1',fillOpacity:.9}).addTo(map)
+     .bindTooltip(`${i?i+'. ':''}${esc(s.label)} ${hm(s.arrival)}`);layers.push(m)});
+  map.fitBounds(after.getBounds(),{padding:[20,20]});
+}
+async function tick(){
+  let st;try{st=await (await fetch('/api/state')).json()}catch(e){return}
+  document.getElementById('banner').textContent=st.banner+(st.brain.ready?'':' · brain en construction…');
+  const T=st.tickets,A=st.assignments;
+  const done=T.filter(t=>A[t.ticket_id]);
+  document.getElementById('kpi').innerHTML=`<div><b>${T.length}</b>mails reçus</div><div><b>${done.length}</b>visites planifiées</div>`+
+    `<div><b>${T.filter(t=>t.status==='awaiting_client').length}</b>en attente du client</div><div><b>${esc(st.inbox.mode||'…')}</b>boîte mail</div>`;
+  document.getElementById('feed').innerHTML=st.feed.map(f=>`<li><span class="muted">${hm(f.at)}</span> <span class="tag ${esc(f.step)}">${esc(f.step)}</span>${f.ticket_id?'<b>'+esc(f.ticket_id)+'</b> ':''}${esc(f.text)}</li>`).join('');
+  document.getElementById('tickets').innerHTML=T.map(t=>{const a=A[t.ticket_id],x=t.extraction||{};
+    return `<tr><td>${esc(t.ticket_id)}</td><td>${hm(t.received_at)}</td><td>${esc(t.master_id||(t.is_new_client?'nouveau client':'?'))}<br><span class="muted">${esc(x.establishment||'')}</span></td>`+
+    `<td>${esc(t.equipment_id||'')}<br><span class="muted">${esc(x.machine_text||'')}</span></td><td class="${(t.priority||'').toLowerCase()}">${esc(t.priority)}<br><span class="muted">avant ${hm(t.deadline)}</span></td>`+
+    `<td>${esc(t.status)}${t.error?'<br><span class="p1">'+esc(t.error)+'</span>':''}</td><td>${a?esc(a.technician_name)+' · '+hm(a.eta)+(st.has_tech?'<br><a href="/tech/'+esc(a.technician_id)+'">écran technicien</a>':''):''}</td></tr>`}).join('');
+  const last=done[0];
+  if(last){const a=A[last.ticket_id];
+    document.getElementById('last').innerHTML=`<b>${esc(a.technician_name)}</b> arrive à <b>${hm(a.eta)}</b> chez ${esc((last.extraction||{}).establishment||last.master_id)} (${esc(a.intervention_id)})`+
+      (a.min_saved!=null?` · <b>${Math.round(a.min_saved)} min</b> et <b>${a.km_saved} km</b> de détour en moins que le 2<sup>e</sup> choix`:'')+
+      `<div class="why">${esc(a.justification)}</div><span class="muted">Pointillés : tournée avant · trait plein : après · rouge : la nouvelle visite</span>`;
+    if(shown!==a.intervention_id){shown=a.intervention_id;drawMap(a)}}
+}
+tick();setInterval(tick,2000);
+</script>""", head)

@@ -145,6 +145,7 @@ class Ticket(_Model):
     subject: str = ""
     body: str = ""
     message_id: str | None = Field(None, description="Message-ID du mail, pour répondre dans le même fil")
+    thread_ids: list[str] = Field(default_factory=list, description="Message-ID de nos mails envoyés dans ce fil (#6, #9)")
 
     extraction: Extraction | None = None
     client_match: ClientMatch | None = None
