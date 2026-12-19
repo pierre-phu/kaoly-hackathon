@@ -53,6 +53,8 @@ def set_brain(brain) -> None:
     """Réutilise le `Brain` déjà ouvert par l'application (à appeler une fois au démarrage)."""
     global _brain, _accounts_cache
     with _lock:
+        if brain is _brain:
+            return
         _brain = brain
         _accounts_cache = None
 

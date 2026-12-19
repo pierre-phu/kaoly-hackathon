@@ -99,6 +99,14 @@ def test_13_rien_a_rapprocher():
     assert m.master_id is None and m.confidence == 0, m
 
 
+def test_14_branche_comme_l_intake_de_pierre():
+    # src/van/intake.py fait getattr(brain(), "find_client", None) ; find_machine attend le ticket #5
+    b = lookup.get_brain()
+    fn = getattr(b, "find_client", None)
+    assert fn is not None and fn(Extraction(establishment="Marché Express Paris 8")).master_id == "CLI-11016"
+    assert lookup.get_brain() is b
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0
