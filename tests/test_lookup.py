@@ -100,10 +100,12 @@ def test_13_rien_a_rapprocher():
 
 
 def test_14_branche_comme_l_intake_de_pierre():
-    # src/van/intake.py fait getattr(brain(), "find_client", None) ; find_machine attend le ticket #5
+    # src/van/intake.py fait getattr(brain(), "find_client", None) et getattr(brain(), "find_machine", None)
     b = lookup.get_brain()
     fn = getattr(b, "find_client", None)
     assert fn is not None and fn(Extraction(establishment="Marché Express Paris 8")).master_id == "CLI-11016"
+    fm = getattr(b, "find_machine", None)
+    assert fm is not None and fm("CLI-11016", "machine à glaçons Glacéo").equipment_id == "EQ-116207"
     assert lookup.get_brain() is b
 
 
