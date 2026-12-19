@@ -86,14 +86,16 @@ def report_from_brain(brain, intervention_id) -> Report:
                   client_name=i["client_name"], branch=i["branch"], visit_type=i["visit_type"], equipment_id=i["equipment_id"],
                   visit_date=date.fromisoformat(i["visit_date"]), onsite_min=int(i["onsite_min"] or 0),
                   parts=[PartLine(part_ref=p["part_ref"], qty=int(p["qty"] or 1)) for p in parts],
-                  outcome=i["outcome"] or "non_resolu", validated_at=VALIDATED)
+                  outcome=i["outcome"] or "non_resolu", client_absent=i["status"] == "client_absent", validated_at=VALIDATED)
 
 
 @pytest.mark.parametrize("intervention_id,absent", REAL_VISITS)
 def test_vraie_visite_retrouve_sa_facture(brain, data, intervention_id, absent):
     real = brain.q1("SELECT contract_id, sum(amount_ht) AS ht, sum(amount_ttc) AS ttc FROM invoices "
                     "WHERE intervention_id = ? GROUP BY 1", [intervention_id])
-    inv = compute_invoice(report_from_brain(brain, intervention_id), ticket(), client_absent=absent, data=data)
+    r = report_from_brain(brain, intervention_id)
+    assert r.client_absent == absent
+    inv = compute_invoice(r, ticket(), data=data)
     assert inv.total_ht == pytest.approx(real["ht"], abs=0.005)
     assert inv.total_ttc == pytest.approx(real["ttc"], abs=0.011)
     assert inv.contract_id == real["contract_id"]
@@ -151,14 +153,14 @@ def test_retour_sous_contrat_main_d_oeuvre_offerte(data):
 
 
 def test_client_absent_hors_contrat_paie_le_deplacement(data):
-    inv = compute_invoice(report(onsite_min=0, parts=[], outcome="non_resolu"), ticket(), client_absent=True, data=data)
+    inv = compute_invoice(report(onsite_min=0, parts=[], outcome="non_resolu", client_absent=True), ticket(), data=data)
     assert [(l.kind, l.total_ht) for l in inv.lines] == [("travel", 79.0)]
     assert "conditions_contrats_2026.md:26" in inv.lines[0].source
 
 
 def test_client_absent_sous_contrat_ne_paie_rien(data):
     inv = compute_invoice(report(client_id="CLI-10039", equipment_id="EQ-100332", onsite_min=0, parts=[],
-                                 outcome="non_resolu"), ticket(), client_absent=True, data=data)
+                                 outcome="non_resolu", client_absent=True), ticket(), data=data)
     assert inv.total_ht == 0 and inv.lines[0].covered_by_contract
 
 
@@ -217,6 +219,11 @@ def test_piece_inconnue(data):
 def test_installation_refusee(data):
     with pytest.raises(BillingError, match="installation"):
         compute_invoice(report(visit_type="installation"), ticket(), data=data)
+
+
+def test_evenement_brain_client_absent():
+    assert report(client_absent=True).to_brain_event()["status"] == "client_absent"
+    assert report().to_brain_event()["status"] == "terminee"
 
 
 def test_numero_de_facture():

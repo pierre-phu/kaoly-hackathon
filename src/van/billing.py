@@ -156,12 +156,8 @@ def invoice_id_for(intervention_id: str) -> str:
     return f"VAN-FA-{m.group(1) if m else intervention_id}"
 
 
-def compute_invoice(report: Report, ticket: Ticket, *, client_absent: bool = False,
-                    data: BillingData | None = None) -> Invoice:
-    """Calcule les lignes et le total de la facture d'une visite terminée. Ne publie ni n'envoie rien.
-
-    `client_absent` : le client n'était pas là au rendez-vous (le compte rendu n'a pas encore de champ pour le dire).
-    """
+def compute_invoice(report: Report, ticket: Ticket, *, data: BillingData | None = None) -> Invoice:
+    """Calcule les lignes et le total de la facture d'une visite terminée. Ne publie ni n'envoie rien."""
     if report.validated_at is None:
         raise BillingError("Compte rendu non validé par le technicien : pas de facture.")
     if report.visit_type == "installation":
@@ -181,7 +177,7 @@ def compute_invoice(report: Report, ticket: Ticket, *, client_absent: bool = Fal
     travel_rate, travel_src = data.rate(branch, "travel")
     travel_label = f"Déplacement (forfait {BRANCH_LABEL.get(branch, branch)})"
 
-    if client_absent:
+    if report.client_absent:
         # « Un client hors contrat absent au rendez-vous paie le déplacement. Un client sous contrat ne paie rien. »
         absent_src = terms("absent au rendez-vous")
         lines.append(_line("travel", f"{travel_label}, client absent", 1, travel_rate, billed=contract is None,
