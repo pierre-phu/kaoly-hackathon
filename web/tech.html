@@ -50,6 +50,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 textarea{width:100%;min-height:150px;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);resize:vertical;margin-top:8px}
 textarea:focus{outline:none;border-color:var(--accent)}
 .hint{background:var(--info-bg);border-radius:12px;padding:10px 12px;font-size:15px}
+.question{border:2px solid var(--warn);background:var(--warn-bg)}
+li.missing b{color:var(--warn)}
 </style>
 </head>
 <body>
@@ -252,10 +254,60 @@ async function renderReport(id) {
   const changed = () => { localStorage.setItem(draftKey(id), ta.value); reportChanged(id, ta.value); };
   ta.addEventListener('input', changed);
   setupMic(ta, changed);
+  setCta('<button class="btn" id="readbtn" type="button">Lire mon compte rendu</button>');
+  document.getElementById('readbtn').onclick = () => readReport(id);
   reportChanged(id, ta.value);
+  const saved = localStorage.getItem(readKey(id));
+  if (saved) { state.read[id] = JSON.parse(saved); showRead(id, state.read[id]); }
 }
 
-function reportChanged(id, text) {}
+// ------------------------------------------------------------------ Les 4 infos lues dans la dictée (#13)
+state.read = {};
+const readKey = id => `brevane-read-${id}`;
+
+function reportChanged(id, text) {
+  const b = document.getElementById('readbtn');
+  if (b) b.disabled = !text.trim();
+}
+
+async function readReport(id) {
+  stopDictation();
+  const ta = document.getElementById('transcript'), btn = document.getElementById('readbtn'), out = document.getElementById('result');
+  btn.disabled = true; btn.textContent = 'Lecture en cours…';
+  try {
+    const known = (state.read[id] || {}).fields || null;
+    const r = await api(`/tech/api/visits/${encodeURIComponent(id)}/extract`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({transcript: ta.value, known})});
+    state.read[id] = r;
+    localStorage.setItem(readKey(id), JSON.stringify(r));
+    showRead(id, r);
+    out.scrollIntoView({behavior: 'smooth', block: 'start'});
+  } catch (e) {
+    out.innerHTML = `<div class="err">${esc(e.message)}</div>`;
+  } finally {
+    btn.disabled = !ta.value.trim(); btn.textContent = 'Lire mon compte rendu';
+  }
+}
+
+function showRead(id, r) {
+  const miss = k => r.missing.includes(k);
+  const row = (k, label, value) => `<li${miss(k) ? ' class="missing"' : ''}><span class="muted small">${label}</span><br>
+    <b>${miss(k) ? 'À préciser' : esc(value)}</b></li>`;
+  const parts = r.parts.length ? r.parts.map(p => `${p.qty} × ${p.label} (${p.part_ref})`).join(', ') : 'Aucune pièce posée';
+  document.getElementById('result').innerHTML = `
+    ${r.question ? `<div class="card question"><h2>Il me manque ${r.missing.length > 1 ? 'des infos' : 'une info'}</h2>
+      <p class="big" style="font-size:19px">${esc(r.question)}</p>
+      <p class="small muted">Répondez en dictant de nouveau : la réponse s'ajoute au texte. Puis « Lire mon compte rendu ».</p></div>` : ''}
+    <div class="card"><h2>Ce que j'ai compris</h2><ul class="plain">
+      ${row('machine', 'Machine', r.machine_label)}
+      ${row('temps', 'Temps sur place', r.onsite_label)}
+      ${row('pieces', 'Pièces posées', parts)}
+      ${row('issue', 'Issue de la visite', r.outcome_label)}
+    </ul>
+    ${r.notice ? `<p class="small muted">${esc(r.notice)}</p>` : ''}
+    ${r.mode === 'test' ? '<p class="small muted">Lecture simple, sans Claude.</p>' : '<p class="small muted">Lu par Claude, vérifié dans le parc et le catalogue Brévane.</p>'}
+    </div>`;
+}
 
 // ------------------------------------------------------------------ Navigation
 async function render() {
