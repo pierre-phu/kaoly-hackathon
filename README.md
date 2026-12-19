@@ -112,27 +112,21 @@ Any client can come in: nothing in the flow depends on this demo client.
 ```mermaid
 flowchart LR
     subgraph D["10:00-11:45 · Discovery"]
-        K["Official kit + 4 skills<br/>20 tables, 13 memos, 15 interviews"] --> BR["Claude Code builds the<br/>company brain: Paris + Lyon<br/>unified in DuckDB"]:::ai
-        BR --> CL["26 interview claims<br/>re-measured on the raw data"]
+        K["Brévane's data room"] --> BR["Claude Code builds one brain"]:::ai --> CL["We explore Paris + Lyon as one"]
     end
     subgraph P["11:45-12:45 · Plan"]
-        DEC["Humans pick the product<br/>from the measured gaps"]:::human --> TK["Flow chart + 24 tickets<br/>= 24 GitHub issues"]
-        TK --> MD["Shared data contracts<br/>src/van/models.py (#1)"]
+        DEC["We prioritise the key processes"]:::human --> TK["Split into parallel tickets"]
     end
     subgraph B["12:45-15:30 · Parallel build"]
-        W1["Pierre + Claude Code<br/>1 git worktree per ticket<br/>inbox, Claude reading, routing"]:::ai
-        W2["Thomas + Claude Code<br/>1 git worktree per ticket<br/>brain lookups, tech screen, billing"]:::ai
+        W1["Pierre + Claude Code"]:::ai
+        W2["Thomas + Claude Code"]:::ai
     end
     subgraph V["15:30-17:00 · Verify and ship"]
-        TE["5-10 CEO-style test emails (#18)<br/>numbers checked against the brain"] --> RW["Railway auto-deploy<br/>check_submission.py + incognito test"]
+        TE["Tests against the brain"] --> RW["Live on Railway"]
     end
     CL --> DEC
-    MD --> W1
-    MD --> W2
-    BR -. "brevane-brain skill:<br/>agents query, never guess" .-> W1
-    BR -.-> W2
-    W1 --> TE
-    W2 --> TE
+    TK --> W1 & W2
+    W1 & W2 --> TE
 
     classDef default fill:#F8F5EE,stroke:#2A3B4D,color:#202C38
     classDef ai fill:#F5A900,stroke:#8A5F00,stroke-width:3px,color:#202C38,font-weight:bold
@@ -143,13 +137,9 @@ flowchart LR
     style V fill:#2A3B4D,stroke:#F5A900,color:#F8F5EE
 ```
 
-- **Models & roles:** Claude Code (Opus) for research, architecture and code; **Claude Haiku** in the product, only to read and
-  write French (cheap, fast, cached, hard budget cap). Routing and billing are plain code, so they can be audited.
-  <!-- À COMPLÉTER avant 17h : confirmer le modèle en production (variable HACKKIT_MODEL sur Railway ; Haiku si absente) -->
-- **Orchestration:** 24 tickets with one owner per file; each ticket runs in its own git worktree and branch with its own
-  Claude Code session, rebased on `main` and merged as soon as it works.
-- **Verification loop:** agents ask the brain instead of re-parsing CSVs; every claim is labelled confirmed / contradicted against
-  the raw files; Claude's output is forced into Pydantic schemas; the technician validates billing facts before any invoice.
+- **Models:** Claude Code (Opus) to explore, plan and code. In the product, any LLM behind our wrapper, only to read and write French.
+- **Orchestration:** one ticket per Claude Code session, each in its own git worktree, merged as soon as it works.
+- **Verification:** agents ask the company brain instead of guessing; a human validates before anything is billed.
 
 ## 6. Architecture & credits
 

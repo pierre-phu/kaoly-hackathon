@@ -18,7 +18,7 @@
     font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;position:relative}
   #stars{position:absolute;inset:0;pointer-events:none}
 
-  header{position:absolute;left:72px;right:72px;top:92px;display:flex;align-items:center;gap:44px}
+  header{position:absolute;left:72px;right:72px;top:112px;display:flex;align-items:center;gap:44px}
   header .logo{width:150px;flex:none}
   header .t{flex:1;border-left:1px solid var(--iv30);padding-left:44px}
   header h1{font-family:'Sora';font-weight:600;font-size:46px;letter-spacing:-.01em;line-height:1.1}
@@ -31,7 +31,7 @@
   .lg-code{border:1px solid var(--iv22);background:var(--iv09)}
   .lg-human{background:var(--ivoire)}
 
-  main{position:absolute;left:72px;right:72px;top:296px;height:488px;display:flex;gap:56px}
+  main{position:absolute;left:72px;right:72px;top:316px;height:420px;display:flex;gap:56px}
   .plaque{position:relative;flex:1;padding:28px 26px}
   .plaque>svg.frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}
   .plaque>*:not(svg){position:relative;z-index:1}
@@ -63,7 +63,7 @@
   .fil{position:absolute;height:2.5px;background:var(--miel);z-index:2}
   .fil::after{content:"";position:absolute;right:-1px;top:-4.5px;border-top:5.75px solid transparent;border-bottom:5.75px solid transparent;border-left:8px solid var(--miel)}
 
-  .brain{position:absolute;left:72px;right:72px;top:820px;height:72px;padding:0 30px;display:flex;align-items:center;gap:28px}
+  .brain{position:absolute;left:72px;right:72px;top:772px;height:72px;padding:0 30px;display:flex;align-items:center;gap:28px}
   .brain>svg.frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}
   .brain>*:not(svg){position:relative;z-index:1}
   .brain .name{font-family:'Sora';font-weight:600;font-size:22px;white-space:nowrap}
@@ -82,7 +82,7 @@
 </svg>
   <div class="t">
     <h1>How we built it with AI</h1>
-    <p><b>Claude Code explores and codes.</b> Humans decide, then two of us build in parallel.</p>
+    <p><b>AI agents explore and code.</b> We decide, then build in parallel.</p>
   </div>
   <div class="legend">
     <div><i class="lg-ai"></i>AI agent</div>
@@ -96,9 +96,9 @@
     <div class="phead"><div class="hex"><svg viewBox="0 0 36 40"><polygon points="18,2 33.6,11 33.6,29 18,38 2.4,29 2.4,11" fill="none" stroke="#F5A900" stroke-width="2"/></svg><span>1</span></div><span class="part">10:00 - 11:45</span></div>
     <h2>Discovery</h2>
     <div class="flow">
-      <div class="node">Official kit + 4 skills<small>20 tables, 13 memos, 15 interviews</small></div>
-      <div class="node ai"><span class="tag">AI</span>Claude Code builds the company brain</div>
-      <div class="node">26 interview claims re-measured on the raw data</div>
+      <div class="node">Brévane's data room</div>
+      <div class="node ai"><span class="tag">AI</span>Claude Code builds one brain</div>
+      <div class="node">We explore Paris + Lyon as one</div>
     </div>
   </section>
 
@@ -106,9 +106,8 @@
     <div class="phead"><div class="hex"><svg viewBox="0 0 36 40"><polygon points="18,2 33.6,11 33.6,29 18,38 2.4,29 2.4,11" fill="none" stroke="#F5A900" stroke-width="2"/></svg><span>2</span></div><span class="part">11:45 - 12:45</span></div>
     <h2>Plan</h2>
     <div class="flow">
-      <div class="node human">We pick the product from the measured gaps</div>
-      <div class="node">Flow chart + 24 tickets<small>= 24 GitHub issues</small></div>
-      <div class="node">Shared data contracts<small>src/van/models.py</small></div>
+      <div class="node human">We prioritise the key processes</div>
+      <div class="node">Split into parallel tickets</div>
     </div>
   </section>
 
@@ -116,25 +115,25 @@
     <div class="phead"><div class="hex"><svg viewBox="0 0 36 40"><polygon points="18,2 33.6,11 33.6,29 18,38 2.4,29 2.4,11" fill="none" stroke="#F5A900" stroke-width="2"/></svg><span>3</span></div><span class="part">12:45 - 15:30</span></div>
     <h2>Parallel build</h2>
     <div class="flow">
-      <div class="node ai par"><span class="tag">AI</span>Pierre + Claude Code<small>inbox, AI reading, routing</small></div>
-      <div class="node ai par"><span class="tag">AI</span>Thomas + Claude Code<small>brain lookups, tech screen, billing</small></div>
+      <div class="node ai par"><span class="tag">AI</span>Pierre + Claude Code</div>
+      <div class="node ai par"><span class="tag">AI</span>Thomas + Claude Code</div>
     </div>
-    <div class="note">1 worktree per ticket, merged when it works</div>
+    <div class="note">one ticket at a time, merged when it works</div>
   </section>
 
   <section class="plaque" id="p4">
     <div class="phead"><div class="hex"><svg viewBox="0 0 36 40"><polygon points="18,2 33.6,11 33.6,29 18,38 2.4,29 2.4,11" fill="none" stroke="#F5A900" stroke-width="2"/></svg><span>4</span></div><span class="part">15:30 - 17:00</span></div>
     <h2>Verify and ship</h2>
     <div class="flow">
-      <div class="node">CEO-style test emails<small>numbers checked against the brain</small></div>
-      <div class="node">Railway auto-deploy<small>check_submission.py + incognito test</small></div>
+      <div class="node">Tests against the brain</div>
+      <div class="node">Live on Railway</div>
     </div>
   </section>
 </main>
 
 <section class="brain" id="brain">
   <div class="name">Company brain · skill</div>
-  <div class="what">Every agent queries the brain instead of re-reading the CSVs: it never guesses.</div>
+  <div class="what">Every agent asks the brain: it never guesses.</div>
 </section>
 
 <footer>demo-production-629760cc.up.railway.app</footer>
