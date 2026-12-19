@@ -8,7 +8,7 @@
 | **Team Name** | PHU |
 | **Builders (2)** | Pierre Phu ([@pierre-phu](https://github.com/pierre-phu), data / ML) · Thomas Phu ([@thomasphu02](https://github.com/thomasphu02), business) |
 | **Live App URL** | **[https://demo-production-629760cc.up.railway.app](https://demo-production-629760cc.up.railway.app)** |
-| **Demo Link** | Coming with ticket #23 <!-- À COMPLÉTER avant 17h : lien de la vidéo de démo (#23) --> |
+| **Demo Link** | **[Demo video (MP4, in the repo)](https://github.com/pierre-phu/kaoly-hackathon/blob/main/demo/demo-video.mp4)** |
 | **AI Agent Orchestration Chart** | Just below (runtime) + [section 5](#5-ai-workflow-flowchart-how-we-built-it) (build time) · uploaded on BuilderBase |
 
 > **Judge 1-click access:** no login required.
