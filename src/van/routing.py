@@ -43,7 +43,22 @@ CUISINE_TYPES = ("lave-vaisselle", "four", "fourneau", "plaque", "hotte")
 
 _geo_lock = threading.Lock()
 _geo_file = store.folder / "geocode.json"
-_geo: dict[str, list[float] | None] = json.loads(_geo_file.read_text()) if _geo_file.exists() else {}
+
+
+def _load_geo() -> dict[str, list[float] | None]:
+    try:
+        cached = json.loads(_geo_file.read_text(encoding="utf-8")) if _geo_file.exists() else {}
+    except (OSError, ValueError):  # fichier abîmé : on regéocode plutôt que de bloquer le démarrage
+        return {}
+    # un « introuvable » écrit par une ancienne version a pu venir d'une panne réseau : on le réessaie une fois
+    return {k: v for k, v in cached.items() if v}
+
+
+_geo: dict[str, list[float] | None] = _load_geo()
+
+
+class _GeoUnavailable(Exception):
+    """L'API de géocodage n'a pas répondu (réseau, timeout, erreur HTTP) : rien à mettre en cache."""
 
 
 def _api(params: dict) -> dict | None:
@@ -51,33 +66,39 @@ def _api(params: dict) -> dict | None:
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "van-app"}), timeout=6) as r:
             feats = json.load(r).get("features") or []
-        return feats[0] if feats else None
-    except Exception:
-        return None
+    except Exception as e:
+        raise _GeoUnavailable(f"{type(e).__name__}: {e}") from e
+    return feats[0] if feats else None
 
 
 def geocode(address: str | None, postcode: str | None, city: str | None = None) -> tuple[float, float] | None:
     """(lat, lon). Les adresses des données sont synthétiques : si la rue n'existe pas dans ce code postal, on prend le
-    centre de la commune / de l'arrondissement."""
+    centre de la commune / de l'arrondissement. Une panne de l'API renvoie None sans rien mettre en cache."""
     key = f"{address or ''}|{postcode or ''}|{city or ''}".lower()
     with _geo_lock:
         if key in _geo:
             v = _geo[key]
             return tuple(v) if v else None
     point = None
-    if address and postcode:
-        f = _api({"q": f"{address} {postcode}", "postcode": postcode, "limit": 1})
-        if f and f["properties"].get("score", 0) >= 0.6 and f["properties"].get("type") in ("housenumber", "street"):
-            point = f
-    if point is None and postcode:
-        point = _api({"q": postcode, "type": "municipality", "limit": 1}) or _api({"q": f"{city or ''} {postcode}", "limit": 1})
-    if point is None and city:
-        point = _api({"q": city, "type": "municipality", "limit": 1})
+    try:
+        if address and postcode:
+            f = _api({"q": f"{address} {postcode}", "postcode": postcode, "limit": 1})
+            if f and f["properties"].get("score", 0) >= 0.6 and f["properties"].get("type") in ("housenumber", "street"):
+                point = f
+        if point is None and postcode:
+            point = _api({"q": postcode, "type": "municipality", "limit": 1}) or _api({"q": f"{city or ''} {postcode}", "limit": 1})
+        if point is None and city:
+            point = _api({"q": city, "type": "municipality", "limit": 1})
+    except _GeoUnavailable as e:
+        print(f"[van] géocodage indisponible ({e}) : {key} sera réessayé", flush=True)
+        return None
     v = [point["geometry"]["coordinates"][1], point["geometry"]["coordinates"][0]] if point else None
     with _geo_lock:
         _geo[key] = v
         store.folder.mkdir(parents=True, exist_ok=True)
-        _geo_file.write_text(json.dumps(_geo, ensure_ascii=False))
+        tmp = _geo_file.with_suffix(".tmp")
+        tmp.write_text(json.dumps(_geo, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(_geo_file)  # écriture atomique : un arrêt en pleine écriture ne laisse pas un fichier abîmé
     return tuple(v) if v else None
 
 

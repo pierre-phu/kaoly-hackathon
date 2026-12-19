@@ -98,7 +98,7 @@ decision (client match, routing, invoice) is computed in code from Brévane's da
    [`/qr`](https://demo-production-629760cc.up.railway.app/qr): the email is pre-written.)
 2. **Watch the [live feed](https://demo-production-629760cc.up.railway.app/):** Claude's reading, the client `CLI-11016` and machine
    `EQ-116207` (8 breakdowns in 2 years) found from your text, the chosen technician on the map with the route before / after.
-   You receive a confirmation with the arrival time (simulated day: Monday 1 Dec 2026, shown in the banner).
+   You receive a confirmation with the arrival time (simulated day: Tuesday 1 Dec 2026, shown in the banner).
 3. **Open the technician screen** on [`/tech`](https://demo-production-629760cc.up.railway.app/tech), dictate « j'ai changé la
    pompe, une heure sur place », confirm the 4 facts: the PDF invoice arrives in your inbox. Expected for a 1 h pump swap, no contract:
    €79 travel + €92 labour + €78.01 part `POMPE-GLA-100` = **€249.01 excl. VAT**.

@@ -489,17 +489,32 @@ def _watch_drop_folder() -> None:
         try:
             _process(f.read_bytes())
         finally:
-            f.rename(f.with_suffix(".done"))
+            f.replace(f.with_suffix(".done"))  # replace : un .done du même nom ne doit pas faire retraiter le mail en boucle
 
 
 def _loop(stop: threading.Event) -> None:
     worker_state["running"] = True
-    brain()  # attend la construction du brain avant de lire le moindre mail
-    inbox = mailbox.Inbox() if mailbox.imap_configured() else None
-    worker_state["mode"] = "imap" if inbox else "dossier local"
-    last = int(_UID_FILE.read_text()) if _UID_FILE.exists() else None
+    try:
+        _watch(stop)
+    except BaseException as e:  # le thread ne doit jamais mourir en silence : /health le montre
+        worker_state["last_error"] = f"surveillance arrêtée : {type(e).__name__}: {e}"
+        traceback.print_exc()
+        raise
+    finally:
+        worker_state["running"] = False
+
+
+def _watch(stop: threading.Event) -> None:
+    inbox, last, ready = None, None, False
     while not stop.is_set():
         try:
+            if not ready:  # attend le brain avant de lire le moindre mail ; réessaie s'il a échoué
+                brain()
+                inbox = mailbox.Inbox() if mailbox.imap_configured() else None
+                worker_state["mode"] = "imap" if inbox else "dossier local"
+                saved = _UID_FILE.read_text().strip() if _UID_FILE.exists() else ""
+                last = int(saved) if saved.isdigit() else None  # illisible : comme un premier démarrage (ne relit pas la boîte)
+                ready = True
             _watch_drop_folder()
             if inbox is None:
                 stop.wait(2)
@@ -521,7 +536,6 @@ def _loop(stop: threading.Event) -> None:
             if inbox:
                 inbox.close()
             stop.wait(5)
-    worker_state["running"] = False
 
 
 _stop = threading.Event()

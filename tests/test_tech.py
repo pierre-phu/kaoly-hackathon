@@ -385,6 +385,21 @@ def test_client_absent_hors_contrat_paie_le_deplacement(client, env, monkeypatch
     assert r["follow_ups"] == [] and r["follow_ups_error"] is None  # rien n'a été fait : rien à proposer (#20)
 
 
+def test_client_absent_sans_machine_identifiee(client, env, monkeypatch):
+    # l'intake n'a pas trouvé la machine (« le technicien la confirmera ») : l'écran envoie equipment_id null
+    from van import tech
+
+    monkeypatch.setattr(tech, "REPORTS", {})
+    monkeypatch.setattr(tech, "write_brain_event", lambda b, report, brief: None)
+    assert _validate(client, {"equipment_id": "EQ-000000", "client_absent": True}).status_code == 422  # hors parc : refusé
+    r = _validate(client, {"equipment_id": None, "client_absent": True, "report_text": "Client absent au rendez-vous."})
+    assert r.status_code == 200, r.text
+    rep = r.json()["report"]
+    assert rep["client_absent"] and rep["equipment_id"] is None and rep["outcome"] == "non_resolu"
+    lines = r.json()["invoice"]["lines"]
+    assert len(lines) == 1 and lines[0]["kind"] == "travel"
+
+
 def test_page_bouton_client_absent(client):
     html = client.get(f"/tech/{DEMO_TECH}").text
     assert ">Client absent</button>" in html and "Confirmer : client absent" in html and "client_absent: true" in html

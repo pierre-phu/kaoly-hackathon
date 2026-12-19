@@ -2,7 +2,7 @@
 
 * `brain()` : l'unique instance du brain du process (DuckDB n'accepte qu'un écrivain). Construite au démarrage en tâche de fond.
 * `store` : tickets et affectations, gardés en mémoire et écrits dans `work/van/` (volume Railway : survit aux redéploiements).
-* `now()` : l'horloge de la journée simulée (#10) : la date est le lundi 1er décembre 2026, l'heure est l'heure réelle de Paris.
+* `now()` : l'horloge de la journée simulée (#10) : la date est le mardi 1er décembre 2026, l'heure est l'heure réelle de Paris.
 """
 
 from __future__ import annotations
@@ -44,7 +44,11 @@ def now() -> datetime:
 
 
 def banner() -> str:
-    return f"Journée simulée : lundi 1er décembre 2026, {now():%H:%M}"
+    d = SIMULATED_TODAY  # le 1er décembre 2026 est un mardi : jour calculé, pas écrit en dur
+    day = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"][d.weekday()]
+    month = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre",
+             "décembre"][d.month - 1]
+    return f"Journée simulée : {day} {'1er' if d.day == 1 else d.day} {month} {d.year}, {now():%H:%M}"
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -172,6 +176,37 @@ class Store:
             return (self.tickets.get(a.ticket_id) if a else None), a
 
 
+def reset_if_asked(folder: Path = VAN_DIR) -> Path | None:
+    """`VAN_RESET=<étiquette>` (ex. `demo-1`) : repart d'une journée vierge, une seule fois par étiquette.
+
+    Entre la répétition et la démo : changer l'étiquette sur Railway (ce qui redéploie). Rien n'est supprimé : tickets, fil,
+    factures et visites écrites par le van dans le brain (`brain_live/events/agents.jsonl`) passent dans
+    `work/van/archive/<date>-<étiquette>/`. Le cache Claude, le géocodage et le dernier mail lu (`last_uid`) sont gardés :
+    les mails déjà dans la boîte ne sont pas relus. À appeler avant de charger le store et de construire le brain.
+    """
+    import re
+    import shutil
+
+    from brain import config as brain_config
+
+    label = os.getenv("VAN_RESET", "").strip()
+    marker = folder / "reset_label"
+    if not label or (marker.exists() and marker.read_text(encoding="utf-8").strip() == label):
+        return None
+    archive = folder / "archive" / f"{datetime.now(PARIS):%Y%m%d-%H%M%S}-{re.sub(r'[^A-Za-z0-9_-]', '', label)[:40]}"
+    archive.mkdir(parents=True, exist_ok=True)
+    for name in ("state.json", "outbox.jsonl", "factures"):
+        if (folder / name).exists():
+            shutil.move(str(folder / name), str(archive / name))
+    events = brain_config.EVENTS_DIR / "agents.jsonl"  # visites planifiées (#8) et comptes rendus (#17) écrits par le van
+    if events.exists():
+        shutil.move(str(events), str(archive / "brain_events_agents.jsonl"))
+    marker.write_text(label, encoding="utf-8")
+    print(f"[van] VAN_RESET={label} : journée remise à zéro, ancien état dans {archive}", flush=True)
+    return archive
+
+
+reset_if_asked()
 store = Store()
 
 

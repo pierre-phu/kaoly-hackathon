@@ -157,6 +157,12 @@ def test_27_marque_contradictoire_reste_incertaine():
     assert m.equipment_id is None and m.candidates[0].id == "EQ-100625", m
 
 
+def test_27b_seule_la_marque_citee_et_contredite():
+    # sans type cité, une marque qui ne colle pas à l'unique machine du parc : incertaine, pas d'exception
+    m = machine("CLI-10077", "la Polarys")
+    assert m.equipment_id is None and m.method == "incertaine" and m.candidates[0].id == "EQ-100625", m
+
+
 def test_28_reference_du_modele_ou_numero_de_serie():
     assert machine("CLI-11016", "notre GLA-MÀ626").equipment_id == "EQ-116207"
     assert machine("CLI-11016", "série FR26145803").equipment_id == "EQ-295498"

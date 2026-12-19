@@ -51,7 +51,7 @@ VAT_RATE = 0.20
 """TVA appliquée par Brévane : 20 % (ratio TTC / HT = 1,20 sur toutes les factures Sage et EBP de `data/finance/`)."""
 
 SIMULATED_TODAY = date(2026, 12, 1)
-"""La journée simulée de la démo : lundi 1er décembre 2026, date de l'export et du planning vivant (#10)."""
+"""La journée simulée de la démo : mardi 1er décembre 2026, date de l'export et du planning vivant (#10)."""
 
 
 class _Model(BaseModel):
