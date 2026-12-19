@@ -69,6 +69,11 @@ textarea:focus{outline:none;border-color:var(--accent)}
 .done-card{border-left:6px solid var(--ok)}
 .btn.danger{background:var(--bad)}
 li.missing b{color:var(--warn)}
+.fu{padding:12px 0 12px 12px;border-top:1px solid var(--line);border-left:5px solid var(--accent);margin-left:-4px}
+.fu:first-of-type{border-top:0}.fu.garantie{border-left-color:var(--ok)}.fu.etancheite{border-left-color:var(--warn)}
+.fu b{display:block;font-size:17px}.fu p{margin:4px 0 0;font-size:15px}.fu .src{color:var(--muted);font-size:13px;margin-top:6px}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+dl.claim{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 0;font-size:15px}dl.claim dt{color:var(--muted)}dl.claim dd{margin:0}
 </style>
 </head>
 <body>
@@ -460,6 +465,33 @@ async function validateReport(id) {
   }
 }
 
+// #20 : les suites calculées par le brain (garantie, contrôle d'étanchéité, contrat), sous la facture
+const euro = x => x == null ? '' : new Intl.NumberFormat('fr-FR', {style: 'currency', currency: 'EUR', maximumFractionDigits: 0}).format(x);
+const frDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('fr-FR') : '';
+const FU_TAG = {garantie: ['ok', 'Garantie'], etancheite: ['warn', 'Obligatoire'], contrat: ['', 'Contrat']};
+function claimForm(c) {
+  if (!c) return '';
+  const rows = [['Fabricant', c.manufacturer], ['Démarche', c.claim_method], ['Machine', `${c.equipment_type || ''} ${c.model || ''}`],
+    ['N° de série', c.serial_number || 'à relever sur la plaque'], ['Mise en service', frDate(c.commissioned_on)],
+    ['Pièce posée le', frDate(c.replaced_on)], ['Pièces', (c.parts || []).map(p => `${p.qty} × ${p.label} (${p.part_ref})`).join(', ')],
+    ['À envoyer avant le', frDate(c.claim_deadline)]];
+  return `<details><summary>Réclamation pré-remplie</summary><dl class="claim">${rows.map(([k, v]) =>
+    `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>`;
+}
+function followUpsCard(val) {
+  const fus = val.follow_ups || [];
+  if (val.follow_ups_error) return `<div class="card"><h2>À proposer au client</h2><p class="muted" style="margin:0">Suites non calculées (${esc(val.follow_ups_error)}).</p></div>`;
+  if (!fus.length) return '';
+  return `<div class="card"><h2>À proposer au client</h2>${fus.map(f => {
+    const [cls, label] = FU_TAG[f.kind] || ['', f.kind];
+    const amount = f.amount_ht ? (f.kind === 'contrat' ? `${euro(f.amount_ht)} HT / an` : f.kind === 'garantie' ? `${euro(f.amount_ht)} HT récupérables` : `${euro(f.amount_ht)} HT`) : '';
+    return `<div class="fu ${esc(f.kind)}"><b>${esc(f.title)}</b>
+      <span class="tag ${cls}">${esc(label)}</span>${amount ? `<span class="tag">${esc(amount)}</span>` : ''}${f.due_on && f.kind === 'garantie' ? `<span class="tag">avant le ${esc(frDate(f.due_on))}</span>` : ''}
+      <p>${esc(f.text)}</p>${f.kind === 'garantie' ? claimForm(f.details && f.details.claim) : ''}
+      ${f.sources && f.sources.length ? `<div class="src">Règles : ${esc(f.sources.join(' · '))}</div>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+
 async function renderDone(id) {
   const v = await loadBrief(id, true), val = v.validated;
   setHeader('Visite validée', v.client.name || '', '');
@@ -477,6 +509,7 @@ async function renderDone(id) {
       ${inv.lines && inv.lines.length ? `<ul class="plain small">${inv.lines.map(l =>
         `<li>${esc(l.label)} : <b>${l.covered ? 'couvert par le contrat' : esc(l.total_ht) + ' HT'}</b></li>`).join('')}</ul>` : ''}
     </div>
+    ${followUpsCard(val)}
     <div class="card"><h2>Brain de Brévane</h2><p style="margin:0">${val.brain && val.brain.saved
       ? `Visite enregistrée : ${esc((val.brain.status_label || 'terminée').toLowerCase())}. Le stock et l'historique de la machine sont à jour.`
       : `Visite pas encore enregistrée dans le brain${val.brain && val.brain.error ? ' (' + esc(val.brain.error) + ')' : ''}.`}</p></div>`;
