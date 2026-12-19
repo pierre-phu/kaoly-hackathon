@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How AI runs the product · Alvéa × Brévane</title>
+<!-- Charte Alvéa « Ciel de nuit » : fond nuit en dégradé, plaques ivoire 6 % / contour 14 %, un seul accent (miel = IA).
+     Une idée par îlot, peu de texte. Rendu PNG 1920x1080 (x2) : Edge headless --screenshot. -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap');
+  :root{
+    --nuit:#202C38;--nuit-haut:#2A3B4D;--nuit-bas:#141C25;--miel:#F5A900;--ivoire:#F8F5EE;
+    --iv09:rgba(248,245,238,.09);--iv22:rgba(248,245,238,.22);--iv30:rgba(248,245,238,.30);
+    --iv70:rgba(248,245,238,.70);--iv85:rgba(248,245,238,.85);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1920px;height:1080px;overflow:hidden}
+  body{background:linear-gradient(180deg,var(--nuit-haut),var(--nuit-bas));color:var(--ivoire);
+    font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;position:relative}
+  #stars{position:absolute;inset:0;pointer-events:none}
+
+  header{position:absolute;left:72px;right:72px;top:48px;display:flex;align-items:center;gap:44px}
+  header .logo{width:150px;flex:none}
+  header .t{flex:1;border-left:1px solid var(--iv30);padding-left:44px}
+  header h1{font-family:'Sora';font-weight:600;font-size:46px;letter-spacing:-.01em;line-height:1.1}
+  header p{font-size:22px;color:var(--iv85);margin-top:10px}
+  header p b{color:var(--ivoire);font-weight:600}
+  .legend{flex:none;display:flex;flex-direction:column;gap:12px;font-size:17px;color:var(--iv85)}
+  .legend div{display:flex;align-items:center;gap:14px}
+  .legend i{display:inline-block;width:36px;height:22px;border-radius:6px;flex:none}
+  .lg-ai{border:2px solid var(--miel);background:rgba(245,169,0,.12)}
+  .lg-code{border:1px solid var(--iv22);background:var(--iv09)}
+  .lg-human{background:var(--ivoire)}
+
+  main{position:absolute;left:72px;right:72px;top:244px;height:600px;display:flex;gap:72px}
+  .plaque{position:relative;flex:1;padding:28px 30px}
+  .plaque>svg.frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}
+  .plaque>*:not(svg){position:relative;z-index:1}
+  .phead{display:flex;align-items:center;gap:12px}
+  .hex{width:36px;height:40px;position:relative;flex:none}
+  .hex svg{position:absolute;inset:0}
+  .hex span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:'Sora';font-weight:700;font-size:16px;color:var(--miel)}
+  .part{font-size:14px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--iv70)}
+  .plaque h2{font-family:'Sora';font-weight:600;font-size:28px;line-height:1.2;margin:10px 0 26px}
+
+  .flow{display:flex;flex-direction:column}
+  .node{position:relative;border-radius:10px;padding:15px 18px;background:var(--iv09);border:1px solid var(--iv22);
+    font-weight:600;font-size:20px;line-height:1.25;display:flex;align-items:center;gap:12px}
+  .node+.node,.loop+.node{margin-top:30px}
+  .node+.node::before,.loop+.node::before{content:"";position:absolute;left:50%;top:-28px;height:20px;border-left:1.5px solid var(--iv30)}
+  .node+.node::after,.loop+.node::after{content:"";position:absolute;left:calc(50% - 5px);top:-10px;
+    border-left:5.5px solid transparent;border-right:5.5px solid transparent;border-top:7px solid var(--iv30)}
+  .node.ai{border:2px solid var(--miel);background:rgba(245,169,0,.12)}
+  .node.human{background:var(--ivoire);border-color:var(--ivoire);color:var(--nuit)}
+  .node.entry{background:transparent;border:1px solid var(--iv30);border-radius:30px;justify-content:center}
+  .tag{font-size:12px;font-weight:700;letter-spacing:.1em;padding:3px 8px;border-radius:4px;background:var(--miel);color:var(--nuit);flex:none}
+  .mini{margin-left:auto;font-size:14px;font-weight:500;color:var(--iv85);display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .mini .tag{font-size:10.5px;padding:2px 6px}
+  .loop{margin:10px 0 0 30px;padding-left:14px;border-left:2px solid var(--iv30);font-size:16px;color:var(--iv70)}
+
+
+  .fil{position:absolute;height:2.5px;background:var(--miel);z-index:2}
+  .fil::after{content:"";position:absolute;right:-1px;top:-4.5px;border-top:5.75px solid transparent;border-bottom:5.75px solid transparent;border-left:8px solid var(--miel)}
+
+  .brain{position:absolute;left:72px;right:72px;top:880px;height:72px;padding:0 30px;display:flex;align-items:center;gap:28px}
+  .brain>svg.frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}
+  .brain>*:not(svg){position:relative;z-index:1}
+  .brain .name{font-family:'Sora';font-weight:600;font-size:22px;white-space:nowrap}
+  .brain .what{font-size:19px;color:var(--iv85);border-left:1px solid var(--iv30);padding-left:28px}
+
+  footer{position:absolute;right:72px;bottom:44px;font-size:15px;font-weight:600;color:var(--miel)}
+</style>
+</head>
+<body>
+<svg id="stars"></svg>
+
+<header>
+  <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="-47 -53.7 189.04 107.4" role="img" aria-label="Alvéa">
+<path d="M32.5,-31.25 L5.196,-47 Q0,-50 -5.196,-47 L-38.104,-28 Q-43.3,-25 -43.3,-19 L-43.3,19 Q-43.3,25 -38.104,28 L-5.196,47 Q0,50 5.196,47 L32.5,31.25" fill="none" stroke="#F5A900" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24.971 -8.276Q25.986 -8.276 26.6385 -7.609Q27.291 -6.942 27.291 -5.927000000000003V19.651Q27.291 20.637 26.624000000000002 21.3185Q25.957 22.0 24.971 22.0Q23.956000000000003 22.0 23.3035 21.3185Q22.651 20.637 22.651 19.651V14.111999999999998L23.753 13.996Q23.753 15.300999999999998 22.883000000000003 16.7945Q22.013 18.288 20.505000000000003 19.593Q18.997 20.898 16.9525 21.738999999999997Q14.908000000000001 22.58 12.530000000000001 22.58Q8.586 22.58 5.439500000000001 20.5355Q2.293 18.491 0.48050000000000015 14.9385Q-1.3319999999999999 11.386 -1.3319999999999999 6.862Q-1.3319999999999999 2.2799999999999976 0.4950000000000001 -1.2290000000000028Q2.322 -4.738000000000003 5.439500000000001 -6.7390000000000025Q8.557 -8.740000000000002 12.414000000000001 -8.740000000000002Q14.908000000000001 -8.740000000000002 17.054000000000002 -7.913500000000001Q19.200000000000003 -7.087 20.795 -5.695Q22.39 -4.303000000000001 23.274500000000003 -2.6210000000000004Q24.159000000000002 -0.9390000000000001 24.159000000000002 0.7429999999999986L22.651 0.3949999999999996V-5.927000000000003Q22.651 -6.913 23.3035 -7.5945Q23.956000000000003 -8.276 24.971 -8.276ZM13.023 18.288Q15.923000000000002 18.288 18.156000000000002 16.7945Q20.389000000000003 15.300999999999998 21.6505 12.705499999999999Q22.912000000000003 10.11 22.912000000000003 6.862Q22.912000000000003 3.6720000000000006 21.6505 1.1054999999999993Q20.389000000000003 -1.461000000000002 18.156000000000002 -2.9545000000000012Q15.923000000000002 -4.448 13.023 -4.448Q10.181000000000001 -4.448 7.948 -2.983500000000001Q5.715 -1.519000000000002 4.439 1.0329999999999977Q3.1630000000000003 3.5849999999999973 3.1630000000000003 6.862Q3.1630000000000003 10.11 4.4245 12.705499999999999Q5.686 15.300999999999998 7.9190000000000005 16.7945Q10.152000000000001 18.288 13.023 18.288Z M40.979 19.651Q40.979 20.637 40.2975 21.3185Q39.616 22.0 38.63 22.0Q37.644000000000005 22.0 36.9915 21.3185Q36.339 20.637 36.339 19.651V-18.571000000000005Q36.339 -19.557000000000002 37.0205 -20.238500000000002Q37.702000000000005 -20.92 38.688 -20.92Q39.703 -20.92 40.341 -20.238500000000002Q40.979 -19.557000000000002 40.979 -18.571000000000005Z M48.548 -8.508000000000003Q49.244 -8.508000000000003 49.8675 -8.131000000000002Q50.491 -7.754000000000001 50.781 -7.029L60.409000000000006 15.562L59.481 16.055L69.283 -7.0Q69.921 -8.537000000000003 71.429 -8.479000000000003Q72.299 -8.479000000000003 72.95150000000001 -7.913500000000003Q73.604 -7.3480000000000025 73.604 -6.449000000000002Q73.604 -6.101000000000003 73.5025 -5.796500000000002Q73.40100000000001 -5.492000000000001 73.285 -5.231000000000002L62.091 20.521Q61.482 21.942 60.061 22.0Q59.336 22.087 58.669 21.6955Q58.002 21.304 57.683 20.521L46.489 -5.202000000000002Q46.402 -5.405000000000001 46.315 -5.709500000000002Q46.228 -6.014000000000003 46.228 -6.391000000000002Q46.228 -7.145000000000003 46.837 -7.826500000000003Q47.446 -8.508000000000003 48.548 -8.508000000000003Z M93.411 22.58Q88.771 22.58 85.291 20.6225Q81.811 18.665 79.88250000000001 15.1995Q77.95400000000001 11.734 77.95400000000001 7.209999999999999Q77.95400000000001 2.163999999999998 79.95500000000001 -1.3885000000000023Q81.956 -4.9410000000000025 85.16050000000001 -6.840500000000002Q88.36500000000001 -8.740000000000002 91.961 -8.740000000000002Q94.658 -8.740000000000002 97.1375 -7.739500000000001Q99.617 -6.739000000000001 101.5455 -4.854000000000001Q103.474 -2.969000000000001 104.63400000000001 -0.3445000000000018Q105.79400000000001 2.2799999999999976 105.852 5.556999999999999Q105.82300000000001 6.484999999999999 105.12700000000001 7.108499999999999Q104.43100000000001 7.731999999999999 103.503 7.731999999999999H80.593L79.549 3.7300000000000004H101.879L100.95100000000001 4.570999999999998V3.2659999999999982Q100.748 0.8879999999999981 99.385 -0.8230000000000022Q98.022 -2.5340000000000025 96.06450000000001 -3.4620000000000015Q94.107 -4.390000000000001 91.961 -4.390000000000001Q90.221 -4.390000000000001 88.51 -3.7665000000000006Q86.799 -3.1430000000000007 85.436 -1.794500000000001Q84.07300000000001 -0.4460000000000015 83.2465 1.6999999999999993Q82.42 3.846 82.42 6.891Q82.42 10.225999999999999 83.783 12.7925Q85.146 15.359 87.582 16.8235Q90.018 18.288 93.237 18.288Q95.296 18.288 96.804 17.7805Q98.312 17.273 99.39949999999999 16.4755Q100.487 15.678 101.241 14.866Q101.995 14.344 102.72 14.344Q103.561 14.344 104.12650000000001 14.9385Q104.69200000000001 15.533 104.69200000000001 16.316Q104.69200000000001 17.302 103.76400000000001 18.085Q102.111 19.883 99.3415 21.231499999999997Q96.572 22.58 93.411 22.58Z M137.723 -8.276Q138.738 -8.276 139.3905 -7.609Q140.043 -6.942 140.043 -5.927000000000003V19.651Q140.043 20.637 139.376 21.3185Q138.709 22.0 137.723 22.0Q136.70800000000003 22.0 136.05550000000002 21.3185Q135.40300000000002 20.637 135.40300000000002 19.651V14.111999999999998L136.505 13.996Q136.505 15.300999999999998 135.635 16.7945Q134.76500000000001 18.288 133.257 19.593Q131.74900000000002 20.898 129.70450000000002 21.738999999999997Q127.66000000000001 22.58 125.28200000000001 22.58Q121.33800000000001 22.58 118.19150000000002 20.5355Q115.04500000000002 18.491 113.23250000000002 14.9385Q111.42000000000002 11.386 111.42000000000002 6.862Q111.42000000000002 2.2799999999999976 113.24700000000001 -1.2290000000000028Q115.07400000000001 -4.738000000000003 118.19150000000002 -6.7390000000000025Q121.30900000000001 -8.740000000000002 125.16600000000001 -8.740000000000002Q127.66000000000001 -8.740000000000002 129.806 -7.913500000000001Q131.952 -7.087 133.547 -5.695Q135.142 -4.303000000000001 136.0265 -2.6210000000000004Q136.911 -0.9390000000000001 136.911 0.7429999999999986L135.40300000000002 0.3949999999999996V-5.927000000000003Q135.40300000000002 -6.913 136.05550000000002 -7.5945Q136.70800000000003 -8.276 137.723 -8.276ZM125.775 18.288Q128.675 18.288 130.90800000000002 16.7945Q133.14100000000002 15.300999999999998 134.40250000000003 12.705499999999999Q135.66400000000002 10.11 135.66400000000002 6.862Q135.66400000000002 3.6720000000000006 134.40250000000003 1.1054999999999993Q133.14100000000002 -1.461000000000002 130.90800000000002 -2.9545000000000012Q128.675 -4.448 125.775 -4.448Q122.933 -4.448 120.70000000000002 -2.983500000000001Q118.46700000000001 -1.519000000000002 117.191 1.0329999999999977Q115.915 3.5849999999999973 115.915 6.862Q115.915 10.11 117.1765 12.705499999999999Q118.43800000000002 15.300999999999998 120.67100000000002 16.7945Q122.90400000000001 18.288 125.775 18.288Z" fill="#F8F5EE"/>
+</svg>
+  <div class="t">
+    <h1>How AI runs the product</h1>
+    <p><b>AI reads and writes French.</b> Code decides, from Brévane's data.</p>
+  </div>
+  <div class="legend">
+    <div><i class="lg-ai"></i>AI</div>
+    <div><i class="lg-code"></i>Code</div>
+    <div><i class="lg-human"></i>Human</div>
+  </div>
+</header>
+
+<main>
+  <section class="plaque" id="p1">
+    <div class="phead"><div class="hex"><svg viewBox="0 0 36 40"><polygon points="18,2 33.6,11 33.6,29 18,38 2.4,29 2.4,11" fill="none" stroke="#F5A900" stroke-width="2"/></svg><span>1</span></div><span class="part">Part 1</span></div>
+    <h2>Email → technician</h2>
+    <div class="flow">
+      <div class="node entry">The client sends an email</div>
+      <div class="node ai"><span class="tag">AI</span>Reads the email</div>
+      <div class="node">Finds the client and the machine</div>
+      <div class="loop">not found → one question by email</div>
+      <div class="node">Picks the technician<span class="mini"><span class="tag">AI</span>says why</span></div>
+      <div class="node">Confirms the time by email</div>
+    </div>
+  </section>
+
+  <section class="plaque" id="p2">
+    <div class="phead"><div class="hex"><svg viewBox="0 0 36 40"><polygon points="18,2 33.6,11 33.6,29 18,38 2.4,29 2.4,11" fill="none" stroke="#F5A900" stroke-width="2"/></svg><span>2</span></div><span class="part">Part 2</span></div>
+    <h2>Technician → invoice</h2>
+    <div class="flow">
+      <div class="node">Brief on the technician's phone</div>
+      <div class="node">Voice report, in French</div>
+      <div class="node ai"><span class="tag">AI</span>Extracts the billing facts</div>
+      <div class="node human">Technician confirms, one tap</div>
+      <div class="node">PDF invoice, same day</div>
+    </div>
+  </section>
+
+  <section class="plaque" id="p3">
+    <div class="phead"><div class="hex"><svg viewBox="0 0 36 40"><polygon points="18,2 33.6,11 33.6,29 18,38 2.4,29 2.4,11" fill="none" stroke="#F5A900" stroke-width="2"/></svg><span>3</span></div><span class="part">Part 3</span></div>
+    <h2>Management sees it all</h2>
+    <div class="flow">
+      <div class="node">Visit saved in the brain</div>
+      <div class="node">CEO control tower, live</div>
+      <div class="node">Alerts by technician</div>
+      <div class="node">Replay of real days</div>
+    </div>
+  </section>
+</main>
+
+<section class="brain" id="brain">
+  <div class="name">Company brain · DuckDB</div>
+  <div class="what">All of Brévane's data, Paris + Lyon. Every code step reads it.</div>
+</section>
+
+<footer>demo-production-629760cc.up.railway.app</footer>
+
+<script>
+function frame(el, cut){
+  const w = el.offsetWidth, h = el.offsetHeight, c = cut, ns = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(ns, 'svg'); s.setAttribute('class', 'frame'); s.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const p = document.createElementNS(ns, 'polygon');
+  p.setAttribute('points', `${c},0.5 ${w-c},0.5 ${w-0.5},${c} ${w-0.5},${h-c} ${w-c},${h-0.5} ${c},${h-0.5} 0.5,${h-c} 0.5,${c}`);
+  p.setAttribute('fill', 'rgba(248,245,238,.06)'); p.setAttribute('stroke', 'rgba(248,245,238,.14)'); p.setAttribute('stroke-width', '1');
+  s.appendChild(p); el.prepend(s);
+}
+['p1','p2','p3'].forEach(id => frame(document.getElementById(id), 20));
+frame(document.getElementById('brain'), 14);
+
+// le fil miel, d'un bord de plaque à l'autre, à hauteur des titres
+function fil(from, to){
+  const a = from.getBoundingClientRect(), pa = from.closest('.plaque').getBoundingClientRect(), pb = to.getBoundingClientRect();
+  const f = document.createElement('div'); f.className = 'fil';
+  Object.assign(f.style, {left: pa.right + 'px', top: (a.top + a.height / 2 - 1.25) + 'px', width: (pb.left - pa.right - 7) + 'px'});
+  document.body.appendChild(f);
+}
+fil(document.querySelector('#p1 h2'), document.getElementById('p2'));
+fil(document.querySelector('#p2 h2'), document.getElementById('p3'));
+
+// constellations : deux alvéoles seules et une paire accolée
+(function(){
+  const s = document.getElementById('stars'), ns = 'http://www.w3.org/2000/svg';
+  s.setAttribute('viewBox', '0 0 1920 1080');
+  const draw = (cx, cy, r) => {
+    const pts = [...Array(6)].map((_, i) => { const a = Math.PI / 180 * (60 * i - 90); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+    const pl = document.createElementNS(ns, 'polygon'); pl.setAttribute('points', pts.map(p => p.join(',')).join(' '));
+    pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', 'rgba(248,245,238,.10)'); s.appendChild(pl);
+    pts.forEach(([x, y]) => { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y);
+      c.setAttribute('r', 2); c.setAttribute('fill', 'rgba(248,245,238,.22)'); s.appendChild(c); });
+  };
+  draw(1330, 110, 16);
+  draw(1888, 560, 12); draw(1888 + Math.sqrt(3) * 6, 578, 12);
+  draw(34, 640, 13);
+})();
+</script>
+</body>
+</html>

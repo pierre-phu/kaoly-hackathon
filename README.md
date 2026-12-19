@@ -15,53 +15,38 @@
 
 ### How AI runs the product
 
+![How AI runs the product](docs/how-ai-runs-the-product.png)
+
 ```mermaid
-flowchart TD
-    IN(["Client or CEO<br/>writes an email, or scans the QR code"])
-    BRAIN[("Company brain · DuckDB<br/>clients, installed base, contracts,<br/>Dec 1 schedule, van stock, rate card")]
-
-    subgraph INTAKE["1 · From the email to the technician"]
-        M["Demo inbox<br/>IMAP IDLE, about 5 s"]:::code
-        C1["CLAUDE reads the email<br/>establishment, address, SIRET, machine,<br/>symptom, likely parts, priority P1-P3"]:::claude
-        F["Find the client and the machine<br/>SIRET, phone, name + postcode"]:::code
-        Q["One question by email<br/>« êtes-vous déjà client ? »"]:::code
-        QR["CLAUDE reads the reply"]:::claude
-        R["Routing: tries every slot<br/>of every technician at work on Dec 1"]:::opt
-        C2["CLAUDE writes the<br/>one-line justification"]:::claude
-        E1["Confirmation email<br/>with the arrival time"]:::code
+flowchart LR
+    subgraph P1["1 · Email → technician"]
+        A(["Client sends an email"]) --> B["AI reads the email"]:::ai --> C["Finds the client and the machine"]:::code
+        C -- "not found: one question by email" --> B
+        C --> D["Picks the technician<br/>AI says why"]:::code --> E["Confirms the time by email"]:::code
     end
-
-    subgraph FIELD["2 · From the technician to the invoice"]
-        T["Technician phone, in French<br/>day + brief: history, contract, where the part is"]:::code
-        V["Voice report<br/>browser speech-to-text"]:::speech
-        C3["CLAUDE extracts 4 billing facts<br/>machine, time on site, parts, outcome<br/>and asks for anything missing"]:::claude
-        H["Technician validates<br/>the 4 facts by hand"]:::human
-        B["Invoice computed in code<br/>contract + rate card + catalogue"]:::code
-        E2["PDF invoice emailed<br/>visit written back to the brain"]:::code
+    subgraph P2["2 · Technician → invoice"]
+        F["Brief on the technician's phone"]:::code --> G["Voice report, in French"]:::code --> H["AI extracts the billing facts"]:::ai
+        H --> I["Technician confirms, one tap"]:::human --> J["PDF invoice, same day"]:::code
     end
+    subgraph P3["3 · Management sees it all"]
+        W["Visit saved in the brain"]:::code --> K["CEO control tower, live"]:::code --> M["Alerts by technician"]:::code --> L["Replay of real days"]:::code
+    end
+    E --> F
+    J --> W
+    BR[("Company brain · DuckDB")] -.-> C & D & F & J & K
 
-    IN --> M --> C1 --> F
-    F -- "not found" --> Q -- "reply" --> QR --> F
-    F -- "found, or new client" --> R --> C2 --> E1 --> IN
-    C2 --> T --> V --> C3
-    C3 -- "missing info" --> V
-    C3 --> H --> B --> E2 --> IN
-    BRAIN -.-> F
-    BRAIN -.-> R
-    BRAIN -.-> T
-    BRAIN -.-> B
-    E2 -.-> BRAIN
-
-    classDef claude fill:#f3e8ff,stroke:#7c3aed,stroke-width:3px,color:#3b0764
-    classDef speech fill:#faf5ff,stroke:#a78bfa,color:#3b0764
-    classDef code fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    classDef opt fill:#fef3c7,stroke:#d97706,color:#78350f
-    classDef human fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef ai fill:#F5A900,stroke:#8A5F00,stroke-width:3px,color:#202C38,font-weight:bold
+    classDef code fill:#F8F5EE,stroke:#2A3B4D,color:#202C38
+    classDef human fill:#202C38,stroke:#202C38,color:#F8F5EE
+    style P1 fill:#2A3B4D,stroke:#F5A900,color:#F8F5EE
+    style P2 fill:#2A3B4D,stroke:#F5A900,color:#F8F5EE
+    style P3 fill:#2A3B4D,stroke:#F5A900,color:#F8F5EE
+    style BR fill:#141C25,stroke:#F5A900,color:#F8F5EE
+    style A fill:#141C25,stroke:#F8F5EE,color:#F8F5EE
 ```
 
-**Bold violet = Claude** (Haiku, through our `hackkit.ai.llm` wrapper: disk cache, cost ledger, hard budget cap). Blue = code ·
-orange = routing · green = human validation. **Claude only reads and writes French; everything that touches money or a
-decision (client match, routing, invoice) is computed in code from Brévane's data.**
+**AI reads and writes French; code decides, from Brévane's data.** Honey = AI (model-agnostic: any LLM behind our
+`hackkit.ai.llm` wrapper, with schemas, cache, hard budget cap and a rule-based fallback) · ivory = code · night = human validation.
 
 ## 1. The problem & who this is built for
 
