@@ -107,3 +107,20 @@ def test_brief_d_une_visite_deja_planifiee(client):
 
 def test_visite_inconnue(client):
     assert client.get("/tech/api/visits/NOPE-1").status_code == 404
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# #12 : dictée du compte rendu (Web Speech API), saisie au clavier si le micro manque
+# --------------------------------------------------------------------------------------------------------------------
+
+
+def test_page_dictee_et_clavier(client):
+    html = client.get(f"/tech/{DEMO_TECH}").text
+    assert "webkitSpeechRecognition" in html and "rec.lang = 'fr-FR'" in html
+    assert '<textarea id="transcript"' in html  # toujours là : on corrige ou on écrit au clavier
+    assert "écrivez votre compte rendu au clavier" in html  # message quand la dictée n'existe pas
+
+
+def test_brief_propose_le_compte_rendu_seulement_avec_un_ticket(client):
+    assert client.get(f"/tech/api/visits/{DEMO_VISIT}").json()["ticket_id"] == "TK-0001"
+    assert client.get("/tech/api/visits/PLAN-2026-0062").json()["ticket_id"] is None
